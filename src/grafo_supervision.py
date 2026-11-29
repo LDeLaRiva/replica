@@ -1,16 +1,16 @@
 """Punto de supervisión humana para desplegar un prompt (paso 2).
 
-Qué hace. Un grafo de tres nodos que propone una versión nueva del
+Qué hace?Un grafo de tres nodos que propone una versión nueva del
 prompt, se detiene a pedir aprobación a una persona, y recién después
 la aplica o la rechaza.
 
-Qué se entrega. Este archivo, junto con `registro_prompts.py` y
+Qué se entrega? Este archivo, junto con `registro_prompts.py` y
 `matriz_riesgos.py`.
 
-Cómo se corre. `python src/grafo_supervision.py`. No llama a la API y
+Cómo se corre? `python src/grafo_supervision.py`. No llama a la API y
 no necesita la clave. Sí necesita langgraph, `pip install langgraph`.
 
-Por qué este riesgo lleva punto de supervisión. En la matriz, el
+Por qué este riesgo lleva punto de supervisión? En la matriz, el
 riesgo de que las instrucciones y el contexto recuperado compartan el
 mismo canal de texto quedó en ALTO, y toda fila ALTA o CRÍTICA
 necesita que una persona revise antes de que algo se ejecute. Cambiar

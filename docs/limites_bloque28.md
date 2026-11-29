@@ -1305,6 +1305,32 @@ que esta sección documentaba como pérdida, era reversible bajando el
 tope, y que bajarlo no costó ninguna de las cosas que la partición
 grande había ganado. La sección 13 las lista y están todas.
 
+### Doce corridas del Gate 2 corrigen esta sección
+
+Lo de arriba se escribió con una corrida por estado. En el Gate 2 la
+misma consulta se volvió a medir doce veces sobre la configuración
+entregada, sin cambiarle nada, con `src/medir_estabilidad.py`.
+
+```
+  responde                     10 de 12    83%
+  se abstiene                   2 de 12    17%
+```
+
+De modo que la consulta no responde de manera estable. El enunciado de
+esta sección, que con el tope de 1300 responde, vale para la mayoría
+de las corridas y no para todas.
+
+Lo que sí se sostiene en las doce es la corrección. El error que esta
+sección documenta, afirmar que la ley no exige pruebas cuando el
+artículo 160 dice *"debidamente comprobadas"*, no reapareció en
+ninguna. Las dos fallas son abstenciones y no respuestas equivocadas,
+y en esta consulta el detector no encontró ninguna fuga de vocabulario
+ni ninguna regla sin su condición.
+
+El pendiente del Bloque 27 pedía que esta consulta dejara de negar el
+requisito de prueba, y eso se cumple en las doce. Lo que no estaba
+medido era la variabilidad, y queda anotado en la sección 18.
+
 ---
 
 ## 15. La reindexación no borraba
@@ -1641,12 +1667,26 @@ recupera tres, así que dan la dirección y no la magnitud.
    artículo mide 933 caracteres y cabe entero con cualquiera de los
    topes probados. Y en la consulta del cálculo, en la misma corrida y
    con el mismo artículo citado, la respuesta sí la nombra.
-   Hay una hipótesis concreta y no está medida. La condición es una
-   nota al final del artículo, y en la respuesta correcta el modelo la
-   puso al principio de la frase. Mover esa nota al comienzo del
-   artículo es una decisión de indexación del mismo tipo que separar
-   incisos, porque esa nota es un agregado propio y no texto legal.
-   Habría que medirlo antes de hacerlo, con más de tres corridas.
+   La frecuencia se midió en el Gate 2, doce corridas sobre la
+   configuración entregada con `src/medir_estabilidad.py`, y es de 5
+   de 12, el cuarenta y dos por ciento. Solo aparece en la pregunta
+   compuesta. En la consulta del cálculo, con el mismo artículo
+   citado, no apareció en ninguna de las doce.
+   La hipótesis que esta sección dejaba planteada se midió también. La
+   condición es una nota al final del artículo, y en la respuesta
+   correcta el modelo la puso al principio de la frase, de modo que se
+   movió esa nota al comienzo, se reindexó en una colección aparte y se
+   volvió a generar doce corridas, con `src/medir_nota_adelante.py`.
+   La falla bajó de 5 a 3 sobre doce, y al mismo tiempo apareció en esa
+   consulta una abstención que antes no existía, de 0 de 12 a 2 de 12.
+   Dos respuestas mejoraron y dos empeoraron.
+   La regla de decisión estaba escrita antes de medir, adoptar solo si
+   la regla suelta baja y ninguna otra fila empeora, así que no se
+   adoptó. Una indexación que arregle el alcance y rompa la abstención
+   deja sin respuesta a alguien que sí tenía la ley de su lado.
+   El pendiente sigue abierto. De las vías probadas, esta es la única
+   que movió el número en la dirección buscada, y lo que le falta es
+   no romper la abstención.
 3. **El hueco de cobertura de `probar_generacion.py`.** La consulta
    compuesta se agregó a `CASOS` al elegir el tope de 1300, y hasta
    entonces el chequeo de alcance nunca la había tocado, porque probaba
@@ -1704,3 +1744,11 @@ recupera tres, así que dan la dirección y no la magnitud.
 El pendiente que pedía una respuesta parcial correcta para la consulta
 del acoso, en vez de una abstención, quedó resuelto y está en la
 sección 14.
+
+Las doce corridas del Gate 2 dejaron abierto algo más chico que ese
+pendiente y que antes no se veía. La consulta del acoso se abstiene en
+2 de las 12, así que la respuesta correcta no es estable. Las dos
+fallas son abstenciones y no respuestas equivocadas, de modo que el
+riesgo legal que el pendiente atacaba está cubierto. Lo que queda es la
+variabilidad, y medirla pide repetir la corrida sobre cualquier cambio
+posterior del prompt o de la partición.

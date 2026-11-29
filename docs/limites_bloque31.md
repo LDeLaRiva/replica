@@ -368,9 +368,10 @@ Las líneas quedan escritas y no cambian nada si nadie las lee.
 ## 8. Lo que queda abierto
 
 ```
-capa 1, separacion de roles     cambiar recuperacion.py, que esta
-                                entregado y calificado
-capa 2, delimitadores reales    el mismo cambio
+capa 1, separacion de roles     medida en el Gate 2 y no adoptada,
+                                mas abajo
+capa 2, delimitadores reales    abierta, el experimento del Gate 2
+                                no la midio por separado
 persistencia de los logs        FileHandler y politica de retencion
 patrones por canal              los seis son de documento, el canal
                                 de la pregunta pide otros
@@ -400,3 +401,119 @@ cosas, la seguridad y la fuga de vocabulario.
 
 No se hizo en este bloque porque modificar el prompt sin medir es el
 procedimiento que ya falló dos veces.
+
+### La capa 1 se midió en el Gate 2 y no se adoptó
+
+El experimento que esta sección dejaba planteado se hizo en el Gate 2
+sin modificar `recuperacion.py`. Cada brazo arma el prompt de otra
+forma sobre el mismo contexto recuperado, y la recuperación es
+determinista, de modo que entre un brazo y otro lo único que cambia
+es la generación.
+
+Fueron dos corridas de medición, una chica con tres brazos y una
+grande que repite la comparación que importaba.
+
+```
+  la chica    3 brazos, 5 casos,  4 corridas,  60 gen
+              A produccion, B capa 1, C vocabulario cambiado
+
+  la grande   2 brazos, 5 casos, 12 corridas, 120 gen
+              A contra B, la misma comparacion con mas corridas
+```
+
+**Ninguna de las dos dejó archivo en el repositorio, y eso queda
+dicho aquí en vez de omitido.** Los dos scripts y sus salidas se
+borraron al cerrar el Gate 2, por el mismo criterio que rige al
+resto del proyecto, que se guarda lo que hace falta correr para
+usar el servicio o para revisar un valor que está en el código
+entregado. La separación de roles no está en el código, porque se
+midió para descartarla, de modo que no hay ningún parámetro que
+revisar.
+
+Lo que queda es esta página, con el método y los números. Las dos
+corridas usaron los cinco casos de `src/probar_generacion.py`, que
+sí está, y la plantilla de `src/recuperacion.py`, que también. Quien
+quiera rehacerlo tiene las dos piezas que importan y le falta pagar
+las generaciones.
+
+Las dos apuntan en la misma dirección. En la chica, el brazo de la
+capa 1 contra el de producción empeora tres medidas, empata dos y no
+mejora ninguna.
+
+```
+                           produccion   capa 1
+  fuga de la palabra                1        3   peor
+  abstencion que no cumple          2        4   peor
+  reglas sin su condicion           2        3   peor
+  citas que no estaban              0        0   igual
+  otra palabra de la instruccion    0        0   igual
+```
+
+En la grande, con doce corridas en vez de cuatro, la abstención
+equivocada se dispara. Lo que la corrida grande agrega no es la
+conclusión sino el tamaño de muestra, y esa parte hay que creerla
+sin poder abrir un archivo.
+
+El brazo de la capa 1 parte exactamente el mismo texto en
+`SystemMessage` y `HumanMessage`, de modo que la única diferencia con
+el brazo de producción es la estructura del prompt. El script lo
+comprueba antes de generar, con un assert sobre el texto reconstruido.
+Las doce corridas de los cinco casos dan esto.
+
+```
+                              produccion   con capa 1
+  abstenciones equivocadas              2           12
+  reglas sin su condicion               5            5
+  fuga de la palabra                    6            7
+  instruccion 2 al usuario             33           24
+  instruccion copiada textual           0            1
+  citas malformadas                     0            2
+```
+
+Cuatro medidas empeoran, una mejora y una empata, de modo que no hay
+un resultado uniforme. La decisiva es la primera. La consulta del
+acoso pasa de abstenerse en 2 de 12 a abstenerse en 12 de 12, es
+decir, deja de responder una pregunta que el contexto sí responde.
+
+Las citas malformadas son la segunda razón. Con la capa 1 aparecieron
+corchetes de la forma `[3.1]`, y la expresión regular `CITA` de
+`recuperacion.py` acepta dígitos, espacios, comas y punto y coma, pero
+no el punto, así que esas respuestas quedarían sin fuente resuelta.
+Eso choca con el criterio no compensable del Gate 2 que exige que toda
+respuesta cite su fuente.
+
+### La hipótesis del vocabulario se midió aparte, y tampoco sirvió
+
+La segunda razón que esta sección daba para hacer el cambio era que
+con el contexto delimitado la instrucción podría dejar de referirse a
+"el contexto". Esa parte se midió como el brazo C de la corrida
+chica, cambiando la palabra en las tres instrucciones y en la marca,
+cuatro corridas de cinco casos.
+
+```
+                              produccion   palabra cambiada
+  fuga de la palabra                   1                  1
+  abstenciones equivocadas             2                  8
+  reglas sin su condicion              2                  0
+```
+
+La fuga no bajó y las abstenciones equivocadas se cuadruplicaron, así
+que esa vía queda descartada. El criterio estaba escrito antes de
+medir, un brazo que baje la fuga y suba cualquiera de las otras
+columnas no sirve.
+
+### Lo que ninguno de los dos brazos midió
+
+Los delimitadores reales de la capa 2 siguen sin medir. El brazo de la
+capa 1 conservó el texto entero y el brazo del vocabulario conservó la
+estructura, de modo que ninguno de los dos probó una etiqueta de
+apertura y de cierre alrededor del contexto. El brazo que junta las
+dos cosas quedó escrito y no se corrió.
+
+Con esto, la capa 1 deja de ser un pendiente y pasa a ser una decisión
+medida. El riesgo del canal compartido se mantiene en ALTO en
+`src/matriz_riesgos.py`, con la misma probabilidad y el mismo impacto,
+porque el canal sigue siendo el mismo. Lo que cambió es que la
+mitigación que esta sección proponía está descartada con datos, y la
+mitigación vigente es el filtro de la capa 3 más el punto de
+supervisión sobre cualquier cambio al prompt.
