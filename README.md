@@ -1135,7 +1135,7 @@ muestra el mensaje y termina.
 ## Criterios de diseño
 
 Los primeros vienen del Gate 1 y no se modificaron. Lo que el
-Módulo 2 agregó está en el último apartado de la sección.
+Módulo 2 agregó está en el último apartado de esta sección.
 
 ### Los mensajes de error tienen dos destinatarios
 
