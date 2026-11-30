@@ -1,4 +1,3 @@
-
 # Asistente de consultas laborales
 
 Servicio RAG en Python que responde preguntas sobre normativa laboral
@@ -137,7 +136,9 @@ en el paso 3.
 
 ## Instalación y ejecución
 
-Seis pasos. Los comandos se entregan completos y todos se corren
+Siete pasos. Los comandos se entregan completos. El paso 1 se corre
+desde la carpeta donde quieras que caiga el proyecto, porque
+`git clone` crea la carpeta del repositorio. Los otros seis se corren
 **desde la raíz del repositorio**, que es donde viven
 `servicio_rag.py` y `test_gate2.py`.
 
@@ -180,9 +181,23 @@ línea de comandos.
 ### Paso 3 · Instalar las dependencias
 
 ```bash
-pip install --upgrade pip
-pip install -r requirements.txt
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
+
+> [!NOTE]
+> El `python -m` delante es necesario en el primero. Pip no puede
+> reemplazar su propio ejecutable mientras corre, de modo que
+> `pip install --upgrade pip` corta en Windows con *To modify pip,
+> please run the following command*. El segundo funciona de las dos
+> formas y se escribe igual por consistencia. Es el mismo criterio
+> que la actividad aplica a `python -m pytest`.
+
+Al terminar este paso el proyecto ya está instalado. Si solo quieres
+revisarlo sin configurar ninguna credencial, puedes detenerte aquí e
+ir a la sección [Qué se puede correr sin la
+credencial](#qué-se-puede-correr-sin-la-credencial). Los pasos 4 a 7
+son los que dejan el servicio funcionando y verificado.
 
 ### Paso 4 · Configurar la credencial
 
@@ -266,7 +281,8 @@ Comprueba las dos variables que el servicio de este Gate necesita,
 `GEMINI_API_KEY` y `AI_MODEL`. La tercera línea del `.env`,
 `AI_API_KEY`, la necesita la miniaplicación del Módulo 1.
 
-Resultado esperado, con las versiones con que se verificó el proyecto.
+Resultado esperado en un clon recién hecho, con las versiones con que
+se verificó el proyecto.
 
 ```text
 Python: 3.13.16
@@ -278,18 +294,26 @@ langchain-google-genai: 4.4.2
 pytest: 9.2.0
 GEMINI_API_KEY: definida
 AI_MODEL: definida
+indice en vectorstore/: NO existe o esta vacio
+
+Pendiente: indexar el corpus con python src/indexar_corpus.py
+```
+
+Las dos últimas líneas son así porque `vectorstore/` no se versiona y
+el índice todavía no existe. El paso 6 lo construye. Al volver a
+correr este mismo comando después del paso 6, esas dos líneas cambian
+y el resto de la salida queda igual.
+
+```text
 indice en vectorstore/: ok
 
 Entorno listo para la corrida final
 ```
 
-En un clon recién hecho, la última línea del índice dice **NO existe o
-esta vacio**, porque `vectorstore/` no se versiona. Eso es correcto, y
-el paso 6 lo construye.
-
-Si algo falta, el script termina con una línea que empieza con
-`Pendiente` y dice qué corregir. Hay que corregir cada punto y volver
-a ejecutarlo hasta ver *Entorno listo para la corrida final*.
+Si falta cualquier otra cosa, el script termina con una línea que
+empieza con `Pendiente` y dice qué corregir, una por una. Hay que
+corregir cada punto y volver a ejecutarlo hasta ver *Entorno listo
+para la corrida final*.
 
 ### Paso 6 · Indexar y correr la primera consulta
 
@@ -328,6 +352,32 @@ lección del Bloque 32.
 ```bash
 python src/grafo_supervision.py
 ```
+
+### Paso 7 · Verificar la entrega
+
+El servicio ya corre. Estas dos corridas comprueban que lo que hace
+está medido y no afirmado, y ninguna de las dos gasta una generación.
+
+```bash
+python -m pytest test_gate2.py -v
+python src/probar_las_pruebas.py
+```
+
+La primera corre las nueve pruebas que cubren los cuatro criterios no
+compensables. La segunda rompe cada criterio a propósito y comprueba
+que su prueba lo detecta, de modo que un `SI` del resumen de
+`servicio_rag.py` sea un `SI` medido y no un texto escrito a mano.
+
+El ensayo funcional del Gate se vuelve a correr con un comando, y con
+`--simulado` recorre los cinco pasos sin gastar generaciones.
+
+```bash
+python ensayo_gate2.py --simulado
+```
+
+La verificación manual de cada criterio, con el comando que la rúbrica
+propone para cada uno, está en [Verificación de los criterios no
+compensables](#verificación-de-los-criterios-no-compensables).
 
 ***
 
@@ -953,33 +1003,94 @@ se conservan en `README-GATE1.md`, sin modificar.
 
 ***
 
-## Los ensayos de instalación limpia
+## El ensayo de instalación limpia
 
 Verificación de que el proyecto se instala y ejecuta desde cero, en
 una carpeta nueva, siguiendo únicamente este documento.
 
-### Gate 1 · Módulo 1
+El del Gate 1, de octubre de 2026, está en `README-GATE1.md` sin
+modificar, con sus dos hallazgos y su corrección. Este repite el
+mismo procedimiento sobre un sistema con más piezas.
 
-- **Fecha** · 23 de octubre de 2026
+### La primera corrida, sobre el documento entregado
+
+- **Fecha** · 29 de noviembre de 2026
 - **Procedimiento** · clonado en limpio del repositorio remoto en una
   carpeta vacía, entorno virtual nuevo, instalación exclusivamente
   desde `requirements.txt`, `.env` creado a partir de la plantilla, y
-  ejecución de `main.py` y de la prueba de consistencia siguiendo los
-  seis pasos de este README.
-- **Hallazgos** · dos imprecisiones en la documentación, ninguna
-  bloqueó la instalación ni la ejecución. La tabla del encabezado de
-  este README conservaba el marcador `USUARIO/REPOSITORIO` sin
-  reemplazar. El comentario de `.env.example` nombraba proveedores
-  que el proyecto no utiliza.
-- **Corrección aplicada** · se reemplazó el marcador por la dirección
-  real del repositorio y se reescribió el comentario de
-  `.env.example` indicando el proveedor correcto y dónde obtener la
-  credencial.
-- **Resultado** · la instalación completó sin errores con los
-  veintiséis paquetes declarados. `main.py` devolvió una respuesta
-  real del modelo con su costo. La prueba de consistencia obtuvo
-  20 de 20 respuestas válidas. `git status` dentro del clon confirmó
-  que `.env`, el entorno virtual y las cachés quedan excluidos.
+  ejecución de los seis pasos que el documento tenía entonces, en
+  Windows con PowerShell.
+- **Hallazgos** · cinco, todos de documentación, y ninguno bloqueó la
+  instalación ni la ejecución.
+  1. El encabezado decía que todos los comandos se corren desde la
+     raíz del repositorio, y para el paso 1 eso es imposible, porque
+     esa raíz no existe hasta que el clon termina.
+  2. `pip install --upgrade pip` corta en Windows, porque pip no
+     puede reemplazar su propio ejecutable mientras corre. En octubre
+     funcionaba, de modo que lo que cambió es el comportamiento de
+     pip y no el documento.
+  3. El resultado esperado del paso 5 mostraba el estado posterior al
+     paso 6. Un clon recién hecho da otras dos líneas finales, y el
+     párrafo que seguía explicaba solo una de las dos.
+  4. La sección sin credencial quedaba anunciada después de los seis
+     pasos, cuando el lector ya configuró la credencial.
+  5. La guía terminaba en el paso 6 sin indicar que había que
+     verificar ni con qué comandos.
+- **Corrección aplicada** · el encabezado dice desde dónde se corre
+  cada paso, los dos comandos del paso 3 llevan `python -m`, el
+  resultado esperado del paso 5 pasó a ser el del clon recién hecho
+  con las dos líneas que cambian mostradas aparte, el paso 3 termina
+  ofreciendo el desvío sin credencial, y se agregó un paso 7 de
+  verificación. Los pasos pasaron de seis a siete.
+### La segunda corrida, sobre el documento corregido
+
+No es la misma prueba repetida. La primera midió el documento tal
+como estaba y encontró cinco defectos. Esta mide el documento ya
+corregido, sobre un clon nuevo del repositorio remoto, con carpeta
+vacía, entorno virtual nuevo e instalación desde cero.
+
+- **Fecha** · 29 de noviembre de 2026
+- **Procedimiento** · los siete pasos corregidos, completos y en
+  orden, más `main.py` del Gate 1, los cinco comandos de la sección
+  sin credencial con el `.env` y el índice apartados, y `git status`
+  dentro del clon.
+- **Las correcciones, comprobadas** · `python -m pip install
+  --upgrade pip` terminó en *Successfully installed pip-26.3*, donde
+  el comando sin `python -m` cortaba. El paso 5 dio las dos líneas
+  del clon recién hecho, y al repetirlo después del paso 6 dio las
+  dos del estado final, que son los dos bloques que el documento
+  muestra ahora en ese orden.
+- **La instalación** · completó sin errores con los ciento diecisiete
+  paquetes declarados, que en el Gate 1 eran veintiséis. `main.py`
+  del Gate 1 respondió contra ese entorno nuevo, de modo que el salto
+  de dependencias no rompió la entrega anterior.
+- **El servicio** · el paso 6 construyó el índice desde cero,
+  veintidós fragmentos, con 20496 caracteres en los fragmentos y
+  20518 en el corpus, idénticos a los de la sección 10 de
+  `docs/limites_bloque28.md`. Respondió citando los artículos 163,
+  40 bis D y 172, con tres fuentes y ninguna cita inválida. La huella
+  de la pregunta, los conteos de fragmentos y los 930 tokens de
+  entrada salieron iguales a los de la corrida que este README
+  documenta en *Salida esperada del servicio*, medida tres días
+  antes sobre la copia de trabajo.
+- **Una consulta escrita a mano** · se corrió además
+  `python servicio_rag.py "¿en qué casos tengo fuero laboral?"`, que
+  no es la consulta por defecto del archivo. Respondió con el
+  artículo 66, una fuente y ninguna cita inválida, y cerró diciendo
+  *"el contexto no responde qué otros casos o situaciones otorgan
+  fuero laboral más allá del mencionado por fallecimiento"*. Es la
+  salida intermedia de la plantilla de tres salidas del Bloque 28,
+  responder la parte que el contexto cubre y nombrar la que no, sobre
+  una pregunta que el ensayo no tenía preparada.
+- **Las verificaciones** · las nueve pruebas pasaron con credencial y
+  ocho pasaron con una omitida sin ella, que es lo que declara la
+  tabla de la sección sin credencial. Las cinco fallas provocadas de
+  `src/probar_las_pruebas.py` se detectaron, y el ensayo funcional
+  recorrió sus cinco pasos.
+- **Las exclusiones** · `git status` dentro del clon quedó limpio con
+  el índice construido en su carpeta, de modo que `.env`, el entorno
+  virtual, `vectorstore/`, `logs/` y las cachés de pytest y de Python
+  quedan todos fuera del repositorio.
 ***
 
 ## Errores frecuentes
@@ -1024,7 +1135,7 @@ muestra el mensaje y termina.
 ## Criterios de diseño
 
 Los primeros vienen del Gate 1 y no se modificaron. Lo que el
-Módulo 2 agregó está en el último apartado de esta sección.
+Módulo 2 agregó está en el último apartado de la sección.
 
 ### Los mensajes de error tienen dos destinatarios
 
