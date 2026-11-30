@@ -1,4 +1,4 @@
-Fecha: 2026-11-18
+Fecha: 2026-11-29
 Configuracion: k=3, chunk_size=1300, chunk_overlap=234
 Embeddings: models/gemini-embedding-001
 Splitter: RecursiveCharacterTextSplitter
