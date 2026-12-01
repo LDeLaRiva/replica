@@ -92,7 +92,7 @@ funcionalidades = [
      "nombre": "Endpoint de consulta con respuesta en JSON",
      "tipo": "imprescindible", "novedad": True, "sistema_real": False},
     {"id": "RF-02", "horas": 1, "capa": "rag",
-     "nombre": "Cita del articulo del que sale cada afirmacion",
+     "nombre": "Cita al menos un articulo del que sale la respuesta",
      "tipo": "imprescindible", "novedad": False, "sistema_real": False},
     {"id": "RF-03", "horas": 1, "capa": "rag",
      "nombre": "Declara cuando lo recuperado no alcanza",

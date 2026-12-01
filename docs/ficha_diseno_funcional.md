@@ -13,16 +13,16 @@ toma cerca de 20 minutos (estimación) y se suma a sus otras tareas. La
 respuesta cambia según quién conteste, no siempre queda anotado de qué artículo
 salió, y cuando hay dudas la consulta se deriva a un abogado externo. Se espera
 que un trabajador o una persona del área obtenga en menos de un minuto una
-explicación en lenguaje claro que nombre el artículo de cada afirmación, que
-diga cuándo la norma disponible no alcanza para responder, y que le sirva de
-base para hablar con el área o con un abogado.
+explicación en lenguaje claro que nombre el artículo del que sale, que diga
+cuándo la norma disponible no alcanza para responder, y que le sirva de base
+para hablar con el área o con un abogado.
 
 ## 2. Requerimientos y alcance (MVP)
 ### Requerimientos funcionales
 - RF-01: El usuario envía una pregunta de texto a un endpoint de consulta y
   recibe una respuesta en JSON.
-- RF-02: Cada respuesta cita el artículo del Código del Trabajo del que sale
-  cada afirmación.
+- RF-02: Cada respuesta cita al menos uno de los artículos del Código del
+  Trabajo de los que sale.
 - RF-03: Cuando los artículos recuperados no alcanzan para responder, la
   respuesta lo declara en vez de completar con lo que no recuperó.
 - RF-04: El servicio se levanta en otro equipo con un solo comando, dentro de
@@ -45,7 +45,7 @@ base para hablar con el área o con un abogado.
 - RNF-03: En menos de 15 minutos, el servicio levanta desde cero en un
   contenedor siguiendo el README.
 - RNF-04: En las 16 preguntas de evaluación, ninguna respuesta cita un número
-  de fuente que no estaba en el contexto entregado.
+  de fragmento que no estaba en el contexto entregado.
 - RNF-05: En al menos 12 de las 14 preguntas de evaluación que el corpus puede
   responder, la recuperación trae al menos uno de los fragmentos que la
   responden.
@@ -65,16 +65,54 @@ Diagrama: docs/diagrama_arquitectura_modulo3.png
   trace_id. La aprobación de una versión nueva del prompt corre aparte, con
   LangGraph.
 - Exposición: servicio FastAPI con un endpoint de consulta que devuelve la
-  respuesta y sus fuentes en JSON.
+  respuesta y sus citas en JSON, y uno que calcula la indemnización de un
+  contrato simulado sin pasar por el modelo.
 - Empaquetado: imagen Docker, con las carpetas vectorstore/ y logs/ montadas
   como volúmenes y las variables del .env pasadas al arrancar, sin copiarlas
-  a la imagen. Si vectorstore/ llega vacía, el servicio la indexa al
-  arrancar, y no vuelve a hacerlo mientras el volumen se conserve.
+  a la imagen. Si vectorstore/ llega vacía, el servicio la indexa en la
+  primera consulta, y no vuelve a hacerlo mientras el volumen se conserve.
 
-  ![Diagrama de arquitectura del Módulo 3](diagrama_arquitectura_modulo3.png)
+![Diagrama de arquitectura del Módulo 3](diagrama_arquitectura_modulo3.png)
 
 ## 4. Criterios de aceptación
-[PENDIENTE: se completa en el Bloque 34]
+- CA-01 (RF-01): Al enviar la pregunta "¿cómo se calcula la indemnización por
+  años de servicio?" al endpoint de consulta, la respuesta es un JSON con los
+  campos "respuesta" y "citas".
+- CA-02 (RF-02): Para esa misma pregunta, una entrada de "citas" contiene el
+  texto "Código del Trabajo de Chile, art. 163".
+- CA-03 (RF-03): Ante la pregunta "¿cuántos días de vacaciones me corresponden
+  al año?", que los 11 artículos del corpus no cubren, "respuesta" es
+  exactamente "El contexto disponible no alcanza para responder esta
+  consulta." y "citas" va vacía.
+- CA-04 (RF-04): El endpoint responde con código HTTP 200 a la pregunta de
+  CA-01, con el contenedor levantado con un solo comando.
+- CA-05 (RNF-01): En una corrida de las 16 preguntas de
+  src/evaluacion_recuperacion.py, con el índice ya construido, al menos 15
+  responden en menos de 10 segundos, medidos en el cliente desde que se envía
+  la pregunta hasta que llega la respuesta.
+- CA-06 (RNF-02): Tras enviar esas 16 preguntas, ninguna línea de
+  logs/rag_legal.log contiene el texto de una pregunta, de un fragmento
+  recuperado ni de una respuesta.
+- CA-07 (RNF-03): En 15 minutos o menos desde el clon, siguiendo solo el
+  README en un equipo sin el proyecto, el endpoint responde a CA-01.
+- CA-08 (RNF-04): En las 16 respuestas de CA-05, ninguna entrada de "citas"
+  contiene el texto "cita inválida".
+- CA-09 (RNF-05): Al correr python src/evaluacion_recuperacion.py, al menos 12
+  de las 14 preguntas que el corpus puede responder quedan con recall mayor
+  que 0.00.
+- CA-10 (RF-09): Al responder "no" cuando el grafo de python servicio_rag.py
+  --supervision pide la decisión, la salida dice "version faa337bde6a2
+  rechazada, se mantiene la anterior".
+- CA-11 (RF-05): Al enviar al endpoint de cálculo una antigüedad de 5 años y 8
+  meses y una remuneración mensual de 850000 pesos, la respuesta trae "monto"
+  igual a 5100000, también con el servicio levantado sin GEMINI_API_KEY.
 
 ## 5. Plan de construcción por hitos
-[PENDIENTE: se completa en el Bloque 34]
+Horas disponibles: 27 h
+Margen de imprevistos: 5,4 h
+- H1 (3 h): Servicio FastAPI con el endpoint de consulta, que envuelve servicio_rag.py y devuelve la respuesta en JSON. Cubre: RF-01. Se comprueba con: CA-01.
+- H2 (2 h): El endpoint devuelve las citas traducidas a su artículo y la frase de abstención cuando el corpus no alcanza. Cubre: RF-02, RF-03. Se comprueba con: CA-02, CA-03.
+- H3 (4,5 h): Servicio empaquetado en un contenedor Docker que levanta con un solo comando. Cubre: RF-04, RNF-03. Se comprueba con: CA-04, CA-07.
+- H4 (1 h): La aprobación de una versión nueva del prompt toma la decisión de una persona en la terminal. Cubre: RF-09. Se comprueba con: CA-10.
+- H5 (3 h): Endpoint que calcula la indemnización con la antigüedad y la remuneración de un contrato simulado, usando calcular_indemnizacion y sin pasar por el modelo. Cubre: RF-05. Se comprueba con: CA-11.
+- H6 (8,1 h): Pruebas sobre las 16 preguntas de evaluación, documentación y ensayo de la defensa. Cubre: RNF-01, RNF-02, RNF-04, RNF-05. Se comprueba con: CA-05, CA-06, CA-08, CA-09.
