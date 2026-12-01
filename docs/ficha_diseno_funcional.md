@@ -21,8 +21,8 @@ para hablar con el área o con un abogado.
 ### Requerimientos funcionales
 - RF-01: El usuario envía una pregunta de texto a un endpoint de consulta y
   recibe una respuesta en JSON.
-- RF-02: Cada respuesta cita al menos uno de los artículos del Código del
-  Trabajo de los que sale.
+- RF-02: Cuando el corpus permite responder, la respuesta cita al menos uno de
+  los artículos del Código del Trabajo de los que sale.
 - RF-03: Cuando los artículos recuperados no alcanzan para responder, la
   respuesta lo declara en vez de completar con lo que no recuperó.
 - RF-04: El servicio se levanta en otro equipo con un solo comando, dentro de
@@ -42,7 +42,7 @@ para hablar con el área o con un abogado.
   16 preguntas de evaluación, sobre los 11 artículos del corpus.
 - RNF-02: En los registros de las 16 preguntas de evaluación, ninguna línea
   contiene el texto de la pregunta, de los fragmentos ni de la respuesta.
-- RNF-03: En menos de 15 minutos, el servicio levanta desde cero en un
+- RNF-03: En 15 minutos o menos, el servicio levanta desde cero en un
   contenedor siguiendo el README.
 - RNF-04: En las 16 preguntas de evaluación, ninguna respuesta cita un número
   de fragmento que no estaba en el contexto entregado.
@@ -79,7 +79,8 @@ Diagrama: docs/diagrama_arquitectura_modulo3.png
   años de servicio?" al endpoint de consulta, la respuesta es un JSON con los
   campos "respuesta" y "citas".
 - CA-02 (RF-02): Para esa misma pregunta, una entrada de "citas" contiene el
-  texto "Código del Trabajo de Chile, art. 163".
+  texto "Código del Trabajo de Chile, art. 163", y "respuesta" contiene
+  "treinta días" o "30 días".
 - CA-03 (RF-03): Ante la pregunta "¿cuántos días de vacaciones me corresponden
   al año?", que los 11 artículos del corpus no cubren, "respuesta" es
   exactamente "El contexto disponible no alcanza para responder esta
@@ -87,14 +88,15 @@ Diagrama: docs/diagrama_arquitectura_modulo3.png
 - CA-04 (RF-04): El endpoint responde con código HTTP 200 a la pregunta de
   CA-01, con el contenedor levantado con un solo comando.
 - CA-05 (RNF-01): En una corrida de las 16 preguntas de
-  src/evaluacion_recuperacion.py, con el índice ya construido, al menos 15
-  responden en menos de 10 segundos, medidos en el cliente desde que se envía
-  la pregunta hasta que llega la respuesta.
+  src/evaluacion_recuperacion.py enviadas al endpoint de consulta, con el
+  índice ya construido, al menos 15 responden en menos de 10 segundos, medidos
+  en el cliente desde que se envía la pregunta hasta que llega la respuesta.
 - CA-06 (RNF-02): Tras enviar esas 16 preguntas, ninguna línea de
   logs/rag_legal.log contiene el texto de una pregunta, de un fragmento
   recuperado ni de una respuesta.
-- CA-07 (RNF-03): En 15 minutos o menos desde el clon, siguiendo solo el
-  README en un equipo sin el proyecto, el endpoint responde a CA-01.
+- CA-07 (RNF-03): En 15 minutos o menos desde que empieza el clon, en un equipo
+  con Git, Docker y una clave de Gemini y sin el proyecto, siguiendo solo el
+  README, el endpoint responde a CA-01.
 - CA-08 (RNF-04): En las 16 respuestas de CA-05, ninguna entrada de "citas"
   contiene el texto "cita inválida".
 - CA-09 (RNF-05): Al correr python src/evaluacion_recuperacion.py, al menos 12
@@ -115,4 +117,4 @@ Margen de imprevistos: 5,4 h
 - H3 (4,5 h): Servicio empaquetado en un contenedor Docker que levanta con un solo comando. Cubre: RF-04, RNF-03. Se comprueba con: CA-04, CA-07.
 - H4 (1 h): La aprobación de una versión nueva del prompt toma la decisión de una persona en la terminal. Cubre: RF-09. Se comprueba con: CA-10.
 - H5 (3 h): Endpoint que calcula la indemnización con la antigüedad y la remuneración de un contrato simulado, usando calcular_indemnizacion y sin pasar por el modelo. Cubre: RF-05. Se comprueba con: CA-11.
-- H6 (8,1 h): Pruebas sobre las 16 preguntas de evaluación, documentación y ensayo de la defensa. Cubre: RNF-01, RNF-02, RNF-04, RNF-05. Se comprueba con: CA-05, CA-06, CA-08, CA-09.
+- H6 (8,1 h): Pruebas sobre las 16 preguntas de evaluación, con la revisión a mano de las respuestas, documentación y ensayo de la defensa. Cubre: RNF-01, RNF-02, RNF-04, RNF-05. Se comprueba con: CA-05, CA-06, CA-08, CA-09.
