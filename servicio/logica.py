@@ -38,8 +38,8 @@ AI_MODEL. En la terminal es lo correcto, porque ahí servicio_rag.py es
 el programa entero. En el servicio el programa es el servidor, y esa
 orden de terminar no debería llegar hasta él. Como RuntimeError, solo
 falla esa consulta, y verificar_servicio.py la cuenta como FALLA con
-el aviso a la vista. La lección siguiente enseña a responder ese caso
-con un código y un mensaje claros.
+el aviso a la vista. Desde el Bloque 36, servicio/errores.py responde
+ese caso como un 500 con un mensaje genérico, sin el detalle.
 
 Por qué se quitan los espacios del final?
 

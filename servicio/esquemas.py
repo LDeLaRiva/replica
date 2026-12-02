@@ -1,12 +1,28 @@
-"""Los modelos de lo que entra y lo que sale del servicio (Bloque 35).
+"""Los modelos de lo que entra y lo que sale del servicio (Bloques 35 y 36).
 
 Es la primera de las tres capas del servicio, el contrato. Define la
-forma de la consulta y de la respuesta, y FastAPI la usa para validar
-lo que llega y para armar la documentación de /docs.
+forma de la consulta, de la respuesta y de los errores, y FastAPI la
+usa para validar lo que llega y para armar la documentación de /docs.
 
 No se corre solo. Lo importa servicio/main.py.
 
 No consume API.
+
+Qué agregó el Bloque 36?
+
+La consulta ahora tiene límites, y hay dos modelos nuevos,
+CampoInvalido y ErrorRespuesta, que describen la forma de los errores
+de servicio/errores.py para que /docs la muestre.
+
+Por qué la pregunta va entre 3 y 500 caracteres?
+
+La lección 4 pide sacar los límites de la ficha, si un requerimiento
+no funcional habla de costo o de tamaño de la entrada. La ficha no
+tiene uno de tamaño, así que se usan los de la lección. Las 16
+preguntas de evaluación miden entre 30 y 99 caracteres, de modo que
+500 deja cinco veces de margen. Los espacios del comienzo y del final
+se recortan antes de medir, así que una pregunta de solo espacios
+queda vacía y se rechaza.
 
 Por qué la respuesta trae "citas" y no "fuentes"?
 
@@ -29,16 +45,22 @@ Es la misma forma de la lección, una lista de textos que va vacía
 cuando no hay citas.
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Consulta(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     pregunta: str = Field(
+        min_length=3,
+        max_length=500,
         description=(
             "Pregunta sobre el Código del Trabajo de Chile, en lenguaje "
-            "natural."
+            "natural, entre 3 y 500 caracteres."
         ),
-        examples=["¿cómo se calcula la indemnización por años de servicio?"],
+        examples=[
+            "¿cómo se calcula la indemnización por años de servicio?"
+        ],
     )
 
 
@@ -56,4 +78,17 @@ class Respuesta(BaseModel):
             "corchete con que la respuesta lo cita. Va vacía si la "
             "respuesta no cita ninguno."
         )
+    )
+
+
+class CampoInvalido(BaseModel):
+    campo: str = Field(description="Campo que no cumple la regla.")
+    problema: str = Field(description="Qué regla incumple.")
+
+
+class ErrorRespuesta(BaseModel):
+    codigo: str = Field(description="Código estable del error.")
+    mensaje: str = Field(description="Explicación legible del error.")
+    campos: list[CampoInvalido] | None = Field(
+        default=None, description="Detalle por campo, si aplica."
     )

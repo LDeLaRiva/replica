@@ -1,4 +1,4 @@
-"""La capa HTTP del servicio (Bloque 35).
+"""La capa HTTP del servicio (Bloques 35 y 36).
 
 Es la tercera de las tres capas. Crea la aplicación FastAPI y expone
 un endpoint por cada funcionalidad imprescindible de la ficha, más el
@@ -11,6 +11,12 @@ http://127.0.0.1:8000/docs.
 
 Arranca sin clave. La clave hace falta recién en la primera consulta.
 
+Qué agregó el Bloque 36?
+
+registrar(app) activa el formato común de servicio/errores.py, y
+/consultas documenta sus errores con responses. La versión pasa a
+0.2.0, como en la lección 4.
+
 Por qué hay un solo endpoint de consulta?
 
 La ficha deja como imprescindibles RF-01 a RF-04. RF-01 es la
@@ -19,22 +25,44 @@ consulta, con citas o con la frase de abstención. RF-04 es el
 contenedor, que no se expone por HTTP. El cálculo de la indemnización
 es RF-05, que la ficha deja como deseable, y llega con su propio
 endpoint en el H5.
+
+Por qué /consultas documenta el 422 y el 500 y no el 404?
+
+La lección pide documentar en cada endpoint solo los errores que le
+corresponden. El 422 llega con una pregunta inválida. El 500 llega si
+falta la clave del modelo o si el modelo no responde, que son dos de
+los ejemplos de 500 de la lección 4. El ejemplo de la lección no lo
+documenta porque su lógica es simulada y no puede fallar así. El 404
+no corresponde, porque el servicio no tiene recursos con
+identificador. Solo aparece con una ruta que no existe, y esa ruta no
+es de ningún endpoint.
 """
 
 from fastapi import FastAPI
 
 from servicio import logica
-from servicio.esquemas import Consulta, Respuesta
+from servicio.errores import registrar
+from servicio.esquemas import Consulta, ErrorRespuesta, Respuesta
 
 app = FastAPI(
     title="Asistente de consultas laborales",
-    version="0.1.0",
+    version="0.2.0",
     description=(
         "Responde preguntas sobre una muestra de once artículos del "
         "Código del Trabajo de Chile, citando el artículo del que sale "
         "cada afirmación."
     ),
 )
+
+registrar(app)
+
+ERRORES = {
+    422: {"model": ErrorRespuesta, "description": "Entrada inválida."},
+    500: {
+        "model": ErrorRespuesta,
+        "description": "Error interno, con un mensaje genérico.",
+    },
+}
 
 
 @app.get("/salud", tags=["sistema"], summary="Comprobar el servicio")
@@ -47,6 +75,7 @@ def salud():
     response_model=Respuesta,
     tags=["consultas"],
     summary="Consultar el Código del Trabajo",
+    responses=ERRORES,
 )
 def consultar(consulta: Consulta):
     """Devuelve la respuesta y el artículo de cada cita."""
