@@ -1,0 +1,54 @@
+"""La capa HTTP del servicio (Bloque 35).
+
+Es la tercera de las tres capas. Crea la aplicación FastAPI y expone
+un endpoint por cada funcionalidad imprescindible de la ficha, más el
+de salud. Ningún endpoint tiene lógica. Cada uno llama a una sola
+función de servicio/logica.py.
+
+Se arranca desde la raíz del proyecto con
+`uvicorn servicio.main:app --reload`, y la documentación queda en
+http://127.0.0.1:8000/docs.
+
+Arranca sin clave. La clave hace falta recién en la primera consulta.
+
+Por qué hay un solo endpoint de consulta?
+
+La ficha deja como imprescindibles RF-01 a RF-04. RF-01 es la
+consulta. RF-02 y RF-03 son la forma en que responde esa misma
+consulta, con citas o con la frase de abstención. RF-04 es el
+contenedor, que no se expone por HTTP. El cálculo de la indemnización
+es RF-05, que la ficha deja como deseable, y llega con su propio
+endpoint en el H5.
+"""
+
+from fastapi import FastAPI
+
+from servicio import logica
+from servicio.esquemas import Consulta, Respuesta
+
+app = FastAPI(
+    title="Asistente de consultas laborales",
+    version="0.1.0",
+    description=(
+        "Responde preguntas sobre una muestra de once artículos del "
+        "Código del Trabajo de Chile, citando el artículo del que sale "
+        "cada afirmación."
+    ),
+)
+
+
+@app.get("/salud", tags=["sistema"], summary="Comprobar el servicio")
+def salud():
+    return {"estado": "ok"}
+
+
+@app.post(
+    "/consultas",
+    response_model=Respuesta,
+    tags=["consultas"],
+    summary="Consultar el Código del Trabajo",
+)
+def consultar(consulta: Consulta):
+    """Devuelve la respuesta y el artículo de cada cita."""
+    texto, citas = logica.responder(consulta.pregunta)
+    return Respuesta(respuesta=texto, citas=citas)
