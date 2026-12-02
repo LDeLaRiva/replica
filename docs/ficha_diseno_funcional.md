@@ -64,9 +64,10 @@ Diagrama: docs/diagrama_arquitectura_modulo3.png
   inyección antes de armar el prompt, la generación con citas y los logs con
   trace_id. La aprobación de una versión nueva del prompt corre aparte, con
   LangGraph.
-- Exposición: servicio FastAPI con un endpoint de consulta que devuelve la
-  respuesta y sus citas en JSON, y uno que calcula la indemnización de un
-  contrato simulado sin pasar por el modelo.
+- Exposición: servicio FastAPI con un endpoint de consulta que recibe una
+  pregunta de 3 a 500 caracteres y devuelve la respuesta y sus citas en
+  JSON, y uno que calcula la indemnización de un contrato simulado sin
+  pasar por el modelo.
 - Empaquetado: imagen Docker, con las carpetas vectorstore/ y logs/ montadas
   como volúmenes y las variables del .env pasadas al arrancar, sin copiarlas
   a la imagen. Si vectorstore/ llega vacía, el servicio la indexa en la
