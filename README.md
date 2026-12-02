@@ -393,14 +393,15 @@ compensables](#verificación-de-los-criterios-no-compensables).
                            Gate 2 y lo que este README documenta
                            arriba
 
-  python main.py           la miniaplicacion del Gate 1, que hace
+  python main_gate1.py     la miniaplicacion del Gate 1, que hace
                            una llamada a la API con un prompt del
                            banco y muestra el resultado
 ```
 
-Los dos funcionan y los dos están documentados. `main.py` no recupera
-ni cita desde un índice, porque esa capa es justamente lo que el
-Módulo 2 agregó. El Gate 1 está documentado en `README-GATE1.md`.
+Los dos funcionan y los dos están documentados. `main_gate1.py` no
+recupera ni cita desde un índice, porque esa capa es justamente lo
+que el Módulo 2 agregó. El Gate 1 está documentado en
+`README-GATE1.md`.
 
 ***
 
@@ -709,7 +710,7 @@ src/
 repositorio porque cada archivo fue la entrega de su actividad.
 
 ```text
-main.py                     la miniaplicacion del Gate 1
+main_gate1.py               la miniaplicacion del Gate 1
 src/
   consumir_gemini.py        el consumo de la API del Gate 1
   contraste.py              salida con color para la terminal
@@ -764,7 +765,7 @@ docs/
 
 ```text
 README.md                   este archivo, la entrega del Gate 2
-README-GATE1.md             la entrega anterior, sin modificar
+README-GATE1.md             la entrega anterior, sin cambios salvo una nota
 requirements.txt            dependencias con versiones fijas
 pytest.ini                  testpaths = src test_gate2.py
 .env.example                plantilla de configuracion
@@ -1134,8 +1135,9 @@ muestra el mensaje y termina.
 
 ## Criterios de diseño
 
-Los primeros vienen del Gate 1 y no se modificaron. Lo que el
-Módulo 2 agregó está en el último apartado de esta sección.
+Los primeros vienen del Gate 1 y no se modificaron, salvo el nombre
+de `main.py`, que hoy es `main_gate1.py`. Lo que el Módulo 2 agregó
+está en el último apartado de esta sección.
 
 ### Los mensajes de error tienen dos destinatarios
 
@@ -1167,8 +1169,8 @@ corre en terminal y todavía no existe una interfaz que las separe.
 
 Ninguna función de `src/consumir_gemini.py` imprime. Lanzan la
 excepción y se detienen ahí. Quien imprime es siempre el archivo
-desde el que se ejecuta, y hay tres, `main.py`, la prueba del propio
-`src/consumir_gemini.py` y la medición de
+desde el que se ejecuta, y hay tres, `main_gate1.py`, la prueba del
+propio `src/consumir_gemini.py` y la medición de
 `prompts/test_consistencia.py`. Cada uno tiene su `try` en el borde y
 decide ahí cómo mostrar lo que le llegó.
 
@@ -1269,10 +1271,19 @@ válida.
 
 ## El Gate 1, la miniaplicación del Módulo 1
 
-La entrega anterior se conserva completa y sin modificar en
-`README-GATE1.md`, en la raíz de este repositorio. Ahí está su
-alcance, sus pasos de instalación, su arquitectura, sus límites
-medidos y su propio registro de instalación limpia.
+La entrega anterior se conserva completa en `README-GATE1.md`, en la
+raíz de este repositorio. Ahí está su alcance, sus pasos de
+instalación, su arquitectura, sus límites medidos y su propio
+registro de instalación limpia.
 
-La miniaplicación sigue funcionando con `python main.py`, y este
-README no cambió nada de ella.
+La miniaplicación sigue funcionando, ahora con
+`python main_gate1.py`. Hasta el Gate 2 su archivo se llamó
+`main.py`, y cambió de nombre al empezar el Módulo 3, para que
+`main.py` quede como punto de entrada del servicio, en
+`servicio/main.py`. En el programa solo cambió la cabecera, que ahora
+trae el comando con el nombre nuevo y el motivo del cambio.
+
+`README-GATE1.md` lleva una nota al comienzo que explica el cambio, y
+el resto quedó como se entregó. Los registros de instalación limpia,
+el de ese README y el de este, siguen diciendo `main.py`, porque
+cuentan lo que se ejecutó ese día, cuando el archivo se llamaba así.

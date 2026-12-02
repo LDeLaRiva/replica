@@ -519,6 +519,12 @@ de producción. Recuperan una sola vez por pregunta y corren todos los
 brazos contra el mismo contexto, así que la única diferencia entre
 brazos es el prompt.
 
+Al empezar el Módulo 3 cambié el nombre de `main.py` a
+`main_gate1.py`, para que `main.py` quede como punto de entrada del
+servicio, en `servicio/main.py`. El inventario de esta sección era
+cierto cuando corrí el ensayo, y donde dice `main.py` hoy es
+`main_gate1.py`.
+
 ---
 
 ## 15. Lo que queda abierto

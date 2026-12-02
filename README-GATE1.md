@@ -13,6 +13,14 @@ datos que el código puede usar directamente.
 | **Repositorio** | https://github.com/LDeLaRiva/replica |
 | **Modelo** | `gemini-3.5-flash-lite` vía API REST directa |
 
+> [!NOTE]
+> **Actualización del Módulo 3.** `main.py` pasó a llamarse
+> `main_gate1.py`, para que el nombre `main.py` quede como punto de
+> entrada del servicio del Módulo 3, en `servicio/main.py`. Donde
+> este documento dice `main.py`, se refiere a `main_gate1.py`, y la
+> aplicación se ejecuta con `python main_gate1.py`. Es la única
+> modificación, y el resto de este README queda como se entregó.
+
 ---
 
 ## Alcance

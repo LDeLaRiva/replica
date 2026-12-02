@@ -7,7 +7,11 @@ El manejo de errores vive aquí, en el borde, porque es el único
 lugar que sabe cómo mostrarle algo a la persona que usa el programa.
 
 Se ejecuta desde la raíz del repositorio con:
-    python main.py
+    python main_gate1.py
+
+Hasta el Gate 2 este archivo se llamó main.py. Cambió de nombre al
+empezar el Módulo 3, para que main.py quede como punto de entrada
+del servicio, en servicio/main.py.
 """
 
 from prompts.banco import BANCO_DE_PROMPTS
