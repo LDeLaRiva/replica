@@ -1,0 +1,288 @@
+# Asistente de consultas laborales
+
+Servicio RAG en Python que responde preguntas sobre normativa laboral
+chilena recuperando el texto de la ley desde un índice propio y citando
+el artículo del que sale cada afirmación. En el Módulo 3 se expone como
+API con FastAPI y se ejecuta en contenedores con Docker Compose, junto
+con una interfaz web mínima para probarlo.
+
+| | |
+|---|---|
+| **Programa** | Especialización en Desarrollo con IA Generativa · Accenture y Skillnest |
+| **Entrega** | Gate 3 · Módulo 3 · en construcción, con el componente de ejecución con contenedores |
+| **Participante** | Lorena De La Riva |
+| **Repositorio** | https://github.com/LDeLaRiva/replica |
+| **Modelo** | `gemini-3.5-flash-lite` vía `langchain-google-genai` |
+| **Entregas anteriores** | Gate 2 en `README-GATE2.md` y Gate 1 en `README-GATE1.md` |
+
+***
+
+## Requisitos
+
+- Git, para clonar el repositorio.
+- Docker con Compose. En Windows y macOS viene con Docker Desktop, que
+  tiene que estar abierto. Se comprueba con `docker compose version`.
+- Los puertos 8000 y 8080 libres en el equipo.
+- Una clave propia de la API de Google Gemini, que se obtiene en
+  https://aistudio.google.com/apikey . Sin clave el servicio arranca,
+  pero no puede responder consultas.
+- Opcional, para correr los verificadores, Python 3.13 y las librerías
+  de `requirements-dev.txt`, instaladas en un entorno virtual con
+  `python -m pip install -r requirements-dev.txt`.
+
+## Configuración
+
+1. Clonar el repositorio y entrar a su carpeta.
+
+```bash
+git clone https://github.com/LDeLaRiva/replica.git replica
+cd replica
+```
+
+2. Copiar la plantilla de variables. En Windows PowerShell,
+   `Copy-Item .env.example .env`. En macOS, Linux o WSL,
+   `cp .env.example .env`.
+
+3. Abrir el `.env` recién creado y escribir la clave después del signo
+   igual de `GEMINI_API_KEY`, sin comillas y sin espacios. El archivo
+   `.env` está excluido del repositorio y no se sube a git.
+
+Estas son las variables de la plantilla.
+
+- `GEMINI_API_KEY`, secreto y obligatorio para consultar. La clave de
+  la API de Gemini, que se obtiene en el enlace de Requisitos. Sin
+  ella, el servicio arranca y `/salud` dice "sin clave", pero las
+  consultas responden 500. Compose se la pasa solo a la API.
+- `AI_MODEL`, configuración opcional. El modelo de Gemini. Si queda
+  vacío, Compose usa `gemini-3.5-flash-lite`, el modelo del proyecto.
+- `ENTORNO`, configuración opcional. Vale `desarrollo` o `produccion`,
+  y si falta, `desarrollo`.
+- `AI_API_KEY`, secreto y opcional para la composición. La misma clave,
+  para `main_gate1.py`, el programa del Gate 1, que la lee en
+  `src/consumir_gemini.py`. La composición no la usa, y Compose no se
+  la pasa a ningún contenedor.
+
+Para revisar la composición se usa siempre
+`docker compose config --quiet`, que no imprime nada si el archivo está
+bien. Sin `--quiet`, el comando muestra la clave completa en pantalla.
+
+## Cómo arrancar
+
+Desde la raíz del repositorio, un solo comando levanta todo.
+
+```bash
+docker compose up -d --build
+```
+
+Cuando termina, la solución queda en estas direcciones.
+
+- API y su documentación, http://127.0.0.1:8000/docs
+- Interfaz web, http://127.0.0.1:8080
+
+La primera consulta tarda más, porque construye el índice del corpus.
+El índice queda en el volumen `vectorstore`, y las consultas siguientes
+ya no lo construyen.
+
+## Cómo comprobar que funciona
+
+1. `docker compose ps` muestra `api` e `interfaz` en `healthy`.
+2. http://127.0.0.1:8000/salud responde `"modelo":"configurado"`. Si
+   dice `"sin clave"`, ver Problemas frecuentes.
+3. En http://127.0.0.1:8080, escribir "¿cómo se calcula la
+   indemnización por años de servicio?" y pulsar Preguntar. Aparece una
+   respuesta que habla de treinta días por año de servicio, con una cita
+   que dice "Código del Trabajo de Chile, art. 163".
+4. Opcional, con el entorno de `requirements-dev.txt` activo, los
+   verificadores. Cada uno termina con todas sus comprobaciones
+   cumplidas.
+
+```bash
+python verificar_dockerfile.py
+python verificar_dockerfile.py interfaz/Dockerfile
+python buscar_secretos.py asistente-laboral/api:0.3.0
+python verificar_stack.py
+python verificar_entrega.py
+```
+
+   `verificar_dockerfile.py` revisa cada Dockerfile con 7 reglas, y
+   `buscar_secretos.py` hace 5 comprobaciones. `verificar_stack.py`
+   levanta la solución, corre la tabla de casos de `casos.py` contra la
+   API y la apaga, con 7 comprobaciones. `verificar_entrega.py` revisa
+   la entrega completa, con otras 7.
+
+## Cómo detener
+
+```bash
+docker compose down
+```
+
+Detiene y elimina los contenedores y la red. Conserva las imágenes y
+los volúmenes, así el índice no se vuelve a construir. Para borrar
+también los volúmenes, con el índice y los registros, se usa
+`docker compose down -v`.
+
+## Problemas frecuentes
+
+- **Bind for 0.0.0.0:8000 failed: port is already allocated, o address
+  already in use.** Otro contenedor o un programa del equipo, como el
+  servicio local con `uvicorn`, usa el puerto. Se detiene, o se cambia
+  el número de la izquierda en `ports` de `compose.yaml`. Si se cambia,
+  hay que cambiar también la dirección en este README y al inicio de
+  `verificar_stack.py`.
+- **network ... not found.** La red de la composición quedó
+  inconsistente. Se limpia con `docker compose down` y se vuelve a
+  levantar con `docker compose up -d`.
+- **`/salud` dice "sin clave".** Falta `GEMINI_API_KEY` en `.env`, o se
+  escribió después de arrancar. Las variables se leen al crear el
+  contenedor, así que hay que recrearlo con `docker compose up -d`.
+- **Las consultas responden 500.** Sin clave es lo esperado. Con clave,
+  el detalle está en `docker compose logs api`. Quien consulta recibe
+  solo el mensaje genérico.
+- **La interfaz responde 502.** La API no está disponible. Se revisa
+  con `docker compose ps` y `docker compose logs api`.
+- **La primera consulta tarda.** Está construyendo el índice. La
+  interfaz espera a la API hasta 30 segundos.
+- **Con `docker run --env-file .env`, la clave o el modelo no
+  funcionan.** Docker deja las comillas y los comentarios dentro del
+  valor. Compose los quita, así que con `docker compose up` no pasa.
+  Para usar `docker run`, los valores van sin comillas.
+
+## Cómo se protege la clave
+
+Lo que hace el proyecto para que la clave no quede escrita en nada que
+se comparta.
+
+- **La imagen se construye sin la clave.** El `.dockerignore` deja
+  fuera el `.env`, y los Dockerfile no tienen ENV ni ARG con la clave.
+  Lo comprueban DF-5 y DF-6 de `verificar_dockerfile.py`, IMG-4 de
+  `verificar_imagen.py` y SEC-5 de `buscar_secretos.py`, que revisa la
+  imagen ya construida.
+- **La clave entra solo cuando arranca el contenedor.** Compose la
+  toma del `.env` y se la pasa a la API, junto con las otras dos
+  variables que usa. La interfaz recibe solo la dirección de la API.
+- **El repositorio no la guarda.** El `.env` está en `.gitignore`, y
+  `.env.example` trae los nombres sin valores. Lo comprueban SEC-2,
+  SEC-3 y SEC-4.
+- **El código la lee recién cuando la necesita.** El servicio arranca
+  sin leerla, y `servicio_rag.py` la pide en la primera consulta.
+  `/salud` dice si hay clave, pero nunca cuál es.
+- **Los errores no la muestran.** Quien consulta recibe un mensaje
+  genérico, y los registros del servicio no la escriben.
+- **`buscar_secretos.py` revisa el repositorio y la imagen.** Reconoce
+  una clave escrita junto a su nombre, en cualquier formato. Una clave
+  suelta la reconoce solo por su formato, y conoce los dos de Google,
+  el antiguo, que empieza con AIza, y el nuevo, que empieza con AQ. Si
+  el proyecto cambia de proveedor, hay que agregar el formato de su
+  clave.
+
+## Adaptaciones respecto de la plataforma
+
+Como se recomendó en clases, cada adaptación respecto del material de
+la plataforma va acompañada de una breve explicación de su motivo, aquí
+y en la cabecera del archivo que cambia.
+
+- **Python 3.13.** Las dos imágenes usan `python:3.13-slim`, la versión
+  del entorno local, y no la 3.11 del ejemplo.
+- **La clave en las pruebas.** La lección de composición deja la clave
+  vacía, porque su servicio de ejemplo responde sin modelo. Este
+  responde con Gemini. La práctica de esa lección se hizo sin clave, y
+  `verificar_stack.py` dio 5 de 7, con STK-5 y STK-6 en falla. La
+  comprobación de la actividad se hace con la clave.
+- **AI_MODEL en `compose.yaml`.** La API la necesita para responder, y
+  lleva el modelo del proyecto por omisión.
+- **Volúmenes con nombre.** `vectorstore` y `logs` quedan en volúmenes,
+  como pide la línea de Empaquetado de la ficha. Una carpeta del equipo
+  montada en Linux no es del usuario `app`, y el servicio no arranca.
+- **El segundo servicio.** Es la interfaz mínima, que la actividad pide
+  cuando la solución es solo una API, con los textos del proyecto y una
+  espera de 30 segundos. No es RF-07.
+- **`verificar_stack.py`.** Pregunta lo de CA-01, busca "citas" en la
+  respuesta y espera hasta 30 segundos.
+- **`servicio/config.py`.** Tiene dos de las tres funciones de la
+  lección, y revisa la clave y AI_MODEL.
+- **`buscar_secretos.py` y `verificar_entrega.py`.** La página de la
+  plataforma trae cortadas partes de su código, que se completaron
+  para dar las salidas de la lección. `buscar_secretos.py` reconoce
+  además el formato nuevo de las claves de Google, y tiene dos
+  excepciones para valores que no son secretos.
+- **`.env.example`.** Conserva las comillas de AI_MODEL, como describe
+  `README-GATE2.md`, y suma ENTORNO.
+
+### Las dos listas de librerías
+
+**Qué pide la plataforma.** La actividad del Bloque 37, "Construye tu
+imagen y ejecútala en contenedor", pide separar las librerías en dos
+archivos.
+
+- `requirements.txt` lleva solo lo que el servicio usa al ejecutarse.
+  Si el servicio llama a Gemini o a una cadena RAG, la librería que lo
+  permite también va aquí, con su versión fija. La imagen se construye
+  solo con este archivo, y así es más pequeña y tiene menos superficie
+  de ataque.
+- `requirements-dev.txt` empieza con `-r requirements.txt`, que trae
+  todo lo del primero, y suma lo que no va en la imagen. El entorno
+  local se instala con este archivo.
+
+**Por qué este proyecto tiene más librerías que el ejemplo.** El ejemplo
+de la plataforma pone FastAPI, Uvicorn y Pydantic en el primero, y
+httpx2 y pytest en el segundo, porque su servicio no usa nada más. Este
+servicio usa además LangChain, Chroma y la librería de Gemini. Sin
+ellas el contenedor no arranca, porque `src/indexar_corpus.py` y
+`src/logging_rag.py` las cargan al iniciar.
+
+**Por qué se fijan también las librerías que esas necesitan.** La
+lección "Contenedores, imágenes y por qué 'en mi equipo funciona' no
+basta" muestra que cada librería trae otras, como Starlette, que llega
+con FastAPI. Si una de esas no tiene versión fija, en otro equipo se
+puede instalar otra versión. Por eso `requirements.txt` fija también
+las librerías que necesitan las del servicio.
+
+**Cómo se separaron.** Se revisaron con un script las librerías que
+carga el código que corre en el contenedor. Las que ese código no carga
+pasaron a `requirements-dev.txt`, sin cambiar ninguna versión. Son
+pytest y las librerías que trae, y las de otras partes del proyecto,
+como LangGraph, que usa `src/grafo_supervision.py` en el modo
+`--supervision` del Gate 2. Ese archivo no se copia a la imagen.
+
+**Por qué httpx2 está en el primero.** En el ejemplo va en el segundo,
+porque ahí solo la usan las pruebas. Aquí la necesitan huggingface_hub
+y langsmith, que están entre las librerías del servicio. Como
+`requirements-dev.txt` empieza con `-r requirements.txt`, quien lo
+instala también recibe httpx2.
+
+**Cómo se comprobó.** La imagen, que tiene solo `requirements.txt`,
+pasa los 11 casos de `verificar_stack.py`.
+
+**Los README de los Gates 1 y 2.** Conservan las instrucciones de su
+entrega, que instalan con `requirements.txt`. Con ese archivo funcionan
+`main_gate1.py`, `servicio_rag.py` y la API, pero no las pruebas de esas
+entregas ni el modo `--supervision`. Para usarlos se instala
+`requirements-dev.txt`, que trae todas las librerías del
+`requirements.txt` de entonces, con las mismas versiones.
+
+## Limitaciones conocidas
+
+- **Sin clave no hay consultas.** El servicio arranca y responde
+  `/salud`, pero cada consulta responde 500.
+- **La detección de claves sueltas depende del formato.**
+  `buscar_secretos.py` conoce solo los dos formatos de Google, y no
+  detecta una clave guardada con un nombre que no contiene KEY, TOKEN,
+  SECRET ni PASSWORD.
+- **La interfaz es una página de prueba.** No tiene inicio de sesión, y
+  RF-07 sigue fuera de alcance.
+- **La verificación cruzada fue una autorrevisión.** No hubo compañero
+  disponible, y una autorrevisión no reemplaza la mirada de otra
+  persona.
+- **Los volúmenes quedan después de apagar.** `docker compose down` los
+  conserva, y solo `docker compose down -v` los borra.
+
+Los informes de las corridas, con los hallazgos medidos, las decisiones
+y lo que quedó sin resolver, están en `docs/limites_bloques33a37.md`
+para el comienzo del Módulo 3, y en `docs/limites_bloque38.md` para
+este bloque.
+
+## Verificación cruzada
+
+El registro de la revisión está en `docs/verificacion_cruzada.md`. Fue
+una autorrevisión diferida, en un clon limpio y siguiendo solo este
+README.
