@@ -20,6 +20,25 @@ Por qué vive en la raíz?
 La actividad lo corre por su nombre desde la raíz, igual que
 verificar_dockerfile.py y verificar_imagen.py en el Bloque 37.
 
+Por qué está, si en la clase se dijo que se podía omitir?
+
+La actividad del bloque lo pide entre los archivos que se entregan. El
+registro de la verificación cruzada lo usa como evidencia de VC-6, y
+verificar_entrega.py lo ejecuta en ENT-7. Además revisa justo lo que
+este proyecto más cuida, que la clave no quede en ningún archivo ni en
+la imagen. La página de la plataforma trae cortada una parte de su
+código, y esas partes se completaron, como explica la primera de las
+diferencias que siguen.
+
+En la explicación del bloque, el profesor Matías también trabajó
+este script. Mostró una versión propia que revisa los archivos del
+proyecto, el .env en el .gitignore y en el .dockerignore, el
+.env.example, y que el Dockerfile y compose.yaml no traigan claves, y
+en su presentación lo puso como parte de la validación final del
+despliegue. Esa explicación se tuvo en cuenta como referencia. Este
+script sigue la versión de la plataforma, y lo que revisa la del
+profesor Matías queda cubierto entre este script y verificar_dockerfile.py.
+
 Qué cambia respecto del script de la lección?
 
 Son cinco cosas.

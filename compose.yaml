@@ -1,0 +1,66 @@
+# La solución completa del asistente laboral, la API y la interfaz
+# (Bloque 38).
+#
+# Se levanta desde la raíz del proyecto con un solo comando, y se apaga
+# con otro.
+#
+#     docker compose up -d --build
+#     docker compose down
+#
+# La API queda en http://127.0.0.1:8000 y la interfaz en
+# http://127.0.0.1:8080. Compose lee las variables del archivo .env de
+# la raíz, que no se sube a git, y le pasa a la API solo las tres que
+# usa. La interfaz no recibe la clave. Sin clave, la API arranca y
+# /salud dice "sin clave", pero las consultas responden 500, porque
+# este servicio necesita a Gemini para responder.
+#
+# Qué cambia respecto del compose.yaml de la lección?
+#
+# Son dos cosas, además de los nombres del proyecto y de las imágenes.
+#
+# La API recibe también AI_MODEL, porque servicio_rag.py y
+# recuperacion.py la necesitan para responder. Lleva por omisión
+# gemini-3.5-flash-lite, el modelo del proyecto, así quien clone el
+# repositorio solo tiene que poner su clave. Es configuración y no
+# secreto.
+#
+# vectorstore/ y logs/ quedan en volúmenes, como dice la línea de
+# Empaquetado de la ficha. Así el índice se construye la primera vez y
+# no se repite mientras el volumen exista, y los registros sobreviven al
+# contenedor. Son volúmenes con nombre y no carpetas del equipo. Se
+# probó que una carpeta del equipo montada en Linux no es del usuario
+# app, y el servicio se cae al arrancar con PermissionError. El volumen
+# con nombre toma el dueño que la imagen le da a esas carpetas.
+# docker compose down conserva los volúmenes, y docker compose down -v
+# los borra.
+
+name: asistente-laboral
+
+services:
+  api:
+    build: .
+    image: asistente-laboral/api:0.3.0
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-gemini-3.5-flash-lite}
+      ENTORNO: ${ENTORNO:-desarrollo}
+    ports:
+      - "8000:8000"
+    volumes:
+      - vectorstore:/app/vectorstore
+      - logs:/app/logs
+
+  interfaz:
+    build: ./interfaz
+    image: asistente-laboral/interfaz:0.1.0
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8080:8000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  vectorstore:
+  logs:

@@ -1,18 +1,24 @@
-# Imagen del servicio de consultas laborales (Bloque 37).
+# Imagen del servicio de consultas laborales (Bloques 37 y 38).
 #
 # Aquí va todo lo que el servicio necesita para correr, el código de
 # servicio/ y la cadena RAG que responde las consultas. Así funciona
 # igual en cualquier equipo con Docker, aunque no tenga Python ni las
 # librerías del proyecto.
 #
-# Se construye y se ejecuta desde la raíz del proyecto.
+# Desde el Bloque 38 se levanta con Docker Compose, junto con la
+# interfaz, desde la raíz del proyecto.
 #
-#     docker build -t asistente-laboral:0.2.0 .
-#     docker run -d --name asistente -p 8000:8000 asistente-laboral:0.2.0
+#     docker compose up -d --build
 #
-# La clave de Gemini no está en la imagen, ni con ENV ni con ARG. Sin
-# ella, el servicio arranca igual y responde /salud, y las consultas
-# devuelven un 500 con el mensaje genérico.
+# Para construirla y probarla sola, sin Compose, también desde la raíz.
+#
+#     docker build -t asistente-laboral/api:0.3.0 .
+#     docker run -d --name asistente -p 8000:8000 asistente-laboral/api:0.3.0
+#
+# La clave de Gemini no está en la imagen, ni con ENV ni con ARG. Llega
+# cuando arranca el contenedor, y Compose la toma del .env. Sin ella, el
+# servicio arranca igual y responde /salud, y las consultas devuelven un
+# 500 con el mensaje genérico.
 #
 # Qué cambia respecto del Dockerfile de la lección?
 #
