@@ -1,4 +1,4 @@
-"""La capa HTTP del servicio (Bloques 35 y 36).
+"""La capa HTTP del servicio (Bloques 35, 36 y 38).
 
 Es la tercera de las tres capas. Crea la aplicación FastAPI y expone
 un endpoint por cada funcionalidad imprescindible de la ficha, más el
@@ -16,6 +16,13 @@ Qué agregó el Bloque 36?
 registrar(app) activa el formato común de servicio/errores.py, y
 /consultas documenta sus errores con responses. La versión pasa a
 0.2.0, como en la lección 4.
+
+Qué agregó el Bloque 38?
+
+/salud informa además el entorno y si el modelo tiene lo que necesita
+para responder, con las funciones de servicio/config.py. Dice si hay
+clave, pero nunca cuál es. La versión pasa a 0.3.0, como la imagen de
+la lección 4 del Bloque 38.
 
 Por qué hay un solo endpoint de consulta?
 
@@ -40,13 +47,13 @@ es de ningún endpoint.
 
 from fastapi import FastAPI
 
-from servicio import logica
+from servicio import config, logica
 from servicio.errores import registrar
 from servicio.esquemas import Consulta, ErrorRespuesta, Respuesta
 
 app = FastAPI(
     title="Asistente de consultas laborales",
-    version="0.2.0",
+    version="0.3.0",
     description=(
         "Responde preguntas sobre una muestra de once artículos del "
         "Código del Trabajo de Chile, citando el artículo del que sale "
@@ -67,7 +74,14 @@ ERRORES = {
 
 @app.get("/salud", tags=["sistema"], summary="Comprobar el servicio")
 def salud():
-    return {"estado": "ok"}
+    modelo = (
+        "configurado" if config.modelo_configurado() else "sin clave"
+    )
+    return {
+        "estado": "ok",
+        "entorno": config.entorno(),
+        "modelo": modelo,
+    }
 
 
 @app.post(
