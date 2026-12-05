@@ -32,7 +32,11 @@ con una interfaz web mínima para probarlo.
 
 ## Configuración
 
-1. Clonar el repositorio y entrar a su carpeta.
+1. Abrir una terminal y situarse en la carpeta donde va a quedar el
+   proyecto, por ejemplo con `cd ~/Documents`. El clon crea ahí la
+   carpeta `replica`, así que no tiene que existir otra con ese nombre,
+   tampoco escrita con mayúsculas, porque Windows no las distingue.
+   Después clonar el repositorio y entrar a su carpeta.
 
 ```bash
 git clone https://github.com/LDeLaRiva/replica.git replica
@@ -43,9 +47,13 @@ cd replica
    `Copy-Item .env.example .env`. En macOS, Linux o WSL,
    `cp .env.example .env`.
 
-3. Abrir el `.env` recién creado y escribir la clave después del signo
-   igual de `GEMINI_API_KEY`, sin comillas y sin espacios. El archivo
-   `.env` está excluido del repositorio y no se sube a git.
+3. Abrir el `.env` recién creado con un editor de texto, por ejemplo
+   con `notepad .env` en Windows o `nano .env` en macOS y Linux.
+   Escribir la clave después del signo igual de `GEMINI_API_KEY`, sin
+   comillas y sin espacios, y guardar. Mientras el archivo está
+   abierto no conviene sacar capturas de pantalla, porque muestran la
+   clave. El archivo `.env` está excluido del repositorio y no se sube
+   a git.
 
 Estas son las variables de la plantilla.
 
@@ -85,16 +93,35 @@ ya no lo construyen.
 
 ## Cómo comprobar que funciona
 
-1. `docker compose ps` muestra `api` e `interfaz` en `healthy`.
+1. `docker compose ps` muestra `api` e `interfaz` en `healthy`. Justo
+   después de arrancar, la interfaz puede aparecer unos segundos en
+   `health: starting`. En ese caso se espera un momento y se repite el
+   comando.
 2. http://127.0.0.1:8000/salud responde `"modelo":"configurado"`. Si
    dice `"sin clave"`, ver Problemas frecuentes.
 3. En http://127.0.0.1:8080, escribir "¿cómo se calcula la
    indemnización por años de servicio?" y pulsar Preguntar. Aparece una
    respuesta que habla de treinta días por año de servicio, con una cita
    que dice "Código del Trabajo de Chile, art. 163".
-4. Opcional, con el entorno de `requirements-dev.txt` activo, los
-   verificadores. Cada uno termina con todas sus comprobaciones
-   cumplidas.
+4. Opcional, los verificadores. Primero se crea un entorno virtual en
+   la carpeta del proyecto, se activa y se instalan las librerías de
+   `requirements-dev.txt`. Con el entorno activo, la línea de la
+   terminal empieza con `(.venv)`.
+
+```bash
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+```
+
+   La segunda línea es para Windows PowerShell. En macOS, Linux o WSL
+   se usa `source .venv/bin/activate`. Si PowerShell responde que la
+   ejecución de scripts está deshabilitada, antes se ejecuta
+   `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`,
+   que vale solo para esa ventana.
+
+   Después se corren los verificadores. Cada uno termina con todas sus
+   comprobaciones cumplidas.
 
 ```bash
 python verificar_dockerfile.py
