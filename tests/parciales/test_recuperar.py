@@ -116,3 +116,8 @@ def test_contrato_la_busqueda_simulada_entrega_el_texto_del_corpus():
     textos = {texto for _, texto in ARTICULOS}
     assert articulos(documentos) == ["66", "177"]
     assert all(d.page_content in textos for d in documentos)
+
+
+def test_deceso_trae_el_articulo_66():
+    pregunta = "¿Qué permiso me dan por el deceso de mi hijo?"
+    assert articulos(cadena.recuperar_simulado(pregunta)) == ["66"]
