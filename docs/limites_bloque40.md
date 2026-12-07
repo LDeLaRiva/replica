@@ -180,6 +180,17 @@ cada corrida, anotadas en el momento.
   `compose.simulado.yaml`. `/salud` dijo `"modelo":"configurado"`, la
   consulta por la interfaz respondió con Gemini, pasaron los 11 casos y
   no quedó ningún contenedor del proyecto.
+- Después de las correcciones de la autoauditoría, con la composición
+  simulada reconstruida, `python verificar_ejecucion.py` dio 5 de 5.
+  Son las cinco líneas de la entrega.
+- `verificar_entrega.py` dio 7 de 7, con 39 archivos citados, y
+  `buscar_secretos.py` dio 5 de 5 con la imagen nueva.
+- `verificar_parciales.py` dio 5 de 5, con 45 pruebas.
+- Antes del push, la rama iba 5 commits adelante de `origin/main` y no
+  atrás, y el conteo de valores con forma de clave en esos commits dio
+  0. Después del push quedó al día.
+- El respaldo `REPLICA_2026-12-07_bloque40` copió 1045 de 1046
+  archivos, sin el `.env` y sin errores.
 
 **Hallazgos.**
 
@@ -190,6 +201,11 @@ cada corrida, anotadas en el momento.
 - V-01 pasó dentro de la suite completa. En el Bloque 39 había fallado
   dos veces por la API de Google, y su informe dejó pendiente volver a
   correrla después de una pausa.
+- La autoauditoría contra la plataforma encontró cuatro cosas que
+  habían quedado viejas después de las iteraciones. El comentario de
+  `CLAVES_EXTRA` decía que estaba vacía, tres frases del README no
+  contaban el modo simulado, y a E-14 le faltaba su evidencia en este
+  informe. Se corrigieron antes del commit de la actividad.
 
 ## 5. Sin resolver
 

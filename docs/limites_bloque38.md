@@ -134,3 +134,38 @@ corrida consumió tres consultas al modelo, más los embeddings del
   del envío llevan una nota.
 - Hasta el envío, GitHub tiene la entrega del Gate 2, y el clon de la
   autorrevisión sale de la carpeta local.
+
+## 5. Actualización del 7 de diciembre
+
+Lo que se midió o cambió después de escribir este informe. El texto de
+arriba queda como se escribió.
+
+- **La autorrevisión se hizo desde GitHub.** Fue el 5 de diciembre,
+  después del push de este bloque, en un clon nuevo y siguiendo solo el
+  README. No salió de la carpeta local, como decía el último punto de
+  Sin resolver. El registro está en `docs/verificacion_cruzada.md`, con
+  los seis criterios en PASA y cuatro hallazgos aceptados. Los cuatro
+  se corrigieron en el README, y el 7 de diciembre se comprobaron desde
+  otro clon nuevo.
+- **El tiempo.** Seguir el README en el clon tomó 6:04. Incluye una
+  pausa para resolver una duda sobre la clave, y no incluye reinstalar
+  las librerías de la API. La construcción de la API sin caché, medida
+  aparte con `docker compose build --no-cache api`, tomó 1:18.
+- **La caché de Docker Desktop.** Antes del clon se corrieron
+  `docker compose down --rmi all -v` y `docker builder prune -f`, y aun
+  así la capa de `pip install` de la API salió de la caché. Con el
+  almacén containerd de Docker Desktop, `builder prune -f` no borró esa
+  capa. La interfaz sí reinstaló sus librerías. Por eso el tiempo sin
+  caché se midió aparte.
+- **Una carpeta bloqueada.** La carpeta del primer clon,
+  `Documents\replica`, quedó bloqueada por otro proceso y no se pudo
+  borrar. El clon de la segunda comprobación se hizo dentro de esa
+  carpeta vacía, y al final se borró entera.
+- **Los README de los Gates 1 y 2 no llevan nota.** Se decidió no
+  tocarlos. La explicación de las dos listas de librerías quedó en el
+  README del Gate 3, en Adaptaciones, y lo de esos dos README se decide
+  al terminar el Bloque 41. Corrige el cuarto punto de Sin resolver.
+- **Sin clave sí responde con datos simulados.** Desde el Bloque 40, la
+  composición con `compose.simulado.yaml` responde sin clave y sin
+  Gemini. Sin ese archivo sigue valiendo el primer punto de Sin
+  resolver.

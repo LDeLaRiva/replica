@@ -40,7 +40,7 @@ quedan aquí.
   empaquetar, con la clave y el índice reales.
 - La suite completa falló dos veces seguidas en V-01, a las 14:05 y a
   las 14:08, con 500. El registro del servidor dijo `GoogleAPIError`
-  después de "contexto filtrado", o sea en la llamada a Gemini para
+  después de "contexto filtrado", en la llamada a Gemini para
   redactar. La suite tardó un minuto, cuando antes tardaba 14
   segundos. V-01 solo, unos minutos después, pasó.
 
@@ -116,3 +116,33 @@ quedan aquí.
   en `logs/rag_legal.log`, porque el filtro y `servicio_rag.responder`
   registran cada paso. No usan red ni clave, pero dejan líneas de
   prueba en ese archivo.
+
+## 5. Actualización del 7 de diciembre
+
+Lo que se midió o cambió después de escribir este informe. El texto de
+arriba queda como se escribió, salvo una frase de la sección 2 que se
+reescribió sin cambiar lo que dice.
+
+- **Las pruebas 3 y 4 de la actividad.** Se hicieron al cerrar el
+  bloque y no quedaron anotadas. En la 3, un defecto distinto del plan,
+  `texto_normalizado = texto.lower()` cambiado por
+  `texto_normalizado = texto` en `src/logging_rag.py`, quedó DETECTADO
+  por `test_una_inyeccion_se_descarta`. En la 4, sin red, las pruebas
+  parciales dieron 45 passed.
+- **V-01 pasó.** Al cerrar el Bloque 40, la suite completa dio 114
+  passed, con V-01 incluida. Resuelve el segundo punto de Sin resolver.
+- **El modelo simulado.** Desde el Bloque 40, `servicio/cadena.py` tiene
+  una búsqueda y un modelo simulados, que `servicio/logica.py` usa solo
+  con `DATOS_SIMULADOS` encendida, y `diagnostico.py` acepta
+  `--simulado`. `ejecutar()` sigue sin modelo por omisión. Corrige lo
+  que dicen las decisiones de las secciones 1 y 2 sobre el modelo
+  simulado.
+- **La guardia con datos simulados.** En ese modo, los documentos de la
+  búsqueda simulada llegan a `ejecutar()` como parámetro, y sí pasan por
+  la guardia de contrato. Con la búsqueda real sigue valiendo el primer
+  punto de Sin resolver.
+- **La práctica de la segunda lección.** Sigue sin hacerse. Desde el
+  Bloque 40 se puede hacer sin consumir API, con el modo simulado.
+- **El conteo de PAR-4.** Desde el Bloque 40, `verificar_parciales.py`
+  cuenta 45 pruebas, porque ese bloque sumó pruebas a los archivos del
+  plan.
