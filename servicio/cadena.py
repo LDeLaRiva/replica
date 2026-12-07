@@ -63,7 +63,8 @@ recuperar = servicio_rag.recuperar
 
 # Las claves que la búsqueda simulada suma a las del corpus. La llave es
 # el número del artículo, como en el metadato, y el valor una tupla de
-# raíces sin tilde. Empieza vacía.
+# raíces sin tilde. Empezó vacía, y cada entrada salió de una iteración
+# de docs/bitacora_ajustes.md.
 CLAVES_EXTRA = {"66": ("deces", "defunc")}
 
 # La marca de inciso con que el corpus abre algunas líneas.

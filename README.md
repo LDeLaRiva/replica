@@ -25,7 +25,7 @@ con una interfaz web mínima para probarlo.
 - Los puertos 8000 y 8080 libres en el equipo.
 - Una clave propia de la API de Google Gemini, que se obtiene en
   https://aistudio.google.com/apikey . Sin clave el servicio arranca,
-  pero no puede responder consultas.
+  pero no puede responder consultas con Gemini.
 - Opcional, para correr los verificadores, Python 3.13 y las librerías
   de `requirements-dev.txt`, instaladas en un entorno virtual con
   `python -m pip install -r requirements-dev.txt`.
@@ -141,6 +141,25 @@ python verificar_parciales.py
    componente de la cadena por separado, sin red ni clave, y
    `verificar_parciales.py` revisa su plan con 5 comprobaciones.
 
+5. Opcional, la ejecución de extremo a extremo con datos simulados, del
+   Bloque 40. Con el entorno virtual activo, se levanta la solución con
+   `compose.simulado.yaml`, que la hace responder sin Gemini y sin la
+   clave. Después se corren los escenarios y su verificador, y al final
+   se vuelve a levantar la solución normal, con Gemini.
+
+```bash
+docker compose -f compose.yaml -f compose.simulado.yaml up -d --build --wait
+python ejecutar_escenarios.py --dos-veces
+python verificar_ejecucion.py
+docker compose up -d --build
+```
+
+   `ejecutar_escenarios.py` envía por la interfaz las 14 preguntas de
+   `escenarios.py`, y da 14 de 14 dos veces seguidas, con los mismos
+   resultados. `verificar_ejecucion.py` revisa los escenarios, la
+   bitácora de `docs/bitacora_ajustes.md` y la ejecución, con 5
+   comprobaciones.
+
 ## Cómo detener
 
 ```bash
@@ -169,6 +188,9 @@ también los volúmenes, con el índice y los registros, se usa
 - **Las consultas responden 500.** Sin clave es lo esperado. Con clave,
   el detalle está en `docker compose logs api`. Quien consulta recibe
   solo el mensaje genérico.
+- **Los escenarios responden 500.** La solución se levantó sin
+  `-f compose.simulado.yaml`, y la API intenta responder con Gemini. Se
+  vuelve a levantar con el comando del paso 5 de Cómo comprobar.
 - **La interfaz responde 502.** La API no está disponible. Se revisa
   con `docker compose ps` y `docker compose logs api`.
 - **La primera consulta tarda.** Está construyendo el índice. La
@@ -191,6 +213,8 @@ se comparta.
 - **La clave entra solo cuando arranca el contenedor.** Compose la
   toma del `.env` y se la pasa a la API, junto con las otras dos
   variables que usa. La interfaz recibe solo la dirección de la API.
+  Con `compose.simulado.yaml`, la clave queda vacía dentro del
+  contenedor.
 - **El repositorio no la guarda.** El `.env` está en `.gitignore`, y
   `.env.example` trae los nombres sin valores. Lo comprueban SEC-2,
   SEC-3 y SEC-4.
@@ -301,8 +325,9 @@ plan, con un defecto detectado por componente, está en
   ejemplo la cadena entera cabe en ese archivo. La de este proyecto
   está en `servicio_rag.py` y en `src/` desde el Gate 2, donde la usan
   sus programas y sus pruebas. Copiarla dejaría dos versiones.
-- **`ejecutar()` no trae un modelo simulado.** El servicio responde con
-  Gemini. Los modelos falsos van solo en las pruebas.
+- **`ejecutar()` no trae un modelo simulado por omisión.** El servicio
+  responde con Gemini. El modelo simulado del Bloque 40 se usa solo en
+  el modo de datos simulados.
 - **Las guardias de contrato.** Revisan lo que entrega el modelo y lo
   que la cadena le entrega a la API. Lo que trae `recuperar` en una
   consulta real no pasa por la guardia, porque se llama dentro de
@@ -313,15 +338,66 @@ plan, con un defecto detectado por componente, está en
   seguridad del Gate 2, con `tests/parciales/test_filtrar.py`. No hay
   estado de envíos, porque el proyecto no maneja pedidos.
 - **`tests/parciales/test_config.py`.** Prueba `entorno()` y
-  `modelo_configurado()`, las dos funciones de `servicio/config.py`. La
-  actividad usa `clave_modelo()`, que este proyecto no tiene.
+  `modelo_configurado()`, de `servicio/config.py`, y desde el Bloque 40
+  también `datos_simulados()`. La actividad usa `clave_modelo()`, que
+  este proyecto no tiene.
 - **`verificar_defectos.py`.** La copia del proyecto deja fuera también
   el `.env`, para que la clave no se copie a la carpeta temporal.
 
+### La ejecución de extremo a extremo del Bloque 40
+
+El Bloque 40 pide ejecutar la solución completa con datos simulados,
+ajustarla con una bitácora y verificar la ejecución. La bitácora está
+en `docs/bitacora_ajustes.md`. Estas son las diferencias con el
+ejemplo.
+
+- **Un modo de datos simulados.** El asistente del ejemplo siempre fue
+  simulado. Este responde con Gemini y su índice, que gastan API en
+  cada consulta, no repiten el resultado entre corridas y necesitan la
+  clave. Por eso `compose.simulado.yaml` enciende `DATOS_SIMULADOS` y
+  deja vacía la clave dentro del contenedor. Sin ese archivo, la
+  composición responde con Gemini como siempre.
+- **Qué es simulado.** La búsqueda y el modelo, en
+  `servicio/cadena.py`. La búsqueda usa las claves y el texto de
+  `src/soporte_corpus_legal.py`, con la regla de su búsqueda por
+  palabra, y no copia nada. El modelo repite cada fragmento y lo cita
+  con su número. La interfaz, la red, la API, los errores, el filtro,
+  el prompt y las citas son los reales. No hay pedidos, porque el
+  proyecto no los tiene.
+- **Los escenarios.** Son preguntas laborales sobre los once artículos
+  del corpus. E-11 se escribió con 400, como pide la lección, y se
+  corrigió a 422 con el contrato de errores del Bloque 36.
+- **`ejecutar_escenarios.py`.** Compara las fuentes con el campo
+  `citas`, que es como esta API las entrega.
+- **`verificar_ejecucion.py`.** Su aviso de EJE-3 nombra el comando con
+  `compose.simulado.yaml`.
+- **`diagnostico.py --simulado`.** Corre la cadena con la búsqueda y el
+  modelo simulados. Sin la opción usa lo real, como en el Bloque 39.
+- **Las palancas.** Las dos iteraciones son de configuración, las
+  claves extra de la búsqueda simulada. El prompt no se ajustó, porque
+  es el que se midió con Gemini en el Bloque 28. No hay iteración
+  descartada, porque la del ejemplo sale de una consulta por un pedido.
+- **La línea de base.** Fue 11 de 12 y no 9 de 12. La búsqueda del
+  corpus ya compara sin tildes, y el modelo simulado cita cada
+  fragmento que recibe.
+- **Los commits.** Hay uno de la línea de base y uno por iteración
+  conservada, como pide la lección. El de la lección 2 dice "ajusta
+  palabras clave", sin "prompt".
+- **Los comandos en PowerShell.** Se usa `curl.exe` y no `curl`,
+  `Select-String` y no `grep`, y una línea de Python con httpx2 para un
+  POST con cuerpo JSON.
+
 ## Limitaciones conocidas
 
-- **Sin clave no hay consultas.** El servicio arranca y responde
-  `/salud`, pero cada consulta responde 500.
+- **Sin clave no hay consultas con Gemini.** El servicio arranca y
+  responde `/salud`, pero cada consulta responde 500. El modo de datos
+  simulados responde sin clave, pero no usa Gemini.
+- **La ejecución de extremo a extremo es con datos simulados.**
+  Demuestra que la solución está armada, no que Gemini responda bien.
+  Las claves extra de sus iteraciones no cambian las respuestas con
+  Gemini.
+- **Tres pruebas del Gate 1 necesitan el `.env`.** Las de
+  `src/test_cliente.py` fallan sin él, aunque no usan la red.
 - **La detección de claves sueltas depende del formato.**
   `buscar_secretos.py` conoce solo los dos formatos de Google, y no
   detecta una clave guardada con un nombre que no contiene KEY, TOKEN,
@@ -337,8 +413,8 @@ plan, con un defecto detectado por componente, está en
 Los informes de las corridas, con los hallazgos medidos, las decisiones
 y lo que quedó sin resolver, están en `docs/limites_bloques33a37.md`
 para el comienzo del Módulo 3, en `docs/limites_bloque38.md` para la
-composición y en `docs/limites_bloque39.md` para las pruebas
-parciales.
+composición, en `docs/limites_bloque39.md` para las pruebas parciales
+y en `docs/limites_bloque40.md` para la ejecución de extremo a extremo.
 
 ## Verificación cruzada
 
