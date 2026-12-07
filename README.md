@@ -336,8 +336,9 @@ plan, con un defecto detectado por componente, está en
 
 Los informes de las corridas, con los hallazgos medidos, las decisiones
 y lo que quedó sin resolver, están en `docs/limites_bloques33a37.md`
-para el comienzo del Módulo 3, y en `docs/limites_bloque38.md` para
-este bloque.
+para el comienzo del Módulo 3, en `docs/limites_bloque38.md` para la
+composición y en `docs/limites_bloque39.md` para las pruebas
+parciales.
 
 ## Verificación cruzada
 
