@@ -1,10 +1,11 @@
-"""Pruebas parciales de la configuración (Bloque 39).
+"""Pruebas parciales de la configuración (Bloques 39 y 40).
 
 La actividad prueba clave_modelo() y ConfiguracionIncompleta, que este
 proyecto no tiene, porque la clave la entrega crear_modelo del Gate 2.
-Aquí se prueban las dos funciones de servicio/config.py, entorno() y
-modelo_configurado(). Cada prueba fija sus variables con monkeypatch,
-así que da lo mismo si el equipo tiene la clave o no.
+Aquí se prueban las funciones de servicio/config.py, entorno() y
+modelo_configurado(), y desde el Bloque 40 datos_simulados(). Cada
+prueba fija sus variables con monkeypatch, así que da lo mismo si el
+equipo tiene la clave o no.
 """
 
 from servicio import config
@@ -56,3 +57,15 @@ def test_contrato_devuelve_un_booleano_y_nunca_la_clave(monkeypatch):
     assert isinstance(resultado, bool)
     assert "clave-falsa-123" not in repr(resultado)
     assert isinstance(config.entorno(), str)
+
+
+def test_datos_simulados_con_la_variable_en_1(monkeypatch):
+    monkeypatch.setenv("DATOS_SIMULADOS", "1")
+    assert config.datos_simulados() is True
+
+
+def test_sin_la_variable_en_1_no_hay_datos_simulados(monkeypatch):
+    sin(monkeypatch, "DATOS_SIMULADOS")
+    assert config.datos_simulados() is False
+    monkeypatch.setenv("DATOS_SIMULADOS", "0")
+    assert config.datos_simulados() is False

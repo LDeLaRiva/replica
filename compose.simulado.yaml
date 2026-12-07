@@ -1,0 +1,22 @@
+# La composición con datos simulados (Bloque 40).
+#
+# Se suma a compose.yaml solo cuando se nombra en el comando, desde la
+# raíz del proyecto. La lección agrega --wait --wait-timeout 120 al
+# final, para que el comando espere a que los dos servicios estén sanos.
+#
+#     docker compose -f compose.yaml -f compose.simulado.yaml up -d --build
+#
+# Sin este archivo, docker compose up -d --build responde con Gemini,
+# como siempre.
+#
+# Le hace dos cambios a la API. Enciende DATOS_SIMULADOS, con lo que la
+# API responde con la búsqueda y el modelo simulados de
+# servicio/cadena.py. Y deja vacía GEMINI_API_KEY dentro del contenedor,
+# aunque exista el .env, porque el modo simulado no la usa. Por eso
+# /salud dice "sin clave", igual que en la lección.
+
+services:
+  api:
+    environment:
+      DATOS_SIMULADOS: "1"
+      GEMINI_API_KEY: ""

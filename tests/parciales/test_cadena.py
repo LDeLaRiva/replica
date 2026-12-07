@@ -1,13 +1,16 @@
-"""Pruebas de par y de cadena (Bloque 39).
+"""Pruebas de par y de cadena (Bloques 39 y 40).
 
 Pasan los documentos y un modelo espía a cadena.ejecutar, que los
 entrega a servicio_rag.responder. Así no tocan el índice ni la API.
+Desde el Bloque 40 corren también la cadena con datos simulados, y
+comprueban que en ese modo logica.py no usa nada real.
 """
 
 from langchain_core.documents import Document
 from langchain_core.messages import AIMessage
 
-from servicio import cadena
+import servicio_rag
+from servicio import cadena, logica
 
 ART_163 = Document(
     page_content="Treinta días de remuneración por año de servicio.",
@@ -78,3 +81,32 @@ def test_contrato_ejecutar_devuelve_texto_y_lista_de_textos():
     assert isinstance(texto, str)
     assert isinstance(citas, list)
     assert all(isinstance(c, str) for c in citas)
+
+
+def test_cadena_con_datos_simulados_cita_el_articulo_del_corpus():
+    pregunta = "¿Cuántos días de permiso me dan por la muerte de un hijo?"
+    texto, citas = cadena.ejecutar(
+        pregunta,
+        cadena.ModeloSimulado(),
+        documentos=cadena.recuperar_simulado(pregunta),
+    )
+    assert "diez días corridos" in texto
+    assert citas == [
+        "[1] Código del Trabajo de Chile, art. 66 (soporte_corpus_legal.py)"
+    ]
+
+
+def test_con_datos_simulados_logica_no_usa_gemini_ni_el_indice(
+    monkeypatch,
+):
+    def prohibido(*args, **kwargs):
+        raise AssertionError("se intentó usar el modelo o el índice real")
+
+    monkeypatch.setenv("DATOS_SIMULADOS", "1")
+    for nombre in ("crear_modelo", "asegurar_indice", "cargar_vectorstore"):
+        monkeypatch.setattr(servicio_rag, nombre, prohibido)
+    texto, citas = logica.responder("¿En qué plazo me pagan el finiquito?")
+    assert "diez días hábiles" in texto
+    assert citas == [
+        "[1] Código del Trabajo de Chile, art. 177 (soporte_corpus_legal.py)"
+    ]

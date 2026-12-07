@@ -1,13 +1,17 @@
-"""Pruebas parciales de recuperar (Bloque 39).
+"""Pruebas parciales de recuperar (Bloques 39 y 40).
 
 El índice real calcula el embedding de la pregunta con la API. Aquí lo
-reemplaza un índice falso que anota lo que recibe.
+reemplaza un índice falso que anota lo que recibe. Desde el Bloque 40
+se prueba también la búsqueda simulada, que no usa índice ni red.
 """
 
 from langchain_core.documents import Document
 
 import servicio_rag
+from servicio import cadena
 from servicio.cadena import recuperar
+from servicio.contratos import Fragmento, exigir
+from soporte_corpus_legal import ARTICULOS
 
 DOCUMENTOS = [
     Document(page_content=f"Texto del artículo {n}.",
@@ -77,3 +81,38 @@ def test_contrato_usa_el_indice_del_proyecto_y_devuelve_documentos(
     for documento in resultado:
         assert isinstance(documento.page_content, str)
         assert "articulo" in documento.metadata
+
+
+def articulos(documentos):
+    return [d.metadata["articulo"] for d in documentos]
+
+
+def test_la_busqueda_simulada_trae_el_articulo_de_la_clave():
+    documentos = cadena.recuperar_simulado(
+        "¿Cuántos días de permiso me dan por la muerte de un hijo?")
+    assert articulos(documentos) == ["66"]
+
+
+def test_la_busqueda_simulada_no_distingue_tildes_ni_mayusculas():
+    for pregunta in ("¿QUÉ PASA CON EL FINIQUITO?",
+                     "que pasa con el finiquito"):
+        assert articulos(cadena.recuperar_simulado(pregunta)) == ["177"]
+
+
+def test_la_busqueda_simulada_sin_claves_no_trae_nada():
+    pregunta = "¿Cuál es la receta del pastel de choclo?"
+    assert cadena.recuperar_simulado(pregunta) == []
+
+
+def test_las_claves_extra_se_suman_a_las_del_corpus(monkeypatch):
+    monkeypatch.setitem(cadena.CLAVES_EXTRA, "177", ("clave-de-prueba",))
+    documentos = cadena.recuperar_simulado("una clave-de-prueba")
+    assert articulos(documentos) == ["177"]
+
+
+def test_contrato_la_busqueda_simulada_entrega_el_texto_del_corpus():
+    documentos = cadena.recuperar_simulado("finiquito y muerte de un hijo")
+    exigir(list[Fragmento], documentos, "recuperar")
+    textos = {texto for _, texto in ARTICULOS}
+    assert articulos(documentos) == ["66", "177"]
+    assert all(d.page_content in textos for d in documentos)

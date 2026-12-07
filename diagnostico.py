@@ -5,9 +5,14 @@ de este proyecto. Usa el índice y el modelo reales, así que necesita la
 clave en el .env y consume un embedding y una generación. Se corre
 desde la raíz, sin Docker.
 
+Con --simulado usa la búsqueda y el modelo simulados del Bloque 40, los
+mismos de la ejecución de extremo a extremo. Así no necesita la clave
+ni consume API.
+
 Uso:
   python diagnostico.py
   python diagnostico.py "otra pregunta"
+  python diagnostico.py --simulado "otra pregunta"
 """
 
 import sys
@@ -37,10 +42,15 @@ def paso(nombre, funcion, *args):
     return resultado
 
 
-def main(pregunta):
-    modelo = servicio_rag.crear_modelo()
-    servicio_rag.asegurar_indice()
-    documentos = paso("recuperar", cadena.recuperar, pregunta)
+def main(pregunta, simulado=False):
+    if simulado:
+        modelo = cadena.ModeloSimulado()
+        buscar = cadena.recuperar_simulado
+    else:
+        modelo = servicio_rag.crear_modelo()
+        servicio_rag.asegurar_indice()
+        buscar = cadena.recuperar
+    documentos = paso("recuperar", buscar, pregunta)
     limpios, _ = paso(
         "filtrar", cadena.filtrar_documentos_sospechosos, documentos
     )
@@ -58,4 +68,9 @@ def main(pregunta):
 
 
 if __name__ == "__main__":
-    main(" ".join(sys.argv[1:]) or servicio_rag.PREGUNTA_DE_EJEMPLO)
+    argumentos = sys.argv[1:]
+    simulado = "--simulado" in argumentos
+    if simulado:
+        argumentos.remove("--simulado")
+    pregunta = " ".join(argumentos) or servicio_rag.PREGUNTA_DE_EJEMPLO
+    main(pregunta, simulado)

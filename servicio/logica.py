@@ -1,4 +1,4 @@
-"""La funcionalidad del servicio (Bloques 35 y 39).
+"""La funcionalidad del servicio (Bloques 35, 39 y 40).
 
 Es la segunda de las tres capas. Recibe una pregunta y devuelve la
 respuesta con sus citas, sin nada de HTTP. Para eso llama al flujo del
@@ -8,7 +8,7 @@ No se corre solo. Lo importa servicio/main.py.
 
 Consume API en cada consulta, una generación y un embedding. La
 primera consulta construye además el índice si vectorstore/ está
-vacía, con veintidós embeddings.
+vacía, con veintidós embeddings. Con datos simulados no consume nada.
 
 Por qué llama a servicio_rag.py y no copia el flujo?
 
@@ -53,10 +53,17 @@ responder delega en servicio/cadena.py, como pide la primera lección
 del bloque. cadena.ejecutar llama a servicio_rag.py, arma las citas y
 quita los espacios del final, lo que antes hacía este archivo. El
 modelo se sigue creando aquí.
+
+Qué cambió en el Bloque 40?
+
+Si config.datos_simulados() dice que sí, responder usa la búsqueda y el
+modelo simulados de servicio/cadena.py. No crea el modelo de Gemini ni
+toca el índice, así que no necesita la clave. Sin esa variable,
+responde con Gemini como antes.
 """
 
 import servicio_rag
-from servicio import cadena
+from servicio import cadena, config
 
 # El modelo se crea en la primera consulta y queda guardado aquí para
 # las siguientes. Al importar este archivo vale None.
@@ -80,4 +87,10 @@ def _obtener_modelo():
 
 def responder(pregunta):
     """Devuelve el texto de la respuesta y la lista de sus citas."""
+    if config.datos_simulados():
+        return cadena.ejecutar(
+            pregunta,
+            cadena.ModeloSimulado(),
+            documentos=cadena.recuperar_simulado(pregunta),
+        )
     return cadena.ejecutar(pregunta, _obtener_modelo())

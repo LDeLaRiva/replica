@@ -1,4 +1,4 @@
-"""La configuración que el servicio lee del entorno (Bloque 38).
+"""La configuración que el servicio lee del entorno (Bloques 38 y 40).
 
 Reúne lo que /salud informa de la configuración, el entorno en que
 corre el servicio y si el modelo tiene lo que necesita para responder.
@@ -35,6 +35,13 @@ producción, y conocer ese dato no le da poder a nadie, así que puede
 tener un valor por omisión y documentarse abiertamente. La clave es un
 secreto, y para un secreto no existe un valor razonable por omisión.
 Si falta, la primera consulta responde 500 con el mensaje genérico.
+
+Qué agregó el Bloque 40?
+
+datos_simulados, que dice si DATOS_SIMULADOS vale 1. La enciende
+compose.simulado.yaml para la ejecución de extremo a extremo, y con ella
+logica.py responde con la búsqueda y el modelo simulados de
+servicio/cadena.py. Sin la variable, el servicio responde con Gemini.
 """
 
 import os
@@ -48,3 +55,8 @@ def entorno():
 def modelo_configurado():
     """Dice si están la clave y el modelo, sin devolver ninguno de los dos."""
     return all(os.environ.get(n) for n in ("GEMINI_API_KEY", "AI_MODEL"))
+
+
+def datos_simulados():
+    """Dice si el servicio responde con los datos simulados del Bloque 40."""
+    return os.environ.get("DATOS_SIMULADOS") == "1"

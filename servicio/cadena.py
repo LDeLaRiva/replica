@@ -1,4 +1,4 @@
-"""La cadena del asistente, por componentes (Bloque 39).
+"""La cadena del asistente, por componentes (Bloques 39 y 40).
 
 Reúne con sus nombres las piezas de la cadena del Módulo 2, para
 probarlas por separado en tests/parciales/. No copia ninguna, porque
@@ -12,11 +12,6 @@ Los componentes de la lección y lo que es cada uno aquí, en orden.
 - generar, el modelo, y texto_de, que saca el texto de su respuesta.
 - empaquetar, fuentes_citadas, que da las fuentes sin repetir.
 
-Por qué ejecutar() no trae un modelo simulado?
-
-El servicio responde con Gemini, y el modelo lo crea logica.py en la
-primera consulta. Los modelos falsos van solo en las pruebas.
-
 Dónde están las guardias de la segunda lección?
 
 ejecutar() revisa con exigir() lo que entrega el modelo, antes de que
@@ -26,23 +21,57 @@ que trae recuperar en una consulta real no pasan por la guardia,
 porque recuperar se llama dentro de servicio_rag.responder, y
 vigilarlo ahí obligaría a cambiar el Gate 2. Los cubren
 test_recuperar.py y la tabla de casos.
+
+Qué agregó el Bloque 40?
+
+Las dos piezas simuladas de la ejecución de extremo a extremo, que
+logica.py usa cuando compose.simulado.yaml enciende DATOS_SIMULADOS.
+ejecutar() sigue sin modelo por omisión.
+
+recuperar_simulado busca por palabra clave en el corpus, con la misma
+regla de buscar_articulos, sin tildes y por subcadena. Reutiliza las
+claves y el texto de soporte_corpus_legal.py y no copia nada.
+CLAVES_EXTRA es la palanca de configuración del bloque. Se ajusta
+aquí y no en el corpus, que también usa el agente.
+
+ModeloSimulado responde cada fragmento con su texto y su número entre
+corchetes, como pide PROMPT_TEMPLATE. Quita las marcas de inciso, como
+[2], porque se leerían como citas. No lee la instrucción, y por eso el
+prompt no es palanca en este bloque.
 """
+
+import re
 
 # servicio_rag va primero, porque agrega src/ a la ruta de Python.
 import servicio_rag
+from indexar_corpus import ETIQUETA
+from langchain_core.documents import Document
+from langchain_core.messages import AIMessage
 from logging_rag import filtrar_documentos_sospechosos, texto_de
 from recuperacion import (
     PROMPT_TEMPLATE,
     SIN_CONTEXTO,
+    contexto_de,
     formatear_contexto,
     fuentes_citadas,
 )
+from soporte_corpus_legal import ARTICULOS, sin_tildes
 
 from servicio.contratos import Fragmento, Mensaje, Salida, exigir
 
 recuperar = servicio_rag.recuperar
 
+# Las claves que la búsqueda simulada suma a las del corpus. La llave es
+# el número del artículo, como en el metadato, y el valor una tupla de
+# raíces sin tilde. Empieza vacía.
+CLAVES_EXTRA = {}
+
+# La marca de inciso con que el corpus abre algunas líneas.
+MARCA_INCISO = re.compile(r"^\[\d+\]\s*")
+
 __all__ = [
+    "CLAVES_EXTRA",
+    "ModeloSimulado",
     "PROMPT_TEMPLATE",
     "SIN_CONTEXTO",
     "ejecutar",
@@ -50,8 +79,41 @@ __all__ = [
     "formatear_contexto",
     "fuentes_citadas",
     "recuperar",
+    "recuperar_simulado",
     "texto_de",
 ]
+
+
+def recuperar_simulado(pregunta):
+    """Trae entero cada artículo cuyas claves aparecen en la pregunta."""
+    consulta = sin_tildes(pregunta)
+    documentos = []
+    for claves, texto in ARTICULOS:
+        articulo = ETIQUETA.match(texto).group(1).strip()
+        todas = claves + CLAVES_EXTRA.get(articulo, ())
+        if any(sin_tildes(clave) in consulta for clave in todas):
+            documentos.append(
+                Document(page_content=texto,
+                         metadata={"articulo": articulo})
+            )
+    return documentos
+
+
+class ModeloSimulado:
+    """Modelo sin red ni clave, para la ejecución con datos simulados."""
+
+    def invoke(self, prompt):
+        contexto = contexto_de(prompt).strip()
+        if not contexto:
+            return AIMessage(content=SIN_CONTEXTO)
+        partes = []
+        bloques = contexto.split("\n\n")
+        for numero, bloque in enumerate(bloques, start=1):
+            lineas = bloque.removeprefix(f"[{numero}] ").split("\n")
+            texto = " ".join(MARCA_INCISO.sub("", linea)
+                             for linea in lineas)
+            partes.append(f"{texto} [{numero}]")
+        return AIMessage(content="\n\n".join(partes))
 
 
 class _ModeloVigilado:
@@ -69,10 +131,10 @@ class _ModeloVigilado:
 def ejecutar(pregunta, modelo, documentos=None):
     """Corre la cadena completa y devuelve el texto y sus citas.
 
-    Los documentos se pasan solo en las pruebas, para no tocar el
-    índice. Cada cita queda como el corchete y su artículo. Al texto se
-    le quitan los espacios del final, porque el modelo a veces termina
-    con un salto de línea y CA-03 compara la frase exacta.
+    Los documentos se pasan en las pruebas y con datos simulados, para
+    no tocar el índice. Cada cita queda como el corchete y su artículo.
+    Al texto se le quitan los espacios del final, porque el modelo a
+    veces termina con un salto de línea y CA-03 compara la frase exacta.
     """
     if documentos is not None:
         exigir(list[Fragmento], documentos, "recuperar")
