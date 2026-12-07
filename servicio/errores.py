@@ -1,4 +1,4 @@
-"""El formato común de los errores del servicio (Bloque 36).
+"""El formato común de los errores del servicio (Bloques 36 y 39).
 
 Es el archivo de la lección 4, sin cambios en el código. Hace que los
 errores 404, 405, 422 y 500 respondan con la misma forma, un "codigo"
@@ -25,6 +25,13 @@ mensaje. En este servicio el 500 aparece, por ejemplo, cuando falta
 GEMINI_API_KEY o cuando el modelo no responde. La línea queda en la
 terminal, como en la lección, y no en logs/, para no mezclarla con los
 logs de las consultas.
+
+Qué cambió en el Bloque 39?
+
+Cuando el error es un ContratoIncumplido, la línea del servidor trae su
+mensaje completo, con el componente y los campos. Es seguro, porque
+exigir() nunca pone el valor recibido en el mensaje. Los demás errores
+siguen mostrando solo su tipo.
 """
 
 import logging
@@ -32,6 +39,8 @@ import logging
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from servicio.contratos import ContratoIncumplido
 
 logger = logging.getLogger("servicio")
 CODIGOS = {404: "no_encontrado", 405: "metodo_no_permitido"}
@@ -66,11 +75,15 @@ async def error_http(request, exc):
 
 
 async def error_interno(request, exc):
+    if isinstance(exc, ContratoIncumplido):
+        detalle = str(exc)
+    else:
+        detalle = type(exc).__name__
     logger.error(
         "error interno en %s %s: %s",
         request.method,
         request.url.path,
-        type(exc).__name__,
+        detalle,
     )
     return error(500, "error_interno", "Ocurrio un error inesperado.")
 
