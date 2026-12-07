@@ -1,4 +1,4 @@
-"""La funcionalidad del servicio (Bloque 35).
+"""La funcionalidad del servicio (Bloques 35 y 39).
 
 Es la segunda de las tres capas. Recibe una pregunta y devuelve la
 respuesta con sus citas, sin nada de HTTP. Para eso llama al flujo del
@@ -46,9 +46,17 @@ Por qué se quitan los espacios del final?
 El texto del modelo llega tal cual, a veces con un salto de línea al
 final. CA-03 compara la frase de abstención exacta, y ese salto de
 línea la haría fallar sin que la respuesta esté mal.
+
+Qué cambió en el Bloque 39?
+
+responder delega en servicio/cadena.py, como pide la primera lección
+del bloque. cadena.ejecutar llama a servicio_rag.py, arma las citas y
+quita los espacios del final, lo que antes hacía este archivo. El
+modelo se sigue creando aquí.
 """
 
 import servicio_rag
+from servicio import cadena
 
 # El modelo se crea en la primera consulta y queda guardado aquí para
 # las siguientes. Al importar este archivo vale None.
@@ -72,9 +80,4 @@ def _obtener_modelo():
 
 def responder(pregunta):
     """Devuelve el texto de la respuesta y la lista de sus citas."""
-    salida = servicio_rag.responder(pregunta, _obtener_modelo())
-    citas = [
-        f"{marcador} {articulo}"
-        for marcador, articulo in salida["citas"]
-    ]
-    return salida["respuesta"].strip(), citas
+    return cadena.ejecutar(pregunta, _obtener_modelo())
