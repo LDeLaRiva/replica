@@ -137,4 +137,24 @@ ESCENARIOS = [
         "estado": 422,
         "contiene": ["at most 500 characters"],
     },
+    # Los dos de control se escribieron después de la iteración 1, con
+    # otras palabras, para ver si el arreglo sirve más allá de E-05.
+    {
+        "id": "E-13",
+        "categoria": "control",
+        "descripcion": "fallecio el padre",
+        "pregunta": "Falleció mi papá, ¿cuántos días de permiso tengo?",
+        "estado": 200,
+        "contiene": ["cuatro días hábiles"],
+        "fuentes": [cita(1, "66")],
+    },
+    {
+        "id": "E-14",
+        "categoria": "control",
+        "descripcion": "defuncion de la madre",
+        "pregunta": "¿Qué permiso me dan por la defunción de mi madre?",
+        "estado": 200,
+        "contiene": ["cuatro días hábiles"],
+        "fuentes": [cita(1, "66")],
+    },
 ]

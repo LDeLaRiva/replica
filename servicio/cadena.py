@@ -64,7 +64,7 @@ recuperar = servicio_rag.recuperar
 # Las claves que la búsqueda simulada suma a las del corpus. La llave es
 # el número del artículo, como en el metadato, y el valor una tupla de
 # raíces sin tilde. Empieza vacía.
-CLAVES_EXTRA = {"66": ("deces",)}
+CLAVES_EXTRA = {"66": ("deces", "defunc")}
 
 # La marca de inciso con que el corpus abre algunas líneas.
 MARCA_INCISO = re.compile(r"^\[\d+\]\s*")

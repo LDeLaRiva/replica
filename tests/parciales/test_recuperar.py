@@ -121,3 +121,8 @@ def test_contrato_la_busqueda_simulada_entrega_el_texto_del_corpus():
 def test_deceso_trae_el_articulo_66():
     pregunta = "¿Qué permiso me dan por el deceso de mi hijo?"
     assert articulos(cadena.recuperar_simulado(pregunta)) == ["66"]
+
+
+def test_defuncion_trae_el_articulo_66():
+    pregunta = "¿Qué permiso me dan por la defunción de mi madre?"
+    assert articulos(cadena.recuperar_simulado(pregunta)) == ["66"]
