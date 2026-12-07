@@ -129,13 +129,17 @@ python verificar_dockerfile.py interfaz/Dockerfile
 python buscar_secretos.py asistente-laboral/api:0.3.0
 python verificar_stack.py
 python verificar_entrega.py
+python -m pytest tests/parciales -q
+python verificar_parciales.py
 ```
 
    `verificar_dockerfile.py` revisa cada Dockerfile con 7 reglas, y
    `buscar_secretos.py` hace 5 comprobaciones. `verificar_stack.py`
    levanta la solución, corre la tabla de casos de `casos.py` contra la
    API y la apaga, con 7 comprobaciones. `verificar_entrega.py` revisa
-   la entrega completa, con otras 7.
+   la entrega completa, con otras 7. `tests/parciales/` prueba cada
+   componente de la cadena por separado, sin red ni clave, y
+   `verificar_parciales.py` revisa su plan con 5 comprobaciones.
 
 ## Cómo detener
 
@@ -286,6 +290,33 @@ entrega, que instalan con `requirements.txt`. Con ese archivo funcionan
 entregas ni el modo `--supervision`. Para usarlos se instala
 `requirements-dev.txt`, que trae todas las librerías del
 `requirements.txt` de entonces, con las mismas versiones.
+
+### Las pruebas parciales del Bloque 39
+
+El Bloque 39 pide probar cada componente de la cadena por separado. El
+plan, con un defecto detectado por componente, está en
+`docs/pruebas_parciales.md`. Estas son las diferencias con el ejemplo.
+
+- **`servicio/cadena.py` reúne la cadena y no la contiene.** En el
+  ejemplo la cadena entera cabe en ese archivo. La de este proyecto
+  está en `servicio_rag.py` y en `src/` desde el Gate 2, donde la usan
+  sus programas y sus pruebas. Copiarla dejaría dos versiones.
+- **`ejecutar()` no trae un modelo simulado.** El servicio responde con
+  Gemini. Los modelos falsos van solo en las pruebas.
+- **Las guardias de contrato.** Revisan lo que entrega el modelo y lo
+  que la cadena le entrega a la API. Lo que trae `recuperar` en una
+  consulta real no pasa por la guardia, porque se llama dentro de
+  `servicio_rag.responder`, y vigilarlo ahí obligaría a cambiar el
+  Gate 2. Lo cubren `tests/parciales/test_recuperar.py` y la tabla de
+  casos.
+- **Los componentes.** Hay uno más que en el ejemplo, el filtro de
+  seguridad del Gate 2, con `tests/parciales/test_filtrar.py`. No hay
+  estado de envíos, porque el proyecto no maneja pedidos.
+- **`tests/parciales/test_config.py`.** Prueba `entorno()` y
+  `modelo_configurado()`, las dos funciones de `servicio/config.py`. La
+  actividad usa `clave_modelo()`, que este proyecto no tiene.
+- **`verificar_defectos.py`.** La copia del proyecto deja fuera también
+  el `.env`, para que la clave no se copie a la carpeta temporal.
 
 ## Limitaciones conocidas
 
