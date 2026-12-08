@@ -1,4 +1,4 @@
-"""La configuración que el servicio lee del entorno (Bloques 38 y 40).
+"""La configuración que el servicio lee del entorno (Bloques 38, 40 y 41).
 
 Reúne lo que /salud informa de la configuración, el entorno en que
 corre el servicio y si el modelo tiene lo que necesita para responder.
@@ -42,6 +42,18 @@ datos_simulados, que dice si DATOS_SIMULADOS vale 1. La enciende
 compose.simulado.yaml para la ejecución de extremo a extremo, y con ella
 logica.py responde con la búsqueda y el modelo simulados de
 servicio/cadena.py. Sin la variable, el servicio responde con Gemini.
+
+Qué agregó el Bloque 41?
+
+modelo_activo, que dice qué modelo atiende las consultas. Vale
+"simulado" con DATOS_SIMULADOS en 1, "real" con la clave y el modelo, y
+"ninguno" si falta cualquiera de los dos. /salud lo informa, y
+registrar_ejecucion.py se lo pregunta para declarar el modo en el
+registro.
+
+No existe el valor "respaldo" de la lección, porque este proyecto no
+tiene componente de respaldo. El modelo real está completo, y la
+actividad pide el respaldo solo si no lo está.
 """
 
 import os
@@ -60,3 +72,12 @@ def modelo_configurado():
 def datos_simulados():
     """Dice si el servicio responde con los datos simulados del Bloque 40."""
     return os.environ.get("DATOS_SIMULADOS") == "1"
+
+
+def modelo_activo():
+    """Devuelve real, simulado o ninguno, según qué modelo atiende."""
+    if datos_simulados():
+        return "simulado"
+    if modelo_configurado():
+        return "real"
+    return "ninguno"

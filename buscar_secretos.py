@@ -10,7 +10,7 @@ primeros caracteres del valor, para que el script no escriba la clave
 en la terminal.
 
 Se corre desde la raíz del proyecto, con Docker Desktop abierto, con
-`python buscar_secretos.py asistente-laboral/api:0.3.0`. Sin argumento,
+`python buscar_secretos.py asistente-laboral/api:0.4.0`. Sin argumento,
 SEC-5 no revisa ninguna imagen y lo dice en su evidencia.
 
 No consume API. Lee archivos y le pregunta a git y a Docker.

@@ -59,8 +59,8 @@ Estas son las variables de la plantilla.
 
 - `GEMINI_API_KEY`, secreto y obligatorio para consultar. La clave de
   la API de Gemini, que se obtiene en el enlace de Requisitos. Sin
-  ella, el servicio arranca y `/salud` dice "sin clave", pero las
-  consultas responden 500. Compose se la pasa solo a la API.
+  ella, el servicio arranca y `/salud` dice "sin clave" y "ninguno",
+  pero las consultas responden 500. Compose se la pasa solo a la API.
 - `AI_MODEL`, configuración opcional. El modelo de Gemini. Si queda
   vacío, Compose usa `gemini-3.5-flash-lite`, el modelo del proyecto.
 - `ENTORNO`, configuración opcional. Vale `desarrollo` o `produccion`,
@@ -97,8 +97,10 @@ ya no lo construyen.
    después de arrancar, la interfaz puede aparecer unos segundos en
    `health: starting`. En ese caso se espera un momento y se repite el
    comando.
-2. http://127.0.0.1:8000/salud responde `"modelo":"configurado"`. Si
-   dice `"sin clave"`, ver Problemas frecuentes.
+2. http://127.0.0.1:8000/salud responde `"modelo":"configurado"` y
+   `"modelo_activo":"real"`, que dice que las consultas las atiende
+   Gemini. Si dice `"sin clave"` y `"ninguno"`, ver Problemas
+   frecuentes.
 3. En http://127.0.0.1:8080, escribir "¿cómo se calcula la
    indemnización por años de servicio?" y pulsar Preguntar. Aparece una
    respuesta que habla de treinta días por año de servicio, con una cita
@@ -126,7 +128,7 @@ python -m pip install -r requirements-dev.txt
 ```bash
 python verificar_dockerfile.py
 python verificar_dockerfile.py interfaz/Dockerfile
-python buscar_secretos.py asistente-laboral/api:0.3.0
+python buscar_secretos.py asistente-laboral/api:0.4.0
 python verificar_stack.py
 python verificar_entrega.py
 python -m pytest tests/parciales -q
@@ -154,11 +156,31 @@ python verificar_ejecucion.py
 docker compose up -d --build
 ```
 
-   `ejecutar_escenarios.py` envía por la interfaz las 14 preguntas de
-   `escenarios.py`, y da 14 de 14 dos veces seguidas, con los mismos
-   resultados. `verificar_ejecucion.py` revisa los escenarios, la
-   bitácora de `docs/bitacora_ajustes.md` y la ejecución, con 5
-   comprobaciones.
+   En este modo, http://127.0.0.1:8000/salud dice
+   `"modelo_activo":"simulado"`. `ejecutar_escenarios.py` envía por la
+   interfaz las 14 preguntas de `escenarios.py`, y da 14 de 14 dos veces
+   seguidas, con los mismos resultados. `verificar_ejecucion.py` revisa
+   los escenarios, la bitácora de `docs/bitacora_ajustes.md` y la
+   ejecución, con 5 comprobaciones.
+
+6. Opcional, el registro de la ejecución, del Bloque 41. Se genera con
+   la solución en modo simulado y con el `.env` en su lugar, porque tres
+   pruebas del Gate 1 lo necesitan. La clave igual no entra al
+   contenedor.
+
+```bash
+docker compose -f compose.yaml -f compose.simulado.yaml up -d --build --wait
+python registrar_ejecucion.py
+docker compose up -d --build
+```
+
+   `registrar_ejecucion.py` reescribe la parte automática de
+   `docs/registro_ejecucion.md`, con la fecha en UTC, el commit, las
+   imágenes, el modo de cada pieza y los resultados. El modo de la
+   búsqueda y del modelo se lo pregunta a `/salud`. Conserva las tres
+   secciones que escribe una persona, y se niega a escribir si la
+   solución no responde o si algo tiene forma de clave. Corre todas las
+   pruebas, así que tarda un poco, y deja el registro modificado en git.
 
 ## Cómo detener
 
@@ -182,9 +204,10 @@ también los volúmenes, con el índice y los registros, se usa
 - **network ... not found.** La red de la composición quedó
   inconsistente. Se limpia con `docker compose down` y se vuelve a
   levantar con `docker compose up -d`.
-- **`/salud` dice "sin clave".** Falta `GEMINI_API_KEY` en `.env`, o se
-  escribió después de arrancar. Las variables se leen al crear el
-  contenedor, así que hay que recrearlo con `docker compose up -d`.
+- **`/salud` dice "sin clave" y "ninguno".** Falta `GEMINI_API_KEY` en
+  `.env`, o se escribió después de arrancar. Las variables se leen al
+  crear el contenedor, así que hay que recrearlo con
+  `docker compose up -d`.
 - **Las consultas responden 500.** Sin clave es lo esperado. Con clave,
   el detalle está en `docker compose logs api`. Quien consulta recibe
   solo el mensaje genérico.
@@ -199,6 +222,34 @@ también los volúmenes, con el índice y los registros, se usa
   funcionan.** Docker deja las comillas y los comentarios dentro del
   valor. Compose los quita, así que con `docker compose up` no pasa.
   Para usar `docker run`, los valores van sin comillas.
+
+## Si Gemini falla durante una demostración
+
+Si Gemini deja de responder, por cuota agotada, por una caída o por
+falta de internet, la solución puede seguir respondiendo con el modo
+simulado del Bloque 40. Las respuestas dejan de venir de Gemini, y
+`/salud` lo dice.
+
+1. Levantar el modo simulado sin `--build`, para usar las imágenes ya
+   construidas sin construir de nuevo.
+
+```bash
+docker compose -f compose.yaml -f compose.simulado.yaml up -d --wait
+```
+
+2. Comprobar que http://127.0.0.1:8000/salud dice
+   `"modelo_activo":"simulado"`.
+3. Cuando Gemini vuelva a responder, volver al modo normal.
+
+```bash
+docker compose up -d --wait
+```
+
+En este modo la búsqueda usa palabras clave exactas, y el modelo copia
+el artículo completo con su cita. Una pregunta con palabras que la
+búsqueda no conoce puede quedar sin respuesta. Sirve para mostrar que la
+solución está armada, no que Gemini responda bien, y hay que decirlo a
+quien la está viendo.
 
 ## Cómo se protege la clave
 
@@ -386,6 +437,48 @@ ejemplo.
 - **Los comandos en PowerShell.** Se usa `curl.exe` y no `curl`,
   `Select-String` y no `grep`, y una línea de Python con httpx2 para un
   POST con cuerpo JSON.
+
+### El registro y el modelo activo del Bloque 41
+
+El Bloque 41 pide registrar la ejecución, con un componente de respaldo
+si el modelo real no está completo. El registro está en
+`docs/registro_ejecucion.md`. Estas son las diferencias con el ejemplo.
+
+- **El inventario de piezas.** La interfaz, la API y el corpus son
+  reales. La búsqueda y el modelo son reales con Gemini, y simulados a
+  propósito con `compose.simulado.yaml`. No hay piezas incompletas.
+- **Sin componente de respaldo.** La lección lo construye porque su
+  ejemplo no tiene modelo real, y la actividad lo pide solo si el modelo
+  real no está completo. Aquí lo está. Además, sin clave falla también
+  la búsqueda real, que necesita los embeddings de Gemini, así que un
+  respaldo solo del modelo no serviría. Ese caso lo cubre el modo
+  simulado, como explica "Si Gemini falla durante una demostración".
+  Por eso no están el módulo de respaldo, las variables MODELO y
+  PERMITIR_RESPALDO, sus pruebas ni el documento de respaldos.
+- **`/salud` sigue en 200 sin modelo.** En la lección responde 503
+  cuando se pide el modelo real y no está. Aquí el modelo real es el
+  modo normal, y un 503 sin clave dejaría la API como no sana. La
+  interfaz no arrancaría, y fallarían IMG-2 e IMG-6 de
+  `verificar_imagen.py`, que corre la imagen sin clave. La falla igual
+  se ve, porque `modelo_activo` dice "ninguno".
+- **Sin campo de motivo.** `/salud` ya trae `modelo`, que dice "sin
+  clave".
+- **Las pruebas de `modelo_activo`.** Están en
+  `tests/parciales/test_config.py`, con sus tres valores.
+- **Las filas del registro.** `registrar_ejecucion.py` le pregunta a
+  `/salud` el modo de la búsqueda y del modelo, porque aquí la búsqueda
+  también cambia con el modo. Sus componentes no tienen pedidos, y
+  suman el corpus.
+- **El generador se confirmó antes de correrlo.** Si no, el registro
+  dice "con cambios sin confirmar". Las salidas de la lección no lo
+  muestran, pero su código lo haría.
+- **La fecha del registro.** Va en formato día, mes y año, el que se usa
+  en Chile, y sigue en UTC.
+- **La versión 0.4.0.** La imagen de la API sube, como la 0.4 de la
+  lección, porque cambió `/salud`.
+- **El commit de la lección 2.** Dice "muestra el modelo activo en la
+  salud y en el registro", y su cuerpo explica que no agrega el
+  componente de respaldo del mensaje de la lección.
 
 ## Limitaciones conocidas
 

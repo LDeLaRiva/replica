@@ -1,4 +1,4 @@
-"""Verificación del contenedor en ejecución (Bloques 37 y 38).
+"""Verificación del contenedor en ejecución (Bloques 37, 38 y 41).
 
 Arranca un contenedor de la imagen en el puerto 8099, hace seis
 comprobaciones y lo elimina al terminar, también si algo falla. La
@@ -7,7 +7,7 @@ como administrador, /app no trae .env ni .git, la tabla de casos de
 casos.py pasa contra el contenedor, y Docker lo declara sano.
 
 Se corre desde la raíz del proyecto, con Docker Desktop abierto, con
-`python verificar_imagen.py asistente-laboral/api:0.3.0`. Sin argumento
+`python verificar_imagen.py asistente-laboral/api:0.4.0`. Sin argumento
 usa ese mismo nombre.
 
 No consume API. El contenedor arranca sin la clave de Gemini, así que
@@ -19,10 +19,9 @@ requirements-dev.txt.
 Las desviaciones del código de la actividad, y por qué cada una.
 
 Primera. El nombre de la imagen por omisión es
-asistente-laboral/api:0.3.0 y no asistente-soporte:0.2, que es el del
-ejemplo. Es el nombre que la imagen tiene desde el Bloque 38, el mismo
-de compose.yaml, con la versión de servicio/main.py, y así el script
-funciona también sin argumento.
+asistente-laboral/api:0.4.0 y no asistente-soporte:0.2, que es el del
+ejemplo. Es el mismo de compose.yaml, con la versión de
+servicio/main.py, y así el script funciona también sin argumento.
 
 Segunda. IMG-5 omite los casos marcados con usa_modelo, que en
 casos.py son V-01 y V-02. Esos dos llaman a Gemini y necesitan la
@@ -37,6 +36,11 @@ once corren en STK-6 de verificar_stack.py. Este script sigue revisando
 el contenedor sin clave, y eso también es una prueba, la de que el
 servicio arranca aunque falte la clave.
 
+Qué cambió en el Bloque 41?
+
+Solo la versión de la imagen, que pasa a 0.4.0. Sin clave, /salud
+sigue respondiendo 200, con "modelo_activo": "ninguno", así que IMG-2 e
+IMG-6 se cumplen igual. Con el 503 de la lección 2, las dos fallarían.
 """
 
 import subprocess
@@ -47,7 +51,7 @@ import httpx2
 
 from casos import CASOS, ejecutar_caso
 
-IMAGEN = sys.argv[1] if len(sys.argv) > 1 else "asistente-laboral/api:0.3.0"
+IMAGEN = sys.argv[1] if len(sys.argv) > 1 else "asistente-laboral/api:0.4.0"
 NOMBRE = "verificacion-imagen"
 PUERTO = 8099
 BASE = f"http://127.0.0.1:{PUERTO}"

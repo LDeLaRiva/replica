@@ -1,7 +1,8 @@
 """Genera docs/registro_ejecucion.md con la evidencia de una corrida
 (Bloque 41).
 
-Es el generador de la lección 1. Escribe solo la zona automática, entre
+Es el generador de la lección 1, con el cambio del Paso 8 de la lección
+2. Escribe solo la zona automática, entre
 AUTO:INICIO y AUTO:FIN, y conserva lo que haya fuera de ella. Se niega
 a escribir si la solución no responde o si el texto tiene forma de
 secreto.
@@ -16,10 +17,19 @@ Los escenarios no consumen API, porque van por el modo simulado.
 Qué cambia respecto del generador de la lección?
 
 COMPONENTES describe las piezas de REPLICA, sin los datos de pedidos
-del ejemplo. La búsqueda y el modelo se declaran simulados, porque la
-corrida va con compose.simulado.yaml. El aviso de main nombra ese
-comando, como verificar_ejecucion.py. Y la fecha va en formato día, mes
-y año, el que se usa en Chile, aunque sigue en UTC como en la lección.
+del ejemplo. El aviso de main nombra el comando con
+compose.simulado.yaml, como verificar_ejecucion.py. Y la fecha va en
+formato día, mes y año, el que se usa en Chile, aunque sigue en UTC
+como en la lección.
+
+Qué cambió en la lección 2?
+
+El modo ya no se escribe a mano. modelo_activo() se lo pregunta a
+/salud, como en el Paso 8. La lección agrega solo la fila del modelo.
+Aquí se agregan dos, la búsqueda y el modelo, porque en REPLICA la
+búsqueda también cambia con el modo. Con Gemini usa el índice con sus
+embeddings, y en modo simulado busca por palabras clave. Los detalles
+no tienen "respaldo", porque este proyecto no tiene ese componente.
 
 Por qué se confirma antes de correrlo?
 
@@ -51,7 +61,7 @@ LEVANTAR = (
     "docker compose -f compose.yaml -f compose.simulado.yaml up -d"
 )
 
-# Lo declaras tú. Cada pieza es "real" o "simulado" (o "respaldo").
+# Lo declaras tú. La búsqueda y el modelo los dice /salud.
 COMPONENTES = [
     (
         "Interfaz web",
@@ -60,17 +70,23 @@ COMPONENTES = [
     ),
     ("API", "real", "contenedor asistente-laboral/api"),
     (
-        "Recuperación",
-        "simulado",
-        "palabras clave (recuperar_simulado en cadena.py)",
-    ),
-    ("Modelo", "simulado", "ModeloSimulado, sin red ni clave"),
-    (
         "Corpus legal",
         "real",
         "once artículos del Código del Trabajo",
     ),
 ]
+
+DETALLE_BUSQUEDA = {
+    "simulado": "palabras clave (recuperar_simulado en cadena.py)",
+    "real": "índice con embeddings de Gemini",
+    "ninguno": "sin clave no hay embeddings para buscar",
+}
+
+DETALLE_MODELO = {
+    "simulado": "ModeloSimulado, sin red ni clave",
+    "real": "modelo real de Gemini",
+    "ninguno": "ningún modelo disponible",
+}
 
 PARTE_MANUAL = """## Qué se observó
 
@@ -126,6 +142,17 @@ def pruebas():
     )
 
 
+def modelo_activo():
+    """Pregunta a la API qué modelo atiende, en vez de suponerlo."""
+    try:
+        datos = httpx2.get(
+            ee.DESTINOS["api"] + "/salud", timeout=5
+        ).json()
+    except (httpx2.HTTPError, ValueError):
+        return "desconocido"
+    return datos.get("modelo_activo", "desconocido")
+
+
 def iteraciones():
     if not BITACORA.exists():
         return 0, 0
@@ -159,7 +186,20 @@ def zona_automatica():
         "| Componente | Modo | Detalle |",
         "|---|---|---|",
     ]
-    lineas += [f"| {c} | {m} | {d} |" for c, m, d in COMPONENTES]
+    modo = modelo_activo()
+    filas = COMPONENTES + [
+        (
+            "Recuperación",
+            modo,
+            DETALLE_BUSQUEDA.get(modo, "no se pudo consultar"),
+        ),
+        (
+            "Modelo",
+            modo,
+            DETALLE_MODELO.get(modo, "no se pudo consultar"),
+        ),
+    ]
+    lineas += [f"| {c} | {m} | {d} |" for c, m, d in filas]
     lineas += [
         "",
         "## Resultados",

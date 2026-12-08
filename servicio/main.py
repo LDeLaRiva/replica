@@ -1,4 +1,4 @@
-"""La capa HTTP del servicio (Bloques 35, 36 y 38).
+"""La capa HTTP del servicio (Bloques 35, 36, 38 y 41).
 
 Es la tercera de las tres capas. Crea la aplicación FastAPI y expone
 un endpoint por cada funcionalidad imprescindible de la ficha, más el
@@ -23,6 +23,21 @@ Qué agregó el Bloque 38?
 para responder, con las funciones de servicio/config.py. Dice si hay
 clave, pero nunca cuál es. La versión pasa a 0.3.0, como la imagen de
 la lección 4 del Bloque 38.
+
+Qué agregó el Bloque 41?
+
+/salud dice además qué modelo atiende las consultas, en modelo_activo,
+con "real", "simulado" o "ninguno". La versión pasa a 0.4.0, como la
+imagen de la lección 2 del Bloque 41.
+
+Por qué /salud sigue en 200 sin modelo?
+
+En la lección, /salud responde 503 cuando se pide el modelo real y no
+está disponible. Aquí el modelo real es el modo normal, así que eso
+pasaría cada vez que falte la clave. La API quedaría marcada como no
+sana, la interfaz no arrancaría, porque espera a una API sana, y
+fallarían IMG-2 e IMG-6 de verificar_imagen.py, que corre la imagen sin
+clave. La falla igual se ve, porque /salud dice "ninguno".
 
 Por qué hay un solo endpoint de consulta?
 
@@ -53,7 +68,7 @@ from servicio.esquemas import Consulta, ErrorRespuesta, Respuesta
 
 app = FastAPI(
     title="Asistente de consultas laborales",
-    version="0.3.0",
+    version="0.4.0",
     description=(
         "Responde preguntas sobre una muestra de once artículos del "
         "Código del Trabajo de Chile, citando el artículo del que sale "
@@ -81,6 +96,7 @@ def salud():
         "estado": "ok",
         "entorno": config.entorno(),
         "modelo": modelo,
+        "modelo_activo": config.modelo_activo(),
     }
 
 

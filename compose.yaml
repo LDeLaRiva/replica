@@ -1,5 +1,5 @@
 # La solución completa del asistente laboral, la API y la interfaz
-# (Bloque 38).
+# (Bloques 38 y 41).
 #
 # Se levanta desde la raíz del proyecto con un solo comando, y se apaga
 # con otro.
@@ -11,8 +11,8 @@
 # http://127.0.0.1:8080. Compose lee las variables del archivo .env de
 # la raíz, que no se sube a git, y le pasa a la API solo las tres que
 # usa. La interfaz no recibe la clave. Sin clave, la API arranca y
-# /salud dice "sin clave", pero las consultas responden 500, porque
-# este servicio necesita a Gemini para responder.
+# /salud dice "sin clave" y "ninguno", pero las consultas responden 500,
+# porque este servicio necesita a Gemini para responder.
 #
 # Qué cambia respecto del compose.yaml de la lección?
 #
@@ -33,13 +33,21 @@
 # con nombre toma el dueño que la imagen le da a esas carpetas.
 # docker compose down conserva los volúmenes, y docker compose down -v
 # los borra.
+#
+# Qué cambió en el Bloque 41?
+#
+# La imagen de la API pasa a 0.4.0, porque /salud dice además qué
+# modelo atiende, como la imagen 0.4 de la lección 2. La lección suma
+# MODELO y PERMITIR_RESPALDO, y aquí no están, porque el proyecto no
+# tiene componente de respaldo. El modo simulado lo sigue encendiendo
+# compose.simulado.yaml.
 
 name: asistente-laboral
 
 services:
   api:
     build: .
-    image: asistente-laboral/api:0.3.0
+    image: asistente-laboral/api:0.4.0
     environment:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-gemini-3.5-flash-lite}

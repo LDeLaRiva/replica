@@ -12,8 +12,8 @@
 #
 # Para construirla y probarla sola, sin Compose, también desde la raíz.
 #
-#     docker build -t asistente-laboral/api:0.3.0 .
-#     docker run -d --name asistente -p 8000:8000 asistente-laboral/api:0.3.0
+#     docker build -t asistente-laboral/api:0.4.0 .
+#     docker run -d --name asistente -p 8000:8000 asistente-laboral/api:0.4.0
 #
 # La clave de Gemini no está en la imagen, ni con ENV ni con ARG. Llega
 # cuando arranca el contenedor, y Compose la toma del .env. Sin ella, el
