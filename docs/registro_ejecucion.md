@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 08-12-2026 03:26:49 |
-| Commit del código | e872783 (sin cambios) |
+| Fecha (UTC) | 08-12-2026 04:00:30 |
+| Commit del código | fdff8c0 (sin cambios) |
 | Python | 3.13.16 |
 | Imágenes | asistente-laboral/api:0.4.0 (healthy), asistente-laboral/interfaz:0.1.0 (healthy) |
 
