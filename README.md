@@ -13,7 +13,7 @@ con una interfaz web mínima para probarlo.
 | **Participante** | Lorena De La Riva |
 | **Repositorio** | https://github.com/LDeLaRiva/replica |
 | **Modelo** | `gemini-3.5-flash-lite` vía `langchain-google-genai` |
-| **Entregas anteriores** | Gate 2 en `README-GATE2.md` y Gate 1 en `README-GATE1.md` |
+| **Entregas anteriores** | Gate 2 en `README-GATE2.md` y Gate 1 en `README-GATE1.md`, que describen el repositorio de su fecha, cuando cada uno se llamaba README.md |
 
 ***
 
@@ -147,13 +147,14 @@ python verificar_parciales.py
    Bloque 40. Con el entorno virtual activo, se levanta la solución con
    `compose.simulado.yaml`, que la hace responder sin Gemini y sin la
    clave. Después se corren los escenarios y su verificador, y al final
-   se vuelve a levantar la solución normal, con Gemini.
+   se vuelve a levantar la solución normal, con Gemini. No hace falta
+   `--build`, porque las imágenes se construyeron en Cómo arrancar.
 
 ```bash
-docker compose -f compose.yaml -f compose.simulado.yaml up -d --build --wait
+docker compose -f compose.yaml -f compose.simulado.yaml up -d --wait
 python ejecutar_escenarios.py --dos-veces
 python verificar_ejecucion.py
-docker compose up -d --build
+docker compose up -d
 ```
 
    En este modo, http://127.0.0.1:8000/salud dice
@@ -169,9 +170,10 @@ docker compose up -d --build
    contenedor.
 
 ```bash
-docker compose -f compose.yaml -f compose.simulado.yaml up -d --build --wait
+docker compose -f compose.yaml -f compose.simulado.yaml up -d --wait
 python registrar_ejecucion.py
-docker compose up -d --build
+python verificar_registro.py
+docker compose up -d
 ```
 
    `registrar_ejecucion.py` reescribe la parte automática de
@@ -181,6 +183,8 @@ docker compose up -d --build
    secciones que escribe una persona, y se niega a escribir si la
    solución no responde o si algo tiene forma de clave. Corre todas las
    pruebas, así que tarda un poco, y deja el registro modificado en git.
+   `verificar_registro.py` revisa el registro con 6 comprobaciones, y no
+   necesita la solución levantada.
 
 ## Cómo detener
 
@@ -479,6 +483,24 @@ si el modelo real no está completo. El registro está en
 - **El commit de la lección 2.** Dice "muestra el modelo activo en la
   salud y en el registro", y su cuerpo explica que no agrega el
   componente de respaldo del mensaje de la lección.
+- **El modo de la corrida registrada.** Es el simulado, que la
+  actividad acepta si se declara. `verificar_ejecucion.py` exige 14 de
+  14 y dos corridas iguales, y con Gemini el texto cambia en cada
+  corrida.
+- **`verificar_registro.py`.** Tiene el código de la actividad. Se
+  confirmó antes de generar el registro, porque REG-3 no acepta código
+  nuevo después de la corrida.
+- **Los pasos 5 y 6 de Cómo comprobar no usan `--build`.** En un
+  ensayo, la interfaz apareció en el registro con la huella de una
+  imagen anterior y no con su nombre. Cada `--build` vuelve a construir
+  la interfaz con otra huella, y su contenedor no se recrea, porque su
+  configuración no cambió. Las imágenes se construyen una vez, en Cómo
+  arrancar. Si el código cambia después, se usa `--build` junto con
+  `--force-recreate`, que crea los contenedores de nuevo.
+- **La prueba del código cambiado.** Se hizo en un clon desechable, para
+  no dejar commits de prueba en el historial.
+- **La lectura de un compañero.** Fue una autorrevisión, declarada en
+  `docs/limites_bloque41.md`.
 
 ## Limitaciones conocidas
 
@@ -499,15 +521,17 @@ si el modelo real no está completo. El registro está en
   RF-07 sigue fuera de alcance.
 - **La verificación cruzada fue una autorrevisión.** No hubo compañero
   disponible, y una autorrevisión no reemplaza la mirada de otra
-  persona.
+  persona. Lo mismo vale para la lectura del registro de la ejecución
+  del Bloque 41.
 - **Los volúmenes quedan después de apagar.** `docker compose down` los
   conserva, y solo `docker compose down -v` los borra.
 
 Los informes de las corridas, con los hallazgos medidos, las decisiones
 y lo que quedó sin resolver, están en `docs/limites_bloques33a37.md`
 para el comienzo del Módulo 3, en `docs/limites_bloque38.md` para la
-composición, en `docs/limites_bloque39.md` para las pruebas parciales
-y en `docs/limites_bloque40.md` para la ejecución de extremo a extremo.
+composición, en `docs/limites_bloque39.md` para las pruebas parciales,
+en `docs/limites_bloque40.md` para la ejecución de extremo a extremo y
+en `docs/limites_bloque41.md` para el registro de la ejecución.
 
 ## Verificación cruzada
 
