@@ -5,10 +5,10 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 08-12-2026 01:58:26 |
-| Commit del código | 266dbcb (sin cambios) |
+| Fecha (UTC) | 08-12-2026 03:26:49 |
+| Commit del código | e872783 (sin cambios) |
 | Python | 3.13.16 |
-| Imágenes | asistente-laboral/api:0.3.0 (healthy), asistente-laboral/interfaz:0.1.0 (healthy) |
+| Imágenes | asistente-laboral/api:0.4.0 (healthy), asistente-laboral/interfaz:0.1.0 (healthy) |
 
 ## Componentes
 
@@ -16,14 +16,14 @@
 |---|---|---|
 | Interfaz web | real | contenedor asistente-laboral/interfaz |
 | API | real | contenedor asistente-laboral/api |
+| Corpus legal | real | once artículos del Código del Trabajo |
 | Recuperación | simulado | palabras clave (recuperar_simulado en cadena.py) |
 | Modelo | simulado | ModeloSimulado, sin red ni clave |
-| Corpus legal | real | once artículos del Código del Trabajo |
 
 ## Resultados
 
 - Escenarios: 14 de 14 cumplidos (por la interfaz).
-- Pruebas automáticas: 114 pasan, 0 fallan.
+- Pruebas automáticas: 117 pasan, 0 fallan.
 - Ajustes: 2 iteraciones, 2 conservadas (ver docs/bitacora_ajustes.md).
 
 | Escenario | Categoría | Resultado |
