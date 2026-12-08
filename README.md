@@ -467,8 +467,21 @@ si el modelo real no está completo. El registro está en
   se ve, porque `modelo_activo` dice "ninguno".
 - **Sin campo de motivo.** `/salud` ya trae `modelo`, que dice "sin
   clave".
+- **Las consultas sin modelo siguen en 500.** La lección agrega un 503
+  en las consultas cuando no hay modelo, para no responder con un error
+  genérico. Aquí ese caso es solo el de la clave que falta, y `/salud`
+  ya lo explica con "ninguno". La falla más probable en una
+  demostración es que Gemini deje de responder en plena consulta, y un
+  503 por falta de modelo no la cubre. Además cambiaría los errores del
+  Bloque 36, que documenta el 500 de `/consultas` para la clave que
+  falta.
 - **Las pruebas de `modelo_activo`.** Están en
-  `tests/parciales/test_config.py`, con sus tres valores.
+  `tests/parciales/test_config.py`, con sus tres valores. No hay pruebas
+  del contrato del modelo real, que la lección deja omitidas sin clave,
+  porque con la clave llamarían a Gemini en cada corrida de la suite.
+- **El aviso del generador.** Cuando la solución no responde,
+  `registrar_ejecucion.py` nombra el comando con
+  `compose.simulado.yaml`, como `verificar_ejecucion.py`.
 - **Las filas del registro.** `registrar_ejecucion.py` le pregunta a
   `/salud` el modo de la búsqueda y del modelo, porque aquí la búsqueda
   también cambia con el modo. Sus componentes no tienen pedidos, y
