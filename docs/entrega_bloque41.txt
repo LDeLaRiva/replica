@@ -1,0 +1,26 @@
+Bloque 41 · Registra la evidencia de tu ejecución completa
+Lorena De La Riva
+
+Repositorio: https://github.com/LDeLaRiva/replica
+
+python verificar_ejecucion.py
+PASA  EJE-1 escenarios completos -> 14 escenarios en 7 categorias
+PASA  EJE-2 bitácora de ajustes -> 2 iteraciones, 2 con mejora conservada
+PASA  EJE-3 la solución responde -> la interfaz y la API responden en /salud
+PASA  EJE-4 los escenarios se cumplen -> 14 de 14 escenarios cumplidos
+PASA  EJE-5 repetible y coherente con la bitácora -> dos corridas iguales; 14 de 14 como en la bitácora
+5 de 5 comprobaciones cumplidas
+
+python verificar_registro.py
+PASA  REG-1 estructura del registro -> zona automática y tres secciones manuales
+PASA  REG-2 secciones manuales escritas -> las tres secciones están escritas
+PASA  REG-3 commit vigente -> fdff8c0 sigue siendo el código actual
+PASA  REG-4 cifras coherentes con la tabla -> 14 de 14; 117 pruebas pasan
+PASA  REG-5 respaldos declarados -> no se usó ningún respaldo
+PASA  REG-6 sin secretos -> ningún valor con forma de secreto
+6 de 6 comprobaciones cumplidas
+
+El asistente de consultas laborales usa el modelo real de Gemini, ya
+integrado. La corrida registrada usó el modo simulado del Bloque 40,
+declarado en el registro, sin componente de respaldo, por eso no lleva
+docs/respaldos.md.
