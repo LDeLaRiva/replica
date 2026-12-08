@@ -130,10 +130,11 @@ del registro están en UTC, tres horas adelante de Chile en diciembre.
   registrar.
 - La composición se levantó en modo simulado con `--force-recreate`, y
   `verificar_ejecucion.py` dio 5 de 5.
-- El registro dice 08-12-2026 03:26:49 UTC, `e872783 (sin cambios)`,
-  las imágenes `api:0.4.0` e `interfaz:0.1.0` por su nombre, la búsqueda
-  y el modelo en `simulado`, 14 de 14 escenarios, 117 pruebas que pasan,
-  0 que fallan y 2 iteraciones con 2 conservadas.
+- El primer registro definitivo dijo 08-12-2026 03:26:49 UTC,
+  `e872783 (sin cambios)`, las imágenes `api:0.4.0` e `interfaz:0.1.0`
+  por su nombre, la búsqueda y el modelo en `simulado`, 14 de 14
+  escenarios, 117 pruebas que pasan, 0 que fallan y 2 iteraciones con 2
+  conservadas.
 - Prueba 1. `verificar_registro.py` dio 6 de 6, con código de salida 0.
   Siguió en 6 de 6 después de confirmar el registro en `a56b5fe`.
 - Prueba 2. Con `[COMPLETAR]` al final del registro, REG-2 falló con
@@ -146,6 +147,17 @@ del registro están en UTC, tres horas adelante de Chile en diciembre.
   tabla suma 13 de 14, la cifra dice 14 de 14". Se revirtió con
   `git restore`.
 - Al final, `git status` quedó limpio y el verificador volvió a 6 de 6.
+- Después de la autorrevisión de la sección 4, el README sumó tres
+  explicaciones. `verificar_ejecucion.py` dio 5 de 5, y el primer
+  intento de regenerar el registro se hizo con el README preparado y
+  todavía sin confirmar. El registro dijo
+  `ae2ead1 (con cambios sin confirmar)`, y REG-3 falló con "se ejecutó
+  con cambios sin confirmar", con código de salida 1. Es el cuarto caso
+  del Paso 6 de la actividad.
+- Con el README confirmado en `fdff8c0`, el registro definitivo dice
+  `fdff8c0 (sin cambios)`, con las mismas cifras.
+  `verificar_registro.py` dio 6 de 6, con código de salida 0, antes y
+  después de confirmar el registro en `e6bf6fe`.
 
 **Hallazgos.**
 
@@ -155,6 +167,10 @@ del registro están en UTC, tres horas adelante de Chile en diciembre.
   ciertas.
 - El verificador comprueba coherencia y forma, no verdad. La lectura de
   otra persona que pide la prueba 5 no se pudo hacer.
+- REG-3 rechazó la corrida con el README sin confirmar, aunque el código
+  del servicio no había cambiado. El generador cuenta cualquier archivo
+  sin confirmar salvo el registro, y el README también es parte de lo
+  que se entrega.
 
 **Decisiones.**
 
@@ -187,6 +203,18 @@ la actividad, y las pruebas de las dos lecciones.
   del contrato del modelo real. Aquí no se escriben, porque llamarían a
   Gemini en cada corrida de la suite. El contrato de `ModeloSimulado`
   se prueba desde el Bloque 40.
+- **Tres explicaciones que faltaban en el README.** Las consultas sin
+  modelo siguen en 500, sin el 503 que agrega la lección 2. El generador
+  nombra el comando con `compose.simulado.yaml`. No hay pruebas del
+  contrato del modelo real. Estaban en las cabeceras o en este informe,
+  pero no en las adaptaciones del README. Se agregaron en `fdff8c0`, y
+  como el README está fuera de `docs/`, el registro se regeneró.
+- **Los casos que solo se mostraron.** El Paso 6 de la actividad muestra
+  cinco casos y no los pide como prueba. Tres coinciden con las pruebas
+  2, 3 y 4. El cuarto ocurrió sin querer, como cuenta la sección 3. El
+  quinto, un texto con forma de clave, se probó en una copia de prueba
+  del proyecto, y REG-6 lo rechazó. Lo mismo pasó con el tercer caso
+  incómodo de la lección 1, en el que el generador se negó a escribir.
 - **Un hallazgo de la propia revisión.** El primer análisis del bloque
   no mencionó la frase de la lección 2 que dice que, con el modelo
   terminado, el respaldo sirve para el día en que la clave falle. Se
@@ -196,14 +224,17 @@ la actividad, y las pruebas de las dos lecciones.
 
 **Corridas.**
 
-- Con el informe en su lugar, `python verificar_entrega.py` dio 7 de 7.
-  ENT-4 encontró los 44 archivos que nombra el README, y ENT-7 corrió
-  `buscar_secretos.py` con 5 de 5.
-- `python buscar_secretos.py asistente-laboral/api:0.4.0` dio 5 de 5.
-  SEC-5 revisó la imagen nueva y no encontró valores de secretos.
-- `python verificar_registro.py` siguió en 6 de 6.
-- Después de `git fetch`, `git status` dijo que la rama iba 5 commits
+- Antes de la autorrevisión, con el borrador de este informe en su
+  lugar, `python verificar_entrega.py` dio 7 de 7,
+  `python buscar_secretos.py asistente-laboral/api:0.4.0` dio 5 de 5,
+  `python verificar_registro.py` dio 6 de 6, y la rama iba 5 commits
   adelante de `origin/main`, sin atraso.
+- Después de la autorrevisión, con el README corregido y el registro
+  regenerado, se repitieron. `verificar_entrega.py` dio 7 de 7, y ENT-4
+  encontró los 44 archivos que nombra el README. `buscar_secretos.py`
+  dio 5 de 5, y SEC-5 no encontró valores de secretos en la imagen
+  0.4.0. Después de `git fetch`, la rama iba 8 commits adelante, sin
+  atraso y sin nada pendiente.
 
 **Decisiones.**
 
@@ -220,7 +251,8 @@ la actividad, y las pruebas de las dos lecciones.
 - Nadie más leyó el registro. Si alguien lo lee, el resultado se agrega
   en una actualización con fecha.
 - Sin clave, las consultas responden 500 con el mensaje genérico.
-  `/salud` explica por qué, y un 503 en las consultas quedó fuera.
+  `/salud` explica por qué, y las adaptaciones del README dicen por qué
+  no hay un 503 en las consultas.
 - La búsqueda simulada depende de palabras exactas. Para preguntas que
   nadie anticipó, como las del Gate 3, sirve Gemini.
 - Las tres pruebas del Gate 1 en `src/test_cliente.py` siguen
