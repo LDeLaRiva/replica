@@ -141,7 +141,9 @@ python verificar_parciales.py
    API y la apaga, con 7 comprobaciones. `verificar_entrega.py` revisa
    la entrega completa, con otras 7. `tests/parciales/` prueba cada
    componente de la cadena por separado, sin red ni clave, y
-   `verificar_parciales.py` revisa su plan con 5 comprobaciones.
+   `verificar_parciales.py` revisa su plan con 5 comprobaciones. Desde
+   el Bloque 42, `tests/parciales/` prueba también el ejecutor de la
+   matriz de pruebas, que no es parte de ese plan.
 
 5. Opcional, la ejecución de extremo a extremo con datos simulados, del
    Bloque 40. Con el entorno virtual activo, se levanta la solución con
@@ -185,6 +187,35 @@ docker compose up -d
    pruebas, así que tarda un poco, y deja el registro modificado en git.
    `verificar_registro.py` revisa el registro con 6 comprobaciones, y no
    necesita la solución levantada.
+
+7. Opcional, la matriz de pruebas del Bloque 42. Corre en memoria y en
+   modo simulado, sin Docker, sin red y sin clave, con el entorno
+   virtual activo.
+
+```bash
+python ejecutar_matriz.py
+python verificar_matriz.py
+python -m pytest tests/parciales/test_matriz.py -q
+```
+
+   `ejecutar_matriz.py` corre los 14 escenarios de `matriz_pruebas.py`
+   y da 12 de 14. MP-11 y MP-12 fallan porque son limitaciones
+   declaradas, con su decisión en la matriz y una línea en Limitaciones
+   conocidas. `verificar_matriz.py` revisa la matriz y su registro con 6
+   comprobaciones, y `tests/parciales/test_matriz.py` prueba el propio
+   ejecutor con 6 pruebas. El registro, `docs/matriz_pruebas.md`, se
+   escribió contra el contenedor en modo simulado, con estos comandos,
+   porque MP-01 cubre RF-04, que pide el contenedor.
+
+```bash
+docker compose -f compose.yaml -f compose.simulado.yaml up -d --wait
+python ejecutar_matriz.py --url http://127.0.0.1:8000 --escribir
+docker compose up -d
+```
+
+   Su línea Servicio dice dónde corrió. Si se vuelve a escribir sin
+   `--url`, dice "en memoria", y la huella no cambia, porque depende
+   solo de la matriz.
 
 ## Cómo detener
 
@@ -515,6 +546,83 @@ si el modelo real no está completo. El registro está en
 - **La lectura de un compañero.** Fue una autorrevisión, declarada en
   `docs/limites_bloque41.md`.
 
+### La matriz de pruebas del Bloque 42
+
+El Bloque 42 pide una Matriz de Pruebas de al menos cuatro escenarios,
+escrita desde la ficha antes de ejecutar, con su registro, su
+verificador y las pruebas del ejecutor. La matriz está en
+`matriz_pruebas.py` y su registro en `docs/matriz_pruebas.md`. Estas
+son las diferencias con el ejemplo.
+
+- **Catorce escenarios y no cinco.** Usan las seis técnicas de la
+  lección 1 y cuidan los dos lados del mínimo de 3 y del máximo de 500.
+  Las técnicas que se repiten cuidan cada una un defecto distinto. MP-13
+  se agregó en el paso 4, como en la actividad, cuando el defecto del
+  recorte de espacios pasó sin que ninguno de los doce anteriores lo
+  viera. MP-14 se agregó en la autorrevisión.
+- **Dos problemas anteriores dentro de la matriz.** MP-11 prueba la
+  búsqueda por palabras exactas de los Bloques 40 y 41 con una palabra
+  que nunca se usó para ajustarla, el control nuevo que el Bloque 40
+  dejó pendiente. MP-12 es la pregunta 11 de la evaluación del Gate 2,
+  la de la referencia cruzada entre el artículo 163 y el 161. Los dos
+  fallan y quedan como limitaciones declaradas.
+- **Lo que solo hace Gemini queda fuera.** Las palabras de la
+  instrucción en la respuesta, la regla que llega sin su condición y la
+  consulta del acoso que no es estable salen de la redacción de Gemini.
+  El modelo simulado copia el artículo, así que un escenario sobre eso
+  pasaría siempre. Las dos primeras siguen en la matriz de riesgos del
+  Gate 2, y la tercera en las limitaciones de `README-GATE2.md`.
+- **Sin la matriz del caso modelo.** La lección 2 prueba el asistente
+  de soporte del ejemplo y no tiene entrega. De ella quedan sus dos
+  herramientas, `ejecutar_matriz.py` y `mirar.py`. El defecto de la
+  tilde suelta que corrige no existe aquí, porque `sin_tildes` ya separa
+  cada letra de su tilde. MP-10 y MP-14 lo protegen, con una pregunta
+  que solo se encuentra por "años de servicio", escrita con la tilde de
+  las dos formas. MP-10 usaba antes la pregunta de CA-01, que se
+  encuentra por "indemniz" aunque las tildes queden mal, y se cambió en
+  la autorrevisión.
+- **El modo simulado en memoria.** `servicio_rag.py` carga el `.env` al
+  importarse, así que en memoria la matriz consultaría a Gemini con la
+  clave. Gastaría cuota, sus respuestas cambiarían y fallaría sin red.
+  `ejecutar_matriz.py` y `mirar.py` encienden `DATOS_SIMULADOS`, el modo
+  del Bloque 40.
+- **Un 500 se ve como 500.** Sin `raise_server_exceptions=False`,
+  `TestClient` vuelve a lanzar el error, y el ejecutor lo anota como
+  "sin respuesta", igual que si el servicio estuviera apagado. MAT-6 no
+  lo vería.
+- **`fuentes` y `citas`.** Lo esperado se sigue llamando `fuentes`, como
+  en la plataforma, y se compara con el campo `citas` de la respuesta,
+  igual que en `ejecutar_escenarios.py` desde el Bloque 40.
+- **El registro dice dónde corrió.** Su línea Servicio lleva la
+  dirección o "en memoria", y el modelo que informa `/salud`. MP-01
+  cubre RF-04 y CA-04, y el registro entregado sale de la corrida contra
+  el contenedor.
+- **La fila muestra lo que no debe aparecer.** CA-08 fija el texto "cita
+  inválida", que nunca debe aparecer en una cita. Los cuatro escenarios
+  que citan lo revisan, y la columna Esperado del registro lo muestra.
+- **MP-01 no exige "treinta días".** CA-02 acepta "treinta días" o "30
+  días", y el ejecutor solo sabe exigir todos los textos de su lista.
+  MP-01 exige los dos campos de CA-01 y la cita, y la cifra la cuida
+  E-01 de `escenarios.py`.
+- **La fecha.** Va en formato día, mes y año, como en el registro del
+  Bloque 41. El verificador lee solo la huella.
+- **Una sola función `valor`.** La lección la escribe dos veces, una con
+  el main mínimo y otra con el completo.
+- **`tests/parciales/test_matriz.py`.** Su respuesta falsa trae
+  `citas`, y sus textos de ejemplo son de este proyecto. No está en el
+  plan de `docs/pruebas_parciales.md`, porque prueba la herramienta y no
+  un componente del servicio.
+- **`mirar.py` en PowerShell.** Su encabezado explica cómo escribir el
+  JSON, con una barra invertida antes de cada comilla doble.
+- **Las cuatro comprobaciones de la actividad.** Se hicieron todas. En
+  la segunda, MP-05 pasó a exigir también `pregunta`, porque un "3"
+  solo es una revisión débil. En la tercera, el mínimo subió a 4, y lo
+  vieron MP-05 y MP-06. La cuarta, sin red, dio lo mismo que con red.
+- **La falla de entorno.** Se vio con `--url` y el servicio apagado, con
+  todos los escenarios sin respuesta, como en el paso 8 de la lección 2.
+- **El commit.** Dice "catorce escenarios" donde la actividad dice
+  "cinco".
+
 ## Limitaciones conocidas
 
 - **Sin clave no hay consultas con Gemini.** El servicio arranca y
@@ -538,13 +646,29 @@ si el modelo real no está completo. El registro está en
   del Bloque 41.
 - **Los volúmenes quedan después de apagar.** `docker compose down` los
   conserva, y solo `docker compose down -v` los borra.
+- **La búsqueda simulada no distingue el sentido de una palabra.** Una
+  pregunta como "¿Cuál es el tope de mi tarjeta de crédito?" contiene
+  "tope" y recibe el artículo 172, el del tope de la indemnización.
+  Escenario MP-11 de `docs/matriz_pruebas.md`, clasificado como
+  limitación.
+- **La búsqueda no sigue la referencia del artículo 163 al 161.** "me
+  despidieron por necesidades de la empresa, ¿a qué tengo derecho?"
+  trae el 161 y no el 163, que es el que fija la indemnización. Pasa en
+  la búsqueda simulada y en la real, medida en el Gate 2, y la vía con
+  respaldo es el re-ranking. Escenario MP-12, clasificado como
+  limitación.
+- **El endpoint de cálculo de la ficha no existe todavía.** La ficha
+  describe uno que calcula la indemnización sin el modelo, para RF-05 y
+  CA-11. RF-05 es deseable y la API no lo tiene, así que la matriz no
+  lo prueba.
 
 Los informes de las corridas, con los hallazgos medidos, las decisiones
 y lo que quedó sin resolver, están en `docs/limites_bloques33a37.md`
 para el comienzo del Módulo 3, en `docs/limites_bloque38.md` para la
 composición, en `docs/limites_bloque39.md` para las pruebas parciales,
-en `docs/limites_bloque40.md` para la ejecución de extremo a extremo y
-en `docs/limites_bloque41.md` para el registro de la ejecución.
+en `docs/limites_bloque40.md` para la ejecución de extremo a extremo,
+en `docs/limites_bloque41.md` para el registro de la ejecución y en
+`docs/limites_bloque42.md` para la matriz de pruebas.
 
 ## Verificación cruzada
 
