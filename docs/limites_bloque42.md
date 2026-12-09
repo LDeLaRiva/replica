@@ -201,3 +201,29 @@ vueltas antes del commit.
   de este bloque, y se regenera al cierre.
 - La revisión fue una autorrevisión, que no reemplaza la mirada de otra
   persona.
+
+## 6. Actualización del 08-12-2026, el cierre del bloque
+
+**Corridas.**
+
+- Con los dos commits del bloque, `d1b7421` con los seis archivos de la
+  actividad y `088eb85` con el README y este informe,
+  `python registrar_ejecucion.py` regeneró el registro del Bloque 41.
+  Dice `088eb85 (sin cambios)`, 14 de 14 escenarios y 123 pruebas que
+  pasan, 0 que fallan. Son 6 más que en el Bloque 41, las de
+  `tests/parciales/test_matriz.py`. `python verificar_registro.py` dio
+  6 de 6, y el registro se confirmó en `2ff6d49`.
+- `python verificar_entrega.py` dio 7 de 7, y ENT-4 encontró los 51
+  archivos que nombra el README, los 44 del Bloque 41 y los 7 nuevos.
+- `python buscar_secretos.py asistente-laboral/api:0.4.0` dio 5 de 5.
+- Después de `git fetch`, la rama iba 3 commits adelante de
+  `origin/main`, sin atraso y sin nada pendiente. El conteo de textos
+  con forma de clave de Google en esos commits dio 0.
+
+**Decisiones.**
+
+- Esta actualización y la entrega en texto van juntas en un commit,
+  después del registro, porque las dos son del cierre y la plataforma no
+  pide ninguna. Solo cambian `docs/`, y REG-3 lo acepta.
+- La entrega en texto lleva las seis líneas del verificador y la
+  decisión de las dos limitaciones, como pide la actividad.

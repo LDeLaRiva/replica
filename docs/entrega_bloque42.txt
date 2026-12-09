@@ -1,0 +1,31 @@
+Bloque 42 · Ejecuta tus cuatro escenarios de la Matriz de Pruebas
+Lorena De La Riva
+
+Repositorio: https://github.com/LDeLaRiva/replica
+
+python verificar_matriz.py
+PASA  MAT-1 estructura -> 14 escenarios, los tres tipos
+PASA  MAT-2 esperado claro -> estado y contenido en cada esperado
+PASA  MAT-3 trazabilidad -> 8 requisitos, con los imprescindibles
+PASA  MAT-4 registro vigente -> registro de la matriz c2f6266ae775
+PASA  MAT-5 fallas clasificadas -> 2 limitacion(es) declarada(s)
+PASA  MAT-6 sin errores 5xx -> ningun escenario provoca un 5xx
+6 de 6 comprobaciones cumplidas
+
+Limitaciones declaradas, con su decisión
+
+MP-11, el tope de una tarjeta de crédito. Sigue en FALLA. La búsqueda
+simulada busca palabras y no distingue el sentido de "tope". Quitar la
+palabra dejaría sin el artículo 172 a las preguntas por el tope de la
+indemnización, y la búsqueda por significado es la del modo real.
+
+MP-12, la referencia cruzada del Gate 2. Sigue en FALLA. La búsqueda no
+sigue la remisión del artículo 163 al 161, ni la simulada ni la real,
+medida en la pregunta 11 de la evaluación del Gate 2. Agregar palabras
+a mano solo arreglaría el modo simulado, y la vía con respaldo es el
+re-ranking.
+
+La matriz tiene catorce escenarios, cubre los cuatro requisitos
+imprescindibles de la ficha y da 12 de 14 con las dos limitaciones
+declaradas. Su registro, docs/matriz_pruebas.md, salió de una corrida
+contra el contenedor en modo simulado, porque RF-04 pide el contenedor.
