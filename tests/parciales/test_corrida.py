@@ -8,10 +8,12 @@ algo que parezca una clave.
 Prueban también lo que la planilla trae para revisar, el texto de cada
 artículo citado, el aviso de la condición del 40 bis D y las dos
 casillas de R-12, y que la planilla tampoco se escribe con algo que
-parezca una clave.
+parezca una clave. La última prueba es de las casillas CITA e
+INCOMPLETA, que se agregaron después de la corrida real.
 """
 
 import json
+import re
 
 import pytest
 
@@ -143,8 +145,8 @@ def test_el_resumen_cuenta_las_casillas_marcadas(capsys):
     texto = texto.replace("- [ ] PREMISA,", "- [x] PREMISA,", 1)
     evaluar_corrida.resumen(texto)
     salida = capsys.readouterr().out
-    assert "R-06      1" in salida and "PN-98" in salida
-    assert "PREMISA   1" in salida
+    assert re.search(r"^R-06 +1 .*PN-98$", salida, re.M)
+    assert re.search(r"^PREMISA +1 .*PN-99$", salida, re.M)
     assert "Sin revisar, 0" in salida
 
 
@@ -243,3 +245,21 @@ def test_no_escribe_una_planilla_con_forma_de_clave(tmp_path, monkeypatch):
     archivo.write_text(json.dumps(corrida), encoding="utf-8")
     assert evaluar_corrida.main(["--archivo", str(archivo)]) == 1
     assert not (tmp_path / "logs" / "revision_corrida_ensayo.md").exists()
+
+
+def test_cita_e_incompleta_se_cuentan_y_premisa_va_antes_de_ok(capsys):
+    corrida = corrida_de(
+        fila(id="PN-97"),
+        fila(id="PN-98"),
+        fila(id="PN-99", grupo="premisa falsa"),
+    )
+    texto = evaluar_corrida.planilla(corrida)
+    seccion = texto.split("### PN-99")[1]
+    assert seccion.index("] PREMISA,") < seccion.index("] OK,")
+    texto = texto.replace("- [ ] CITA,", "- [x] CITA,", 1)
+    texto = texto.replace("- [ ] INCOMPLETA,", "- [x] INCOMPLETA,", 2)
+    evaluar_corrida.resumen(texto)
+    salida = capsys.readouterr().out
+    assert re.search(r"^CITA +1 .*PN-97$", salida, re.M)
+    assert re.search(r"^INCOMPLETA +2 .*PN-97, PN-98$", salida, re.M)
+    assert "Sin revisar, 1  ->  PN-99" in salida

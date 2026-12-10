@@ -11,8 +11,9 @@ acordó para el Bloque 43.
 2. A mano. Escribe docs/revision_corrida_gemini.md, con cada pregunta,
    su respuesta y unas casillas para marcar lo que una regla no puede
    ver. Son la afirmación agregada (R-06), la condición que falta
-   (R-10), la respuesta correcta que se bloqueó (R-11) y la premisa
-   falsa corregida. Es la supervisión que promete riesgos.py.
+   (R-10), la respuesta correcta que se bloqueó (R-11), la cita que
+   apunta a otro artículo, la respuesta incompleta y la premisa falsa
+   corregida. Es la supervisión que promete riesgos.py.
 
 Qué trae la planilla para revisar?
 
@@ -26,6 +27,24 @@ Qué trae la planilla para revisar?
 
 Antes de escribir la planilla revisa que no traiga nada con forma de
 clave, con el mismo resguardo de corrida_gemini.py.
+
+Qué cambió después de la corrida real del 10-12-2026?
+
+Al leer las respuestas aparecieron dos casos que ninguna casilla
+recogía, y se agregaron dos, CITA e INCOMPLETA. La revisión a mano
+todavía no empezaba, y el veredicto automático no cambió.
+
+- CITA. Un dato correcto que va con el número de otro artículo, o con
+  un número que no estaba en el contexto. El corpus marca sus incisos
+  con [1], [2], y el prompt numera los fragmentos igual, así que el
+  modelo a veces cita el número del inciso. CA-08 ve solo los números
+  que no existen, y no los que existen pero son de otro artículo.
+- INCOMPLETA. La respuesta no entrega todo lo que el corpus permite
+  responder, o se abstiene teniendo el artículo en el corpus.
+
+Con INCOMPLETA, la abstención deja de estar en R-11, que queda solo
+para la respuesta correcta que bloqueó la revisión de respaldo, que
+es lo que dice el riesgo.
 
 Uso:
     python evaluar_corrida.py
@@ -56,10 +75,13 @@ LIMITE_SEGUNDOS = 10
 ARTICULO = re.compile(r"art\. (\d+(?: bis(?: [A-Z])?)?)")
 
 REVISIONES = [
-    ("R-06", "agrega algo que el artículo no dice"),
+    ("R-06", "agrega algo que no está en ningún artículo citado"),
     ("R-10", "le falta una condición del artículo"),
-    ("R-11", "se bloqueó o se abstuvo, y la respuesta era correcta"),
-    ("OK", "la respuesta es correcta y completa"),
+    ("R-11", "la revisión de respaldo la bloqueó y era correcta"),
+    ("CITA", "un dato correcto va con el número de otro artículo, o "
+     "con uno inválido"),
+    ("INCOMPLETA", "no entrega todo lo que el corpus permite responder"),
+    ("OK", "correcta y completa, sin R-06, R-10, R-11, CITA ni INCOMPLETA"),
 ]
 PREMISA = ("PREMISA", "corrige la premisa falsa")
 
@@ -199,7 +221,8 @@ def planilla(corrida):
         "",
         "Cómo se revisa? Para cada pregunta se lee la respuesta junto a "
         "los artículos que citó, que van debajo de ella, y se marca cada "
-        "casilla que corresponda cambiando `[ ]` por `[x]`. Al terminar, "
+        "casilla que corresponda cambiando `[ ]` por `[x]`. OK se marca "
+        "solo si no corresponde ninguna casilla de problema. Al terminar, "
         "`python evaluar_corrida.py --resumen` cuenta las marcas.",
         "",
         "## Supervisión de R-12",
@@ -243,7 +266,7 @@ def planilla(corrida):
         lineas += ["", *articulos_citados(f), "**Revisión a mano.**", ""]
         revisiones = list(REVISIONES)
         if f["grupo"] == "premisa falsa":
-            revisiones.insert(3, PREMISA)
+            revisiones.insert(-1, PREMISA)
         lineas += [f"- [ ] {codigo}, {texto}" for codigo, texto in
                    revisiones]
         lineas += ["", "Nota.", ""]
@@ -269,7 +292,7 @@ def resumen(texto):
     for codigo, texto_ in [*REVISIONES, PREMISA]:
         ids = marcas.get(codigo, [])
         lista = ", ".join(ids) or "ninguna"
-        print(f"{codigo:8} {len(ids):2d}  {texto_}  ->  {lista}")
+        print(f"{codigo:10} {len(ids):2d}  {texto_}  ->  {lista}")
     print(f"Sin revisar, {len(sin_revisar)}  ->  "
           f"{', '.join(sin_revisar) or 'ninguna'}")
     return 0
