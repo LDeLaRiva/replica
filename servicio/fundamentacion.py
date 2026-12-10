@@ -41,10 +41,10 @@ Qué cambia respecto de la plataforma, y por qué?
 
 La conversión de letras a números es una función propia. Cubre las
 cantidades del corpus, que van de dos a trescientos treinta, y lee
-hasta cientos de miles. La librería text2num cubre más formas, como
-millones, decimales o una mezcla de dígitos y letras como "700 mil", y
-src/comparar_text2num.py la compara con esta función antes de decidir
-si se adopta.
+hasta cientos de miles. src/comparar_librerias.py la compara con
+librerías que hacen lo mismo, con los mismos casos, para decidir con
+datos si conviene adoptar alguna. Lo que se probó y lo que se decidió
+queda en el informe del Bloque 43.
 
 Lo que el detector no ve queda escrito como prueba, en las pruebas que
 empiezan por test_limite de tests/parciales/test_fundamentacion.py.

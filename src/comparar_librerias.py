@@ -1,17 +1,16 @@
-"""Compara la lectura de cifras en letras con la librería text2num.
+"""Compara la lectura de cifras en letras con librerías que hacen lo mismo.
 
 Bloque 43, lección 1. Es un experimento y no forma parte del servicio.
 servicio/fundamentacion.py lee las cifras en letras con una función
-propia. La librería text2num cubre más formas, como miles, millones o
-decimales, y este script pasa los mismos textos por las dos para
-decidir con datos si conviene adoptarla.
+propia. Este script pasa los mismos textos por esa función y por cada
+librería instalada, para decidir con datos si conviene adoptar alguna.
 
 Se corre desde la raíz del repositorio.
 
-    python src/comparar_text2num.py
+    python src/comparar_librerias.py
 
-Si la librería no está instalada, muestra solo la función propia. No
-lee el .env ni usa la red.
+Las librerías que no estén instaladas se saltan, y el script lo dice.
+No lee el .env ni usa la red.
 
 Qué compara?
 
@@ -21,6 +20,14 @@ el script confirma que cada una aparece en el corpus. Los demás son
 formas que el corpus no tiene y que pueden aparecer en una respuesta o
 en una pregunta. Para cada método se muestra qué números lee y si
 coinciden con los esperados.
+
+Por qué cambió de nombre?
+
+Se llamaba comparar_text2num.py y comparaba solo esa librería. Leyó 24
+de 31 casos contra 30 de 31 de la función propia, en Windows y en
+Linux con Python 3.13 y 3.14. Que una librería no sirva no prueba que
+ninguna sirva, así que el script ahora compara también number-parser,
+la siguiente candidata.
 """
 
 import platform
@@ -78,22 +85,48 @@ OTRAS_FORMAS = [
 ]
 
 
+def _con_text2num():
+    from text_to_num import alpha2digit
+    return lambda texto: alpha2digit(texto, "es")
+
+
+def _con_number_parser():
+    from number_parser import parse
+    return lambda texto: parse(texto, language="es")
+
+
+# Nombre con que se muestra, nombre del paquete en pip y cómo se carga.
+LIBRERIAS = [
+    ("text2num", "text2num", _con_text2num),
+    ("number-parser", "number-parser", _con_number_parser),
+]
+
+
 def lectura_propia(texto):
     normal = plano(texto)
     numeros = {int(c) for c in CIFRAS.findall(normal)}
     return numeros | {n for _, n in cifras_en_letras(normal)}
 
 
-def cargar_text2num():
-    try:
-        from text_to_num import alpha2digit
-    except ImportError:
-        return None, None
-    return alpha2digit, metadata.version("text2num")
+def cargar_librerias():
+    """Las librerías instaladas, como (nombre, versión, convertir)."""
+    cargadas = []
+    for nombre, paquete, cargar in LIBRERIAS:
+        try:
+            convertir = cargar()
+        except ImportError:
+            print(f"{nombre} no esta instalada, se salta")
+            continue
+        try:
+            version = metadata.version(paquete)
+        except metadata.PackageNotFoundError:
+            version = "sin version registrada"
+        cargadas.append((nombre, version, convertir))
+    return cargadas
 
 
-def lectura_text2num(alpha2digit, texto):
-    convertido = alpha2digit(texto, "es")
+def leidos(convertir, texto):
+    convertido = convertir(texto)
     return {int(c) for c in re.findall(r"\d+", convertido)}, convertido
 
 
@@ -106,15 +139,18 @@ def mostrar(numeros):
     return "{" + ", ".join(str(n) for n in sorted(numeros)) + "}"
 
 
+def marca(numeros, esperado):
+    return "OK" if numeros == esperado else "DIFIERE"
+
+
 def main():
-    alpha2digit, version = cargar_text2num()
     print(f"Python {platform.python_version()} en {platform.system()}")
-    if alpha2digit is None:
-        print("text2num no esta instalada, se muestra solo la propia")
-    else:
-        print(f"text2num {version}")
+    librerias = cargar_librerias()
+    for nombre, version, _ in librerias:
+        print(f"{nombre} {version}")
     print()
-    aciertos = {"propia": 0, "text2num": 0}
+    aciertos = {"propia": 0}
+    aciertos.update({nombre: 0 for nombre, _, _ in librerias})
     faltan_del_corpus = []
     casos = [("corpus", *c) for c in DEL_CORPUS]
     casos += [("otra", *c) for c in OTRAS_FORMAS]
@@ -123,24 +159,21 @@ def main():
             faltan_del_corpus.append(texto)
         propia = lectura_propia(texto)
         aciertos["propia"] += propia == esperado
-        linea = (
+        print(
             f"{texto:26} esperado {mostrar(esperado):10} "
-            f"propia {mostrar(propia):12} "
-            f"{'OK' if propia == esperado else 'DIFIERE'}"
+            f"propia {mostrar(propia):12} {marca(propia, esperado)}"
         )
-        if alpha2digit is not None:
-            leidos, convertido = lectura_text2num(alpha2digit, texto)
-            aciertos["text2num"] += leidos == esperado
-            linea += (
-                f"  text2num {mostrar(leidos):12} "
-                f"{'OK' if leidos == esperado else 'DIFIERE'}"
-                f"  ({convertido})"
+        for nombre, _, convertir in librerias:
+            numeros, convertido = leidos(convertir, texto)
+            aciertos[nombre] += numeros == esperado
+            print(
+                f"{'':26} {nombre:13} {mostrar(numeros):19} "
+                f"{marca(numeros, esperado):7} ({convertido})"
             )
-        print(linea)
     total = len(casos)
-    print(f"\npropia: {aciertos['propia']} de {total}")
-    if alpha2digit is not None:
-        print(f"text2num: {aciertos['text2num']} de {total}")
+    print()
+    for nombre, n in aciertos.items():
+        print(f"{nombre}: {n} de {total}")
     if faltan_del_corpus:
         print(f"No estan en el corpus: {faltan_del_corpus}")
     else:
