@@ -13,6 +13,15 @@ y src.cliente.time.sleep, con el mismo prefijo src. que usa el resto
 del proyecto. Así Python carga cada archivo una sola vez, en vez de
 dos veces bajo dos nombres distintos.
 
+Qué cambió en el Bloque 43?
+
+Las tres pruebas de consultar_modelo usan el fixture entorno_de_prueba,
+que pone una clave y un modelo falsos mientras corren. Antes fallaban
+sin el .env, aunque no usan la red, porque armar_peticion revisa esas
+dos variables antes de llegar al envío que la prueba reemplaza. Así
+quien clone el repositorio las ve pasar sin tener una clave, y con el
+.env puesto la petición que arman lleva la clave falsa y no la real.
+
 Se corre con  desde la raíz:
 `pytest src/test_cliente.py -v`
 """
@@ -91,6 +100,20 @@ def reiniciar_costo_total():
     """
     cliente.costo_total_sesion = 0.0
     yield
+
+
+@pytest.fixture
+def entorno_de_prueba(monkeypatch):
+    """Pone una clave y un modelo falsos mientras corre la prueba.
+
+    armar_peticion revisa que existan AI_API_KEY y AI_MODEL antes de
+    llegar al envío, y las pruebas de consultar_modelo reemplazan ese
+    envío. Con estos valores llegan a lo que sí quieren revisar, con o
+    sin .env. monkeypatch deja las dos variables como estaban al
+    terminar.
+    """
+    monkeypatch.setenv("AI_API_KEY", "clave_de_prueba")
+    monkeypatch.setenv("AI_MODEL", "modelo_de_prueba")
 
 
 # ===== enviar_peticion ================================================
@@ -298,6 +321,7 @@ def test_registrar_costo_acumula():
 
 # ===== consultar_modelo ===============================================
 
+@pytest.mark.usefixtures("entorno_de_prueba")
 def test_consultar_modelo_convierte_error():
     """Un TimeoutError agotado sale como RuntimeError.
 
@@ -312,6 +336,7 @@ def test_consultar_modelo_convierte_error():
             consultar_modelo("pregunta de prueba")
 
 
+@pytest.mark.usefixtures("entorno_de_prueba")
 def test_consultar_modelo_no_deja_el_detalle_colgando():
     """Sin detalle técnico, el mensaje termina en la cuenta de intentos.
 
@@ -331,6 +356,7 @@ def test_consultar_modelo_no_deja_el_detalle_colgando():
     assert tecnica == "[técnico] Se agotaron los 3 intentos."
 
 
+@pytest.mark.usefixtures("entorno_de_prueba")
 def test_consultar_modelo_propaga_value_error():
     """Un ValueError sale sin que el cliente lo toque.
 
