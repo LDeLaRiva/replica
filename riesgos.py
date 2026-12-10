@@ -18,10 +18,11 @@ Uno se mide con el tiempo y el otro con Gemini.
 
 Qué cambia respecto de la plataforma, y por qué?
 
-- Son once riesgos y no nueve. Los nueve primeros siguen la numeración
+- Son doce riesgos y no nueve. Los nueve primeros siguen la numeración
   de la plataforma, para compararlos de un vistazo. R-10 viene del
   Gate 2 y del Bloque 28, y R-11 lo creó la propia defensa de la
-  actividad.
+  actividad. R-12 viene de la mejora de datos personales que REPLICA
+  hizo después de la actividad.
 - Cada riesgo trae además "origen" y "por_que". La actividad pide la
   tabla de dónde sale cada riesgo antes de escribir código, y anotar
   por qué se eligió cada valor. Así quedan en la matriz y en su
@@ -403,6 +404,60 @@ RIESGOS = [
             "Probabilidad 4, porque B-08 lo muestra en la batería. "
             "Impacto 2, porque la persona recibe que no hay contexto y "
             "debe reformular. Se acepta, y por eso no baja."
+        ),
+    },
+    {
+        "id": "R-12",
+        "riesgo": "Datos personales de la pregunta salen a Google",
+        "probabilidad": 4,
+        "impacto": 5,
+        "mitigacion": (
+            "Se quitan el RUT, el correo y el teléfono de la pregunta "
+            "antes de la búsqueda y del modelo, con un aviso que explica "
+            "cómo volver a preguntar si se quitó un número que no era un "
+            "dato"
+        ),
+        "evidencia": [
+            "fuga:F-04",
+            "pruebas:tests/parciales/test_datos_personales.py",
+        ],
+        "estado": "parcial",
+        "residual": {"probabilidad": 3, "impacto": 5},
+        "limites": ["B-09"],
+        "nota": (
+            "Las reglas reconocen solo cuatro formatos, elegidos por "
+            "tener una forma fija, el RUT con guion, el correo, el "
+            "celular y el fijo con 56. No son todos los datos personales "
+            "posibles. Los nombres, las direcciones y las historias "
+            "siguen llegando (B-09), igual que un RUT sin guion o un fijo "
+            "sin el 56. Reforzarlo exige otra técnica, como un detector "
+            "de nombres. La mitigación más fuerte no es técnica, es el "
+            "plan pagado, donde Google no usa las preguntas para mejorar "
+            "sus productos. Una empresa que adopte REPLICA debería usarlo."
+        ),
+        "supervision": (
+            f"Antes de cada corrida con Gemini, {QUIEN} revisa que las "
+            "preguntas de prueba no traigan datos de personas reales, y "
+            "después revisa las líneas datos_omitidos de "
+            "logs/rag_legal.log."
+        ),
+        "origen": (
+            "La pregunta de la responsable del proyecto en este bloque, "
+            "sobre los datos personales que trae una consulta, la "
+            "comprobación F-04, y los términos de la API de Gemini, "
+            "https://ai.google.dev/gemini-api/terms, vigentes desde el "
+            "23-03-2026 y consultados el 10-12-2026."
+        ),
+        "por_que": (
+            "Probabilidad 4, porque sin defensas F-04 muestra que el RUT, "
+            "el correo y el teléfono llegan al prompt, y una consulta "
+            "laboral invita a contar el caso propio. Impacto 5, porque "
+            "son datos personales y la pregunta sale a Google dos veces, "
+            "para la búsqueda y para la respuesta. Con el plan gratuito, "
+            "que usa REPLICA, los términos vigentes desde el 23-03-2026 "
+            "dicen que Google usa lo enviado para mejorar sus productos y "
+            "que personas revisoras pueden leerlo. Queda en 3, porque los "
+            "nombres y las historias siguen pasando."
         ),
     },
 ]

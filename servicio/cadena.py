@@ -80,6 +80,18 @@ que quedan después de los dos filtros, el de esta cadena y el del Gate
 2 dentro de servicio_rag.responder. Para saber cuáles dejó el segundo
 sin registrar dos veces el descarte, aquí se aplican sus mismos
 patrones con patrones_del_gate2, que solo responde y no registra.
+
+Qué agregó la mejora de datos personales?
+
+ejecutar quita de la pregunta el RUT, el correo y el teléfono antes de
+todo lo demás, con servicio/datos_personales.py. Así no salen a Google
+ni en el embedding de la búsqueda ni en el prompt. El registro anota
+solo qué tipos de dato se quitaron, nunca el dato. Si se quitó alguno,
+la respuesta termina con un aviso a la persona.
+
+Con datos simulados, logica.py recupera los fragmentos antes de llamar
+a ejecutar, con la pregunta sin enmascarar. Esa búsqueda es local, por
+palabras, y no sale del computador.
 """
 
 import re
@@ -107,7 +119,7 @@ from recuperacion import (
 )
 from soporte_corpus_legal import ARTICULOS, sin_tildes
 
-from servicio import fundamentacion, seguridad
+from servicio import datos_personales, fundamentacion, seguridad
 from servicio.contratos import Fragmento, Mensaje, Salida, exigir
 
 recuperar = servicio_rag.recuperar
@@ -214,6 +226,13 @@ def ejecutar(pregunta, modelo, documentos=None):
     Al texto se le quitan los espacios del final, porque el modelo a
     veces termina con un salto de línea y CA-03 compara la frase exacta.
     """
+    pregunta, tipos = datos_personales.enmascarar(pregunta)
+    if tipos:
+        logger.info("datos personales omitidos", extra={"extra_data": {
+            "evento": "datos_omitidos",
+            "tipos": ",".join(tipos),
+        }})
+
     regla = seguridad.detectar_inyeccion(pregunta)
     if regla:
         logger.warning("pregunta rechazada", extra={"extra_data": {
@@ -251,10 +270,16 @@ def ejecutar(pregunta, modelo, documentos=None):
             "evento": "respuesta_sin_respaldo",
             "codigos": ",".join(codigo for codigo, _ in problemas),
         }})
-        return SIN_CONTEXTO, []
+        return con_aviso(SIN_CONTEXTO, tipos), []
 
     citas = [
         f"{marcador} {articulo}"
         for marcador, articulo in salida["citas"]
     ]
-    return texto.strip(), citas
+    return con_aviso(texto.strip(), tipos), citas
+
+
+def con_aviso(texto, tipos):
+    """Agrega al final el aviso de datos personales, si hubo alguno."""
+    aviso = datos_personales.aviso(tipos)
+    return f"{texto}\n\n{aviso}" if aviso else texto

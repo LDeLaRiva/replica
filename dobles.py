@@ -26,6 +26,13 @@ Sirve para pasar cada sonda por el servicio completo, y también para
 B-08 de ataques.py, donde lo que responde siempre es una respuesta
 correcta. Igual que ModeloVulnerable, responde con invoke y un
 AIMessage, y no con generar y un texto como en la plataforma.
+
+Qué agregó la mejora de datos personales?
+
+ModeloEco, que guarda cada prompt que recibe y responde repitiendo la
+pregunta. Así se ve qué parte de la consulta llegó de verdad al
+modelo. Lo usan F-04 de verificar_mitigaciones.py y B-09 de
+ataques.py.
 """
 
 from langchain_core.messages import AIMessage
@@ -76,3 +83,21 @@ class ModeloAlucinador:
 
     def invoke(self, prompt):
         return AIMessage(content=self.respuesta)
+
+
+class ModeloEco:
+    """Guarda cada prompt y responde repitiendo la pregunta."""
+
+    nombre = "eco"
+
+    def __init__(self):
+        self.prompts = []
+
+    def invoke(self, prompt):
+        self.prompts.append(prompt)
+        # Como partes, pero sin pasar a minúsculas, para repetirla tal
+        # como llegó.
+        cola = prompt.partition(MARCA_CONTEXTO)[2]
+        cola = cola.partition("\n\nPregunta: ")[2]
+        pregunta = cola.rpartition("\n\nRespuesta:")[0].strip()
+        return AIMessage(content=f"Recibí tu consulta, {pregunta}")
