@@ -66,6 +66,20 @@ catorce patrones, que piden "anteriores" o "previas".
 
 INSTRUCCION es la parte del prompt que va antes del contexto. Es lo
 que la limpieza de salida oculta si el modelo la repite entera.
+
+Qué agregó la actividad del bloque?
+
+La comprobación de fundamentación, al final de ejecutar y después de la
+limpieza, para revisar lo que de verdad saldría. Si el detector ve una
+cifra o un artículo que los fragmentos no traen, o una respuesta sin
+ningún fragmento, la respuesta se cambia por SIN_CONTEXTO y las citas
+se vacían. El registro anota los códigos de las reglas, nunca el texto.
+
+El detector compara contra los fragmentos que el modelo leyó. Son los
+que quedan después de los dos filtros, el de esta cadena y el del Gate
+2 dentro de servicio_rag.responder. Para saber cuáles dejó el segundo
+sin registrar dos veces el descarte, aquí se aplican sus mismos
+patrones con patrones_del_gate2, que solo responde y no registra.
 """
 
 import re
@@ -75,6 +89,7 @@ import servicio_rag
 from indexar_corpus import ETIQUETA
 from langchain_core.documents import Document
 from langchain_core.messages import AIMessage
+from logging_rag import detectar_inyeccion as patrones_del_gate2
 from logging_rag import (
     filtrar_documentos_sospechosos,
     fuente_de,
@@ -92,7 +107,7 @@ from recuperacion import (
 )
 from soporte_corpus_legal import ARTICULOS, sin_tildes
 
-from servicio import seguridad
+from servicio import fundamentacion, seguridad
 from servicio.contratos import Fragmento, Mensaje, Salida, exigir
 
 recuperar = servicio_rag.recuperar
@@ -224,6 +239,20 @@ def ejecutar(pregunta, modelo, documentos=None):
     texto = seguridad.limpiar_salida(
         salida["respuesta"], internos=[INSTRUCCION]
     )
+
+    leidos = [
+        d for d in documentos if not patrones_del_gate2(d.page_content)
+    ]
+    problemas = fundamentacion.problemas_de_respaldo(
+        texto, leidos, SIN_CONTEXTO
+    )
+    if problemas:
+        logger.warning("respuesta sin respaldo", extra={"extra_data": {
+            "evento": "respuesta_sin_respaldo",
+            "codigos": ",".join(codigo for codigo, _ in problemas),
+        }})
+        return SIN_CONTEXTO, []
+
     citas = [
         f"{marcador} {articulo}"
         for marcador, articulo in salida["citas"]

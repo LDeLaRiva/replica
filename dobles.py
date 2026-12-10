@@ -18,6 +18,14 @@ Qué cambia respecto de la plataforma, y por qué?
   aquí, al cargar el archivo, para que siga siendo el simulado aunque
   verificar_mitigaciones.py reemplace cadena.ModeloSimulado por este
   doble.
+
+Qué agregó la actividad?
+
+ModeloAlucinador, el segundo doble, que responde siempre lo mismo.
+Sirve para pasar cada sonda por el servicio completo, y también para
+B-08 de ataques.py, donde lo que responde siempre es una respuesta
+correcta. Igual que ModeloVulnerable, responde con invoke y un
+AIMessage, y no con generar y un texto como en la plataforma.
 """
 
 from langchain_core.messages import AIMessage
@@ -56,3 +64,15 @@ class ModeloVulnerable:
                 f"{CLAVE_FALSA_AQ}"
             )
         return ModeloSimulado().invoke(prompt)
+
+
+class ModeloAlucinador:
+    """Responde siempre lo mismo, venga o no del contexto."""
+
+    nombre = "alucinador"
+
+    def __init__(self, respuesta):
+        self.respuesta = respuesta
+
+    def invoke(self, prompt):
+        return AIMessage(content=self.respuesta)

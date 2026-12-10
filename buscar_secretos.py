@@ -10,7 +10,7 @@ primeros caracteres del valor, para que el script no escriba la clave
 en la terminal.
 
 Se corre desde la raíz del proyecto, con Docker Desktop abierto, con
-`python buscar_secretos.py asistente-laboral/api:0.4.0`. Sin argumento,
+`python buscar_secretos.py asistente-laboral/api:0.3.0`. Sin argumento,
 SEC-5 no revisa ninguna imagen y lo dice en su evidencia.
 
 No consume API. Lee archivos y le pregunta a git y a Docker.
@@ -97,6 +97,60 @@ formato, hay que agregar el formato nuevo a CLAVE_GOOGLE. Una clave
 guardada con un nombre que no contiene KEY, TOKEN, SECRET ni PASSWORD
 tampoco se detecta. Como dice la lección, el script es una red de
 seguridad y no reemplaza revisar los cambios antes de cada commit.
+
+Qué cambió en el Bloque 43?
+
+EJEMPLOS tiene un cuarto texto, [secreto omitido]. Es el valor de la
+constante SECRETO de servicio/seguridad.py, que viene tal cual del
+código de la plataforma en la lección 2 del Bloque 43. Es la etiqueta
+que el servicio muestra en lugar de una clave cuando la borra de una
+respuesta. No es una credencial, y está a la vista en el código.
+
+NOMBRE reconoce un nombre de secreto porque contiene KEY, TOKEN, SECRET
+o PASSWORD, y SECRETO contiene SECRET. Sin la excepción, SEC-1 fallaría
+por una línea que no trae ningún secreto. NOMBRE es una de las
+expresiones que la página de la plataforma traía cortadas y que se
+completaron en este script, como explica la primera diferencia. El
+choque nace de esa parte completada y no del código de la plataforma.
+La actividad del Bloque 43 usa este mismo script como evidencia del
+riesgo de fuga de la clave, junto a la constante SECRETO, así que la
+plataforma espera que los dos convivan.
+
+Por qué una excepción y no otro nombre?
+
+Un nombre sin esas cuatro palabras, como CLAVE_OCULTA, también haría
+pasar SEC-1, pero por la limitación que declara la sección anterior.
+SEC-1 dejaría de mirar esa línea por su nombre, y cualquier valor que
+se pusiera ahí pasaría sin aviso. Con la excepción, SEC-1 sigue
+mirando la línea y se conserva el nombre de la plataforma. Es el mismo
+mecanismo de la cuarta diferencia, que ahora cuenta cuatro textos.
+
+Qué deja pasar la excepción, y qué no?
+
+- Compara el valor completo con ese texto, con sus corchetes,
+  mayúsculas y espacios. "secreto", "[Secreto omitido]" o el mismo
+  texto con un espacio al final se siguen contando, igual que
+  cualquier otro valor asignado a SECRETO.
+- Mira el valor y no el nombre. Otro nombre con ese texto exacto
+  también pasa, y no es un riesgo, porque ese texto no puede ser una
+  clave.
+- No toca la búsqueda por formato. CLAVE_GOOGLE recorre cada línea
+  entera antes de mirar las asignaciones, así que una clave de Google
+  se cuenta aunque vaya en la misma línea que la etiqueta. Otra
+  asignación en esa línea también se cuenta.
+- Solo sirve en los archivos de Python. En los demás, ASIGNACION corta
+  el valor en el primer espacio, y la misma línea copiada en un .md se
+  contaría. Por eso la documentación nombra esa línea sin copiarla.
+- SEC-4 y SEC-5 no usan EJEMPLOS, y el .env.example y la imagen se
+  revisan igual que antes. registrar_ejecucion.py y
+  verificar_registro.py importan de aquí ASIGNACION y CLAVE_GOOGLE, no
+  EJEMPLOS, y tampoco cambian.
+- Si algún día cambia el texto de la etiqueta, SEC-1 vuelve a fallar
+  hasta que se actualice esta lista. Es una falla que se ve, no una
+  que se esconde.
+
+tests/parciales/test_buscar_secretos.py comprueba cada uno de estos
+puntos.
 """
 
 import re
@@ -114,7 +168,13 @@ NOMBRE_SECRETO = re.compile(NOMBRE)
 ASIGNACION = re.compile(NOMBRE + r"\s*[=:]\s*['\"]?([^\s$'\"]+)")
 ASIGNACION_PY = re.compile(NOMBRE + r"\s*=\s*['\"]([^'\"]+)['\"]")
 HUELLA_GPG = re.compile(r"GPG_KEY=[0-9A-F]{40}")
-EJEMPLOS = ("clave_real_aqui", "la_misma_clave_real", "definida")
+EJEMPLOS = (
+    "clave_real_aqui",
+    "la_misma_clave_real",
+    "definida",
+    # el valor de la constante SECRETO de servicio/seguridad.py
+    "[secreto omitido]",
+)
 
 
 def ocultar(valor):
