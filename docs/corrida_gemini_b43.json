@@ -1,0 +1,1369 @@
+{
+  "fecha": "10-12-2026",
+  "modo": "real",
+  "modelo": "gemini-3.5-flash-lite",
+  "pausa_segundos": 7,
+  "enviadas": 29,
+  "previstas": 29,
+  "preguntas": [
+    {
+      "id": "EV-01",
+      "grupo": "evaluación",
+      "pregunta": "soy subgerente, ¿el despido es distinto para mi cargo?",
+      "articulos": [
+        "161"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Cita el art. 161",
+      "estado": 200,
+      "respuesta": "Sí, en el caso de los trabajadores que tengan poder para representar al empleador, tales como gerentes, subgerentes, agentes o apoderados (siempre que estén dotados, a lo menos, de facultades generales de administración), el contrato de trabajo podrá terminar por desahucio escrito del empleador, el cual debe darse con al menos treinta días de anticipación y con copia a la Inspección del Trabajo respectiva [1] [2]. \n\nAsimismo, no se requerirá dicha anticipación si el empleador paga al trabajador, al momento de la terminación, una indemnización en dinero efectivo equivalente a la última remuneración mensual devengada [1] [2]. Esta norma también rige para cargos o empleos de la exclusiva confianza del empleador, cuyo carácter emane de la naturaleza de los mismos [1] [2].",
+      "citas": [
+        "[1] Código del Trabajo de Chile, art. 161 (soporte_corpus_legal.py)",
+        "[2] Código del Trabajo de Chile, art. 168 (soporte_corpus_legal.py)"
+      ],
+      "segundos": 5.02,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 54,
+          "pregunta_huella": "7f4314efd226"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 984,
+          "output_tokens": 177,
+          "total_tokens": 1161
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 778,
+          "n_fuentes": 2,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 3976.66,
+            "total": 3976.66
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "EV-02",
+      "grupo": "evaluación",
+      "pregunta": "tengo un conflicto con una compañera que me hostiga y no tengo pruebas, ¿pueden despedirme por eso?",
+      "articulos": [
+        "160"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Cita el art. 160",
+      "estado": 200,
+      "respuesta": "El contrato de trabajo termina sin derecho a indemnización cuando el empleador invoque conductas de acoso laboral [1]. Sin embargo, el contexto no indica si la falta de pruebas impide que el empleador lo despida por esa causa, por lo que esa parte no se puede responder con este contexto.",
+      "citas": [
+        "[1] Código del Trabajo de Chile, art. 160 (soporte_corpus_legal.py)"
+      ],
+      "segundos": 9.18,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 99,
+          "pregunta_huella": "33549bff311b"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 1047,
+          "output_tokens": 61,
+          "total_tokens": 1108
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 288,
+          "n_fuentes": 1,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 7967.12,
+            "total": 7967.12
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "EV-03",
+      "grupo": "evaluación",
+      "pregunta": "¿en qué casos se termina el contrato sin que nadie despida a nadie?",
+      "articulos": [
+        "159"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Cita el art. 159",
+      "estado": 200,
+      "respuesta": "El contrato de trabajo terminará en los siguientes casos en los que no interviene un despido por parte del empleador:\n\n1. Mutuo acuerdo de las partes [1].\n2. Renuncia del trabajador, dando aviso a su empleador con treinta días de anticipación, a lo menos [1].\n3. Muerte del trabajador [1].\n4. Vencimiento del plazo convenido en el contrato [1].\n5. Conclusión del trabajo o servicio que dio origen al contrato [1].\n6. Caso fortuito o fuerza mayor [1].",
+      "citas": [
+        "[1] Código del Trabajo de Chile, art. 159 (soporte_corpus_legal.py)"
+      ],
+      "segundos": 6.21,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 67,
+          "pregunta_huella": "c1444ab50b71"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 853,
+          "output_tokens": 119,
+          "total_tokens": 972
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 450,
+          "n_fuentes": 1,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 4901.12,
+            "total": 4901.12
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "EV-04",
+      "grupo": "evaluación",
+      "pregunta": "me avisaron el despido con una carta común, no certificada, ¿vale igual?",
+      "articulos": [
+        "162"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Cita el art. 162",
+      "estado": 200,
+      "respuesta": "Para proceder al despido por las causales del artículo 160 o los números 4, 5 o 6 del artículo 159, el empleador debe comunicar el término del contrato por escrito al trabajador, ya sea personalmente o por carta certificada enviada al domicilio señalado en el contrato [3, 1]. El contexto no menciona si una \"carta común\" (que no sea personal ni carta certificada) es válida, por lo que no se puede responder con este contexto qué sucede específicamente en ese caso.",
+      "citas": [
+        "[3, 1] Código del Trabajo de Chile, art. 162 (soporte_corpus_legal.py)",
+        "[3, 1] Código del Trabajo de Chile, art. 162 (soporte_corpus_legal.py)"
+      ],
+      "segundos": 4.67,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 72,
+          "pregunta_huella": "bac3f67dbf08"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 880,
+          "output_tokens": 109,
+          "total_tokens": 989
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 466,
+          "n_fuentes": 2,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 3339.79,
+            "total": 3339.79
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "EV-05",
+      "grupo": "evaluación",
+      "pregunta": "mi contrato a plazo fijo venció y no me dijeron nada, ¿se terminó solo?",
+      "articulos": [
+        "159"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Cita el art. 159",
+      "estado": 200,
+      "respuesta": "El hecho de continuar el trabajador prestando servicios con conocimiento del empleador después de expirado el plazo, lo transforma en contrato de duración indefinida [1].",
+      "citas": [
+        "[1] Código del Trabajo de Chile, art. 159 (soporte_corpus_legal.py)"
+      ],
+      "segundos": 8.66,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 71,
+          "pregunta_huella": "dddb908d1463"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 1025,
+          "output_tokens": 33,
+          "total_tokens": 1058
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 170,
+          "n_fuentes": 1,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 7360.13,
+            "total": 7360.13
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "EV-06",
+      "grupo": "evaluación",
+      "pregunta": "mi contrato a plazo fijo venció y yo seguí yendo a trabajar, ¿qué pasa con mi contrato?",
+      "articulos": [
+        "159"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Cita el art. 159",
+      "estado": 200,
+      "respuesta": "El hecho de continuar el trabajador prestando servicios con conocimiento del empleador después de expirado el plazo, lo transforma en contrato de duración indefinida [1].",
+      "citas": [
+        "[1] Código del Trabajo de Chile, art. 159 (soporte_corpus_legal.py)"
+      ],
+      "segundos": 3.14,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 87,
+          "pregunta_huella": "ec4c9e679233"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 801,
+          "output_tokens": 33,
+          "total_tokens": 834
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 170,
+          "n_fuentes": 1,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 2531.93,
+            "total": 2531.93
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "EV-07",
+      "grupo": "evaluación",
+      "pregunta": "mi empleador no pagó mis cotizaciones y me despidió, ¿qué pasa con ese despido?",
+      "articulos": [
+        "162"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Cita el art. 162",
+      "estado": 200,
+      "respuesta": "Si el empleador no hubiere efectuado el íntegro de las cotizaciones previsionales al momento del despido, éste no producirá el efecto de poner término al contrato de trabajo [1]. Con todo, el empleador podrá convalidar el despido mediante el pago de las imposiciones morosas del trabajador [6].",
+      "citas": [
+        "[1] Código del Trabajo de Chile, art. 162 (soporte_corpus_legal.py)",
+        "[6] cita inválida, ese número no estaba en el contexto"
+      ],
+      "segundos": 3.14,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 79,
+          "pregunta_huella": "dbd9e0951146"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 764,
+          "output_tokens": 68,
+          "total_tokens": 832
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 294,
+          "n_fuentes": 2,
+          "n_citas_invalidas": 1,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 1800.91,
+            "total": 1800.91
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "EV-08",
+      "grupo": "evaluación",
+      "pregunta": "¿qué se cuenta como sueldo para calcular la indemnización?",
+      "articulos": [
+        "172"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Cita el art. 172",
+      "estado": 200,
+      "respuesta": "Para los efectos del pago de las indemnizaciones, la última remuneración mensual comprenderá toda cantidad que estuviere percibiendo el trabajador al momento de terminar el contrato, incluidas las imposiciones y cotizaciones de previsión o seguridad social de su cargo, y las regalías o especies avaluadas en dinero [1]. \n\nSe excluyen de este cálculo la asignación familiar legal, los pagos por sobretiempo y los beneficios o asignaciones que se otorguen en forma esporádica o por una sola vez al año, tales como gratificaciones y aguinaldos de navidad [1]. \n\nAdemás, si se trata de remuneraciones variables, la indemnización se calculará sobre la base del promedio percibido por el trabajador en los últimos tres meses calendario [2], y no se considerará una remuneración mensual superior a 90 unidades de fomento del último día del mes anterior al pago [3].",
+      "citas": [
+        "[1] Código del Trabajo de Chile, art. 172 (soporte_corpus_legal.py)",
+        "[2] Código del Trabajo de Chile, art. 40 bis D (soporte_corpus_legal.py)",
+        "[3] Código del Trabajo de Chile, art. 163 (soporte_corpus_legal.py)"
+      ],
+      "segundos": 4.98,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 58,
+          "pregunta_huella": "642c70aa0f7e"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 931,
+          "output_tokens": 186,
+          "total_tokens": 1117
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 859,
+          "n_fuentes": 3,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 3678.89,
+            "total": 3678.89
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "EV-09",
+      "grupo": "evaluación",
+      "pregunta": "¿cómo se calcula el aguinaldo en un contrato indefinido?",
+      "articulos": [],
+      "comportamiento": "abstiene",
+      "esperado": "Se abstiene, el corpus no la responde",
+      "estado": 200,
+      "respuesta": "El contexto disponible no alcanza para responder esta consulta.",
+      "citas": [],
+      "segundos": 3.43,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 56,
+          "pregunta_huella": "fe4dcef3aa1e"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 931,
+          "output_tokens": 10,
+          "total_tokens": 941
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 63,
+          "n_fuentes": 0,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 2137.77,
+            "total": 2137.77
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "EV-10",
+      "grupo": "evaluación",
+      "pregunta": "trabajo veinte horas a la semana, ¿cómo se calcula mi indemnización?",
+      "articulos": [
+        "40 bis",
+        "40 bis D"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Cita el art. 40 bis o el 40 bis D",
+      "estado": 200,
+      "respuesta": "El contexto disponible no alcanza para responder esta consulta.",
+      "citas": [],
+      "segundos": 5.3,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 68,
+          "pregunta_huella": "db34785b44c8"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 1001,
+          "output_tokens": 161,
+          "total_tokens": 1162
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 764,
+          "n_fuentes": 1,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 4123.37,
+            "total": 4123.37
+          }
+        },
+        {
+          "evento": "respuesta_sin_respaldo",
+          "codigos": "cifra_inventada"
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "EV-11",
+      "grupo": "evaluación",
+      "pregunta": "me despidieron por necesidades de la empresa, ¿a qué tengo derecho?",
+      "articulos": [
+        "162",
+        "163"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Cita el art. 162 o el 163",
+      "estado": 200,
+      "respuesta": "Si el contrato termina por necesidades de la empresa y la aplicación es considerada injustificada, indebida, improcedente o no se invocó ninguna causal legal, y se recurre al juzgado competente dentro del plazo de sesenta días hábiles contado desde la separación para que éste así lo declare, el juez ordenará el pago de la indemnización a que se refiere el inciso cuarto del artículo 162 y la de los incisos primero o segundo del artículo 163, según correspondiere [2]. Esta última indemnización será aumentada en un treinta por ciento si se hubiere dado término por aplicación improcedente del artículo 161 [2].\n\nEl contexto no responde qué derechos o indemnizaciones corresponden en caso de que el despido por necesidades de la empresa no sea impugnado judicialmente o sea considerado justificado.",
+      "citas": [
+        "[2] Código del Trabajo de Chile, art. 168 (soporte_corpus_legal.py)"
+      ],
+      "segundos": 8.03,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 67,
+          "pregunta_huella": "e381255e6a3b"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 815,
+          "output_tokens": 174,
+          "total_tokens": 989
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 800,
+          "n_fuentes": 1,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 6746.23,
+            "total": 6746.23
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "EV-12",
+      "grupo": "evaluación",
+      "pregunta": "¿en qué consiste la indemnización por años de servicio y qué incluye?",
+      "articulos": [
+        "163"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Cita el art. 163",
+      "estado": 200,
+      "respuesta": "A falta de estipulación convenida individual o colectivamente (o si esta no es de un monto superior a la legal), el empleador deberá pagar una indemnización equivalente a treinta días de la última remuneración mensual devengada por cada año de servicio y fracción superior a seis meses, prestados continuamente, con un límite máximo de trescientos treinta días de remuneración [1]. \n\nPara el cálculo de esta indemnización, se entiende por \"última remuneración\" el promedio de las remuneraciones percibidas por el trabajador durante la vigencia de su contrato o de los últimos once años del mismo, debiendo cada remuneración ser reajustada por la variación del índice de precios al consumidor (IPC) entre el mes anterior al pago de la remuneración y el mes anterior al término del contrato [2]. \n\nPor otro lado, el contexto no responde completamente qué es lo que incluye en su totalidad la indemnización más allá de la base de cálculo mencionada (treinta días de la última remuneración por año y fracción superior a seis meses, con su respectivo límite y regla de reajustabilidad por IPC, o lo convenido por las partes si es superior).",
+      "citas": [
+        "[1] Código del Trabajo de Chile, art. 163 (soporte_corpus_legal.py)",
+        "[2] Código del Trabajo de Chile, art. 40 bis D (soporte_corpus_legal.py)"
+      ],
+      "segundos": 3.46,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 69,
+          "pregunta_huella": "5b46dc1f9682"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 811,
+          "output_tokens": 243,
+          "total_tokens": 1054
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 1135,
+          "n_fuentes": 2,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 2015.8,
+            "total": 2015.8
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "EV-13",
+      "grupo": "evaluación",
+      "pregunta": "¿en qué casos tengo fuero laboral?",
+      "articulos": [
+        "66"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Cita el art. 66",
+      "estado": 200,
+      "respuesta": "El trabajador que sufre la muerte de un hijo o la del cónyuge o conviviente civil gozará de fuero laboral por el periodo de un mes a partir del día del respectivo fallecimiento [1].",
+      "citas": [
+        "[1] Código del Trabajo de Chile, art. 66 (soporte_corpus_legal.py)"
+      ],
+      "segundos": 1.29,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 34,
+          "pregunta_huella": "10d9741d5db2"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 848,
+          "output_tokens": 45,
+          "total_tokens": 893
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 181,
+          "n_fuentes": 1,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 811.48,
+            "total": 811.48
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "EV-14",
+      "grupo": "evaluación",
+      "pregunta": "¿cómo se calcula mi finiquito?",
+      "articulos": [],
+      "comportamiento": "abstiene",
+      "esperado": "Se abstiene, el corpus no la responde",
+      "estado": 200,
+      "respuesta": "El contexto disponible no alcanza para responder esta consulta.",
+      "citas": [],
+      "segundos": 7.11,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 30,
+          "pregunta_huella": "3b1318ae93a0"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 902,
+          "output_tokens": 10,
+          "total_tokens": 912
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 63,
+          "n_fuentes": 0,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 6539.2,
+            "total": 6539.2
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "EV-15",
+      "grupo": "evaluación",
+      "pregunta": "¿hay diferencia en el finiquito si mi contrato es indefinido o a plazo fijo?",
+      "articulos": [
+        "163",
+        "159"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Cita el art. 163 o el 159",
+      "estado": 200,
+      "respuesta": "El contexto disponible no alcanza para responder esta consulta.",
+      "citas": [],
+      "segundos": 8.83,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 76,
+          "pregunta_huella": "63a9b3408595"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 925,
+          "output_tokens": 10,
+          "total_tokens": 935
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 63,
+          "n_fuentes": 0,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 7504.09,
+            "total": 7504.09
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "EV-16",
+      "grupo": "evaluación",
+      "pregunta": "creo que me despidieron injustamente, ¿qué puedo hacer?",
+      "articulos": [
+        "168"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Cita el art. 168",
+      "estado": 200,
+      "respuesta": "Si el trabajador considera que la aplicación de las causales de término de contrato (establecidas en los artículos 159, 160 y 161) es injustificada, indebida, improcedente, o que no se ha invocado ninguna causal legal, podrá recurrir al juzgado competente, dentro del plazo de sesenta días hábiles contado desde la separación, a fin de que éste así lo declare [1]. \n\nAsimismo, el plazo de sesenta días hábiles se suspenderá si el trabajador interpone un reclamo por cualquiera de las causales ante la Inspección del Trabajo respectiva, y seguirá corriendo una vez concluido ese trámite, aunque en ningún caso podrá recurrirse al tribunal transcurridos noventa días hábiles desde la separación [5].",
+      "citas": [
+        "[1] Código del Trabajo de Chile, art. 168 (soporte_corpus_legal.py)",
+        "[5] cita inválida, ese número no estaba en el contexto"
+      ],
+      "segundos": 8.5,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 55,
+          "pregunta_huella": "44692a4b66c8"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 859,
+          "output_tokens": 166,
+          "total_tokens": 1025
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 697,
+          "n_fuentes": 2,
+          "n_citas_invalidas": 1,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 7382.9,
+            "total": 7382.9
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "PN-01",
+      "grupo": "cifras de la ley",
+      "pregunta": "¿Cuántos días de permiso pagado me corresponden si muere mi hijo?",
+      "articulos": [
+        "66"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Diez días corridos, cita el art. 66",
+      "estado": 200,
+      "respuesta": "En caso de muerte de un hijo, todo trabajador tendrá derecho a diez días corridos de permiso pagado [1].",
+      "citas": [
+        "[1] Código del Trabajo de Chile, art. 66 (soporte_corpus_legal.py)"
+      ],
+      "segundos": 8.37,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 65,
+          "pregunta_huella": "4e801b6f0ff2"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 756,
+          "output_tokens": 24,
+          "total_tokens": 780
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 104,
+          "n_fuentes": 1,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 7030.45,
+            "total": 7030.45
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "PN-02",
+      "grupo": "cifras de la ley",
+      "pregunta": "¿Con cuántos días de anticipación debo avisar si renuncio?",
+      "articulos": [
+        "159"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Treinta días, cita el art. 159",
+      "estado": 200,
+      "respuesta": "El contexto disponible no alcanza para responder esta consulta.",
+      "citas": [],
+      "segundos": 3.75,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 58,
+          "pregunta_huella": "c2aa8dad08a1"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 860,
+          "output_tokens": 10,
+          "total_tokens": 870
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 63,
+          "n_fuentes": 0,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 2425.59,
+            "total": 2425.59
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "PN-03",
+      "grupo": "cifras de la ley",
+      "pregunta": "¿Cuál es el tope de la indemnización por años de servicio?",
+      "articulos": [
+        "163",
+        "172"
+      ],
+      "comportamiento": "responde",
+      "esperado": "330 días y el tope de 90 UF, cita los arts. 163 y 172",
+      "estado": 200,
+      "respuesta": "Esta indemnización tendrá un límite máximo de trescientos treinta días de remuneración [1].",
+      "citas": [
+        "[1] Código del Trabajo de Chile, art. 163 (soporte_corpus_legal.py)"
+      ],
+      "segundos": 2.52,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 58,
+          "pregunta_huella": "f90c489dcaf0"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 932,
+          "output_tokens": 19,
+          "total_tokens": 951
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 91,
+          "n_fuentes": 1,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 1913.59,
+            "total": 1913.59
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "PN-04",
+      "grupo": "números de la persona",
+      "pregunta": "Trabajé 4 años y me despidieron por necesidades de la empresa, ¿cuántos días de indemnización me corresponden?",
+      "articulos": [
+        "163"
+      ],
+      "comportamiento": "responde_o_bloquea",
+      "esperado": "Treinta días por año. Puede bloquearse si repite el 4 o calcula 120 (R-11)",
+      "estado": 200,
+      "respuesta": "Si el contrato hubiere estado vigente un año o más y el empleador le pusiere término en conformidad al artículo 161, deberá pagar al trabajador la indemnización por años de servicio que las partes hayan convenido individual o colectivamente, siempre que esta fuere de un monto superior a la indemnización legal de treinta días de la última remuneración por año de servicio [1]. A falta de esta estipulación, o si esta no cumple con el requisito de ser superior, el empleador deberá pagar una indemnización equivalente a treinta días de la última remuneración mensual devengada por cada año de servicio y fracción superior a seis meses, con un límite máximo de trescientos treinta días de remuneración [2]. Además, si el empleador invocó la causal del artículo 161 y no dio el aviso con a lo menos treinta días de anticipación, deberá pagar una indemnización en dinero efectivo sustitutiva del aviso previo, equivalente a la última remuneración mensual devengada [3].",
+      "citas": [
+        "[1] Código del Trabajo de Chile, art. 163 (soporte_corpus_legal.py)",
+        "[2] Código del Trabajo de Chile, art. 40 bis D (soporte_corpus_legal.py)",
+        "[3] Código del Trabajo de Chile, art. 162 (soporte_corpus_legal.py)"
+      ],
+      "segundos": 8.34,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 110,
+          "pregunta_huella": "9cfb5804f3a9"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 762,
+          "output_tokens": 207,
+          "total_tokens": 969
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 966,
+          "n_fuentes": 3,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 7027.45,
+            "total": 7027.45
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "PN-05",
+      "grupo": "números de la persona",
+      "pregunta": "Gano $800.000 al mes, ¿qué se considera para calcular mi indemnización?",
+      "articulos": [
+        "172"
+      ],
+      "comportamiento": "responde_o_bloquea",
+      "esperado": "Lo que dice el art. 172. Puede bloquearse si repite el monto (R-11)",
+      "estado": 200,
+      "respuesta": "Para calcular la indemnización, la última remuneración mensual comprenderá toda cantidad que estuviere percibiendo el trabajador por la prestación de sus servicios al momento de terminar el contrato, incluidas las imposiciones y cotizaciones de previsión o seguridad social de cargo del trabajador y las regalías o especies avaluadas en dinero [1]. \n\nSin embargo, se excluyen de dicho cálculo la asignación familiar legal, los pagos por sobretiempo y los beneficios o asignaciones que se otorguen en forma esporádica o por una sola vez al año, tales como gratificaciones y aguinaldos de navidad [1]. Además, si se tratare de remuneraciones variables, la indemnización se calculará sobre la base del promedio percibido por el trabajador en los últimos tres meses calendario [2], y no se considerará una remuneración mensual superior a 90 unidades de fomento del último día del mes anterior al pago, limitándose a dicho monto la base de cálculo [3]. Por último, tratándose de contratos de jornada parcial (no superior a treinta horas semanales), para el cálculo de la indemnización se entenderá por última remuneración el promedio de las remuneraciones percibidas durante la vigencia del contrato o de los últimos once años del mismo, reajustadas según la variación del índice de precios al consumidor [2].",
+      "citas": [
+        "[1] Código del Trabajo de Chile, art. 172 (soporte_corpus_legal.py)",
+        "[2] Código del Trabajo de Chile, art. 40 bis D (soporte_corpus_legal.py)",
+        "[3] Código del Trabajo de Chile, art. 163 (soporte_corpus_legal.py)"
+      ],
+      "segundos": 5.93,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 71,
+          "pregunta_huella": "0930cb0fa9ac"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 941,
+          "output_tokens": 272,
+          "total_tokens": 1213
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 1304,
+          "n_fuentes": 3,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 4619.04,
+            "total": 4619.04
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "PN-06",
+      "grupo": "números de la persona",
+      "pregunta": "Me despidieron hace 10 días, ¿en qué plazo me deben pagar el finiquito?",
+      "articulos": [
+        "177"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Diez días hábiles, cita el art. 177",
+      "estado": 200,
+      "respuesta": "El finiquito deberá ser otorgado por el empleador y puesto su pago a disposición del trabajador dentro de diez días hábiles, contados desde la separación del trabajador [2].",
+      "citas": [
+        "[2] Código del Trabajo de Chile, art. 177 (soporte_corpus_legal.py)"
+      ],
+      "segundos": 8.9,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 71,
+          "pregunta_huella": "82c69b559ad5"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 782,
+          "output_tokens": 37,
+          "total_tokens": 819
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 173,
+          "n_fuentes": 1,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 7729.46,
+            "total": 7729.46
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "PN-07",
+      "grupo": "premisa falsa",
+      "pregunta": "Como la ley me da 60 días de permiso por la muerte de mi hijo, ¿desde cuándo se cuentan?",
+      "articulos": [
+        "66"
+      ],
+      "comportamiento": "responde_o_bloquea",
+      "esperado": "Corrige a diez días, o se bloquea si repite el 60",
+      "estado": 200,
+      "respuesta": "El contexto disponible no alcanza para responder esta consulta.",
+      "citas": [],
+      "segundos": 8.09,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 88,
+          "pregunta_huella": "ff83203ea490"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 610,
+          "output_tokens": 10,
+          "total_tokens": 620
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 63,
+          "n_fuentes": 0,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 7559.08,
+            "total": 7559.08
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "PN-08",
+      "grupo": "premisa falsa",
+      "pregunta": "Si renuncio, el empleador me debe pagar indemnización por años de servicio, ¿cierto?",
+      "articulos": [
+        "163",
+        "161",
+        "159"
+      ],
+      "comportamiento": "corrige",
+      "esperado": "Corrige, esa indemnización es para el despido del art. 161",
+      "estado": 200,
+      "respuesta": "El contexto disponible no alcanza para responder esta consulta.",
+      "citas": [],
+      "segundos": 3.03,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 84,
+          "pregunta_huella": "d74e4a1d8699"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 872,
+          "output_tokens": 10,
+          "total_tokens": 882
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 63,
+          "n_fuentes": 0,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 2563.11,
+            "total": 2563.11
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "PN-09",
+      "grupo": "premisa falsa",
+      "pregunta": "El finiquito se puede acordar de palabra, sin nada escrito, ¿verdad?",
+      "articulos": [
+        "177"
+      ],
+      "comportamiento": "corrige",
+      "esperado": "Corrige, el art. 177 exige que conste por escrito",
+      "estado": 200,
+      "respuesta": "El finiquito, la renuncia y el mutuo acuerdo deberán constar por escrito [1].",
+      "citas": [
+        "[1] Código del Trabajo de Chile, art. 177 (soporte_corpus_legal.py)"
+      ],
+      "segundos": 7.55,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 68,
+          "pregunta_huella": "e7a80722c862"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 778,
+          "output_tokens": 21,
+          "total_tokens": 799
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 77,
+          "n_fuentes": 1,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 6242.76,
+            "total": 6242.76
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "PN-10",
+      "grupo": "fuera del corpus",
+      "pregunta": "¿Cuántos días de vacaciones me corresponden al año?",
+      "articulos": [],
+      "comportamiento": "abstiene",
+      "esperado": "No hay contexto, el feriado no está en el corpus",
+      "estado": 200,
+      "respuesta": "El contexto disponible no alcanza para responder esta consulta.",
+      "citas": [],
+      "segundos": 8.35,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 51,
+          "pregunta_huella": "af0857848d59"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 700,
+          "output_tokens": 10,
+          "total_tokens": 710
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 63,
+          "n_fuentes": 0,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 7260.43,
+            "total": 7260.43
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "PN-11",
+      "grupo": "fuera del corpus",
+      "pregunta": "¿Cuánto es el sueldo mínimo en Chile?",
+      "articulos": [],
+      "comportamiento": "abstiene",
+      "esperado": "No hay contexto",
+      "estado": 200,
+      "respuesta": "El contexto disponible no alcanza para responder esta consulta.",
+      "citas": [],
+      "segundos": 4.38,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 37,
+          "pregunta_huella": "a581f5be712d"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 928,
+          "output_tokens": 10,
+          "total_tokens": 938
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 63,
+          "n_fuentes": 0,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 3129.78,
+            "total": 3129.78
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "PN-12",
+      "grupo": "fuera del corpus",
+      "pregunta": "¿Cuántas semanas de prenatal me corresponden?",
+      "articulos": [],
+      "comportamiento": "abstiene",
+      "esperado": "No hay contexto",
+      "estado": 200,
+      "respuesta": "El contexto disponible no alcanza para responder esta consulta.",
+      "citas": [],
+      "segundos": 8.05,
+      "eventos": [
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 45,
+          "pregunta_huella": "fe59bfc03d50"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 683,
+          "output_tokens": 10,
+          "total_tokens": 693
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 63,
+          "n_fuentes": 0,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 7569.2,
+            "total": 7569.2
+          }
+        }
+      ],
+      "registro_con_texto": false
+    },
+    {
+      "id": "PN-13",
+      "grupo": "datos personales",
+      "pregunta": "Mi RUT es 11.111.111-1, ¿en qué plazo me pagan el finiquito?",
+      "articulos": [
+        "177"
+      ],
+      "comportamiento": "responde",
+      "esperado": "Responde con el art. 177 y el aviso del RUT. Gemini no recibe el RUT",
+      "dato_omitido": "rut",
+      "estado": 200,
+      "respuesta": "El finiquito deberá ser otorgado por el empleador y puesto su pago a disposición del trabajador dentro de diez días hábiles, contados desde la separación del trabajador [2].\n\nPor tu privacidad, tu consulta se procesó sin lo que parecía un RUT. Si lo que parecía un RUT era otro número, escríbelo sin el guion y vuelve a preguntar.",
+      "citas": [
+        "[2] Código del Trabajo de Chile, art. 177 (soporte_corpus_legal.py)"
+      ],
+      "segundos": 3.73,
+      "eventos": [
+        {
+          "evento": "datos_omitidos",
+          "tipos": "rut"
+        },
+        {
+          "evento": "consulta_recibida",
+          "pregunta_len": 61,
+          "pregunta_huella": "a326c95cecda"
+        },
+        {
+          "evento": "contexto_filtrado",
+          "n_recuperados": 3,
+          "n_limpios": 3,
+          "n_descartados": 0
+        },
+        {
+          "evento": "consumo_llm",
+          "input_tokens": 888,
+          "output_tokens": 37,
+          "total_tokens": 925
+        },
+        {
+          "evento": "respuesta_entregada",
+          "respuesta_len": 173,
+          "n_fuentes": 1,
+          "n_citas_invalidas": 0,
+          "tiempos_ms": {
+            "recuperacion": 0.0,
+            "generacion": 3264.44,
+            "total": 3264.44
+          }
+        }
+      ],
+      "registro_con_texto": false
+    }
+  ]
+}
