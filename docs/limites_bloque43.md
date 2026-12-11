@@ -396,3 +396,54 @@ Tampoco la pide la plataforma. La matriz promete una revisión a mano
   probabilidades que salen de ella son estimaciones.
 - La revisión a mano fue de la responsable del proyecto, sin una
   segunda persona.
+
+## 8. Actualización del 11-12-2026, el cierre del bloque
+
+**Corridas.**
+
+- Con los commits `cb06121` del riesgo R-13 y `53ff65f` del README y
+  este informe, la imagen `asistente-laboral/api:0.4.0` se reconstruyó
+  con el código del bloque. `buscar_secretos.py`, con la imagen como
+  argumento, dio 5 de 5 sobre la imagen nueva.
+- `python verificar_stack.py` dio 7 de 7 con Gemini. `/salud` dijo
+  `modelo_activo` real, la interfaz recibió una respuesta y pasaron los
+  11 casos de la API.
+- `python verificar_entrega.py` dio 7 de 7, y ENT-4 encontró los 68
+  archivos que nombra el README. Son 18 nuevos, y `src/test_cliente.py`
+  dejó de nombrarse.
+- Con el `.env` apartado y la composición simulada,
+  `python ejecutar_escenarios.py --dos-veces` dio 14 de 14 dos veces,
+  con los mismos resultados, y `python verificar_ejecucion.py` dio 5 de
+  5.
+- `python registrar_ejecucion.py` regeneró el registro del Bloque 41.
+  Dice `53ff65f (sin cambios)`, 14 de 14 escenarios y 280 pruebas que
+  pasan, 0 que fallan. Son 157 más que en el registro del Bloque 42.
+  El bloque sumó 160 pruebas, y sin el `.env` se omiten las tres que
+  llaman a Gemini, que en el Bloque 42 corrieron.
+  `python verificar_registro.py` dio 6 de 6, y el registro se confirmó
+  en `1e031d0`.
+- Con el `.env` todavía apartado, `python verificar_parciales.py` dio 5
+  de 5, `python ejecutar_matriz.py` 12 de 14,
+  `python registrar_alucinaciones.py` 4 de 7,
+  `python verificar_mitigaciones.py` 28 de 28 con 8 limitaciones,
+  `python verificar_riesgos.py` 6 de 6 y la suite completa 280 pruebas
+  que pasan y 3 omitidas.
+- Con el `.env` de vuelta, la solución quedó levantada en modo normal,
+  y `/salud` dijo `modelo_activo` real.
+- Después de `git fetch`, la rama iba 13 commits adelante de
+  `origin/main`, sin atraso y sin nada pendiente. El conteo de textos
+  con forma de clave de Google en esos commits dio 0.
+
+**Decisiones.**
+
+- Esta actualización va en un commit aparte, después del registro.
+  Solo cambia `docs/`, y REG-3 lo acepta.
+- La entrega en la plataforma lleva la ruta del repositorio, las seis
+  líneas de `python verificar_riesgos.py` y `docs/matriz_riesgos.md`,
+  como pide la actividad. Las notas de los riesgos parciales y
+  aceptados van en la matriz.
+- A diferencia del Bloque 42, no se guarda una copia de la entrega en
+  `docs/`. La actividad no la pide, las seis líneas salen de nuevo con
+  `python verificar_riesgos.py` y las notas ya están en la matriz. Una
+  copia sería un tercer lugar con el mismo texto, que podría quedar
+  distinto si la matriz cambia.
