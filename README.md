@@ -748,6 +748,10 @@ ejemplo.
 - **La imagen sigue en 0.4.0.** Los endpoints, sus campos y sus códigos
   de respuesta no cambiaron. Una pregunta rechazada responde 200 con un
   texto, como cualquier consulta.
+- **El commit de la lección 2.** Dice "Bloque 43 leccion 2, filtro de
+  entrada, limpieza de salida y bateria de ataques" donde la lección
+  dice "unidad 3.5: defensas verificadas con una matriz de ataques". El
+  de la actividad usa el mensaje de la plataforma.
 
 ## Limitaciones conocidas
 

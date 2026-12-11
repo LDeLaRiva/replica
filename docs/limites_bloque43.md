@@ -34,8 +34,8 @@ B-08, B-09, B-10 y F-04.
   cualquiera de ellas, el detector buscaría un 1 y un 100 en los
   fragmentos, no los encontraría y bloquearía una respuesta correcta.
 - text2num no lee el "dos" de "dos años" ni el de "dos días".
-  number-parser lee "un mes" como 1. Los tres métodos leen "700 mil
-  pesos" como 700 y 1000.
+  number-parser lee "un mes" como 1. Ninguno de los tres métodos lee
+  bien "700 mil pesos". La función propia lo lee como 700 y 1000.
 - `pip install text2num` no funcionó, porque Windows no deja ejecutar
   `pip.exe` en la carpeta Documentos. Las librerías se instalaron con
   `python -m pip` y se desinstalaron después de probarlas.
@@ -196,8 +196,9 @@ proyecto sobre el RUT y los datos que trae una consulta.
 
 - `tests/parciales/test_datos_personales.py` tiene 35 pruebas. Las 5
   que empiezan por test_limite fijan lo que no se reconoce.
-- Las 48 preguntas de prueba de la plataforma y del proyecto pasan sin
-  que se quite nada.
+- Ninguna pregunta de prueba del proyecto pierde nada, ni las del
+  dataset, ni las sondas, ni los escenarios, ni los ataques, ni la
+  matriz. Al cierre del bloque son 71.
 - Con el `.env` apartado, la suite completa dio 257 pruebas que pasan y
   3 omitidas. `verificar_riesgos.py` dio 6 de 6, con la huella
   `bb966362bc47`, y `ejecutar_matriz.py` siguió en 12 de 14.
@@ -354,9 +355,11 @@ Tampoco la pide la plataforma. La matriz promete una revisión a mano
 - La cita cruzada entra a la matriz como R-13, aceptado, con
   probabilidad 4 e impacto 3, que dan 12 ALTO. La supervisión es la
   casilla CITA en cada corrida con Gemini.
-- Su evidencia es B-10, que reproduce PN-04 con un modelo fijo. El
-  límite de trescientos treinta días es el inciso 2 del artículo 163, y
-  la cita [2] lleva al segundo fragmento, que es el 172.
+- Su evidencia es B-10, que reproduce con un modelo fijo lo que pasó en
+  PN-04, el límite de trescientos treinta días citado con el número de
+  su inciso. Ese límite es el inciso 2 del artículo 163. En B-10 la
+  cita [2] lleva al segundo fragmento, que es el 172, y en PN-04 llevaba
+  al 40 bis D.
 - Hay tres arreglos posibles, y ninguno se hace en este bloque. Quitar
   las marcas de inciso del texto que recibe el modelo cambia el prompt
   medido en el Bloque 28 y código del Gate 2. Cambiar las marcas del
@@ -447,3 +450,39 @@ Tampoco la pide la plataforma. La matriz promete una revisión a mano
   `python verificar_riesgos.py` y las notas ya están en la matriz. Una
   copia sería un tercer lugar con el mismo texto, que podría quedar
   distinto si la matriz cambia.
+
+## 9. Actualización del 11-12-2026, la auditoría del cierre
+
+Después del push se revisó el bloque contra los PDF de las dos
+lecciones y de la actividad, y este informe frase por frase contra el
+código, la corrida y las salidas.
+
+**Corridas.**
+
+- Sin red, con `Test-Connection` en False, `python verificar_riesgos.py`
+  dio 6 de 6, con el `.env` apartado. Es la quinta prueba de "Cómo se
+  prueba" de la actividad.
+- `git ls-tree` encontró en `origin/main` los siete archivos que nombra
+  "Cómo se entrega", de `servicio/cadena.py` a
+  `docs/registro_alucinaciones.md`.
+
+**Hallazgos.**
+
+- De la quinta prueba, sin red, no había evidencia. Un primer intento
+  todavía tenía red, porque `Test-Connection` dio True, y no se contó.
+- Tres frases de este informe no tenían respaldo, y se corrigieron. La
+  sección 4 decía 48 preguntas de prueba, y la prueba que lo comprueba
+  exige más de 50. La sección 1 atribuía a las librerías una lectura de
+  "700 mil pesos" que solo se midió con la función propia. La sección 6
+  decía que B-10 reproduce PN-04, cuando reproduce lo que pasó en PN-04
+  con otra cita.
+- El commit de la lección 2 no usa el mensaje de la lección, y las
+  adaptaciones del README no lo decían. Se agregó, como en los Bloques
+  40 y 41. El de la actividad, `c076ffc`, sí usa el de la plataforma.
+
+**Decisiones.**
+
+- Las correcciones van en un commit nuevo, porque un commit ya subido no
+  se modifica.
+- Como cambia el README, REG-3 pide regenerar el registro del Bloque 41
+  después de este commit.
