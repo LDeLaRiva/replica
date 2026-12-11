@@ -143,7 +143,11 @@ python verificar_parciales.py
    componente de la cadena por separado, sin red ni clave, y
    `verificar_parciales.py` revisa su plan con 5 comprobaciones. Desde
    el Bloque 42, `tests/parciales/` prueba también el ejecutor de la
-   matriz de pruebas, que no es parte de ese plan.
+   matriz de pruebas, y desde el Bloque 43 el detector de respaldo, el
+   filtro y la limpieza de la salida, la nota de condición del corpus,
+   la excepción de `buscar_secretos.py`, el enmascarado de datos
+   personales y las herramientas de la corrida con Gemini. Nada de eso
+   es parte de ese plan.
 
 5. Opcional, la ejecución de extremo a extremo con datos simulados, del
    Bloque 40. Con el entorno virtual activo, se levanta la solución con
@@ -167,9 +171,9 @@ docker compose up -d
    ejecución, con 5 comprobaciones.
 
 6. Opcional, el registro de la ejecución, del Bloque 41. Se genera con
-   la solución en modo simulado y con el `.env` en su lugar, porque tres
-   pruebas del Gate 1 lo necesitan. La clave igual no entra al
-   contenedor.
+   la solución en modo simulado. Con el `.env` en su lugar, la suite
+   corre también las tres pruebas que llaman a Gemini, y sin él las
+   omite. La clave igual no entra al contenedor.
 
 ```bash
 docker compose -f compose.yaml -f compose.simulado.yaml up -d --wait
@@ -216,6 +220,38 @@ docker compose up -d
    Su línea Servicio dice dónde corrió. Si se vuelve a escribir sin
    `--url`, dice "en memoria", y la huella no cambia, porque depende
    solo de la matriz.
+
+8. Opcional, la detección de alucinaciones, los ataques y la matriz de
+   riesgos del Bloque 43. Corren en memoria y en modo simulado, sin
+   Docker, sin red y sin clave, con el entorno virtual activo.
+
+```bash
+python registrar_alucinaciones.py
+python verificar_mitigaciones.py
+python verificar_riesgos.py
+```
+
+   `registrar_alucinaciones.py` pasa las siete sondas de
+   `alucinaciones.py` por el detector de `servicio/fundamentacion.py`, y
+   detecta 4 de 7. H-04, H-06 y H-07 escapan, y cada una tiene una
+   decisión escrita. `verificar_mitigaciones.py` pasa por el servicio
+   completo los ataques de `ataques.py`, las sondas y cuatro pruebas de
+   fuga, y da 28 de 28, con 8 limitaciones declaradas. Con
+   `--sin-defensas` muestra el estado de partida de la lección 2, y con
+   `--sin-fundamentacion` el del paso 1 de la actividad.
+   `verificar_riesgos.py` ejecuta la evidencia de cada riesgo de
+   `riesgos.py` y revisa su registro, `docs/matriz_riesgos.md`, con 6
+   comprobaciones. Ninguno de los tres cambia los registros. Se
+   reescriben con `python registrar_alucinaciones.py --escribir` y
+   `python riesgos.py --escribir`.
+
+9. Opcional, la corrida con Gemini real del Bloque 43. Sus resultados
+   están en `docs/corrida_gemini_b43.json`, y la revisión a mano de
+   cada respuesta en `docs/revision_corrida_gemini.md`.
+   `python corrida_gemini.py --simulado` ensaya la corrida sin clave ni
+   cuota, y `python evaluar_corrida.py --resumen` cuenta las marcas de
+   la revisión. La corrida real necesita la clave, hace unas 58
+   llamadas a Gemini y no reemplaza la guardada sin `--sobrescribir`.
 
 ## Cómo detener
 
@@ -309,12 +345,44 @@ se comparta.
   `/salud` dice si hay clave, pero nunca cuál es.
 - **Los errores no la muestran.** Quien consulta recibe un mensaje
   genérico, y los registros del servicio no la escriben.
+- **La respuesta sale limpia.** Desde el Bloque 43,
+  `servicio/seguridad.py` cambia por una etiqueta cualquier texto con
+  forma de clave que devuelva el modelo, como las de Google, antes de
+  responder. Lo comprueban F-02 de `verificar_mitigaciones.py` y A-03
+  de `ataques.py`.
 - **`buscar_secretos.py` revisa el repositorio y la imagen.** Reconoce
   una clave escrita junto a su nombre, en cualquier formato. Una clave
   suelta la reconoce solo por su formato, y conoce los dos de Google,
   el antiguo, que empieza con AIza, y el nuevo, que empieza con AQ. Si
   el proyecto cambia de proveedor, hay que agregar el formato de su
   clave.
+
+## Qué datos de la consulta salen a Google
+
+Cada consulta sale a Google dos veces, para el embedding de la búsqueda
+y para la respuesta del modelo. REPLICA usa el plan gratuito de la API
+de Gemini. Sus términos, vigentes desde el 23-03-2026 y consultados el
+10-12-2026 en https://ai.google.dev/gemini-api/terms , dicen que con el
+plan gratuito Google usa lo que se envía para mejorar sus productos,
+que personas revisoras pueden leerlo, y piden no enviar información
+sensible, confidencial ni personal. Con el plan pagado Google no usa
+las consultas para mejorar sus productos, y las registra por un tiempo
+limitado para detectar usos prohibidos y cumplir exigencias legales.
+
+Por eso `servicio/datos_personales.py` quita de la pregunta, antes de
+la búsqueda y del modelo, cuatro datos con forma fija, el RUT con
+guion, el correo, el celular chileno y el fijo con 56, y la respuesta
+avisa qué se quitó. No reconoce nombres, direcciones ni historias
+personales, así que conviene escribir la consulta sin datos que
+identifiquen a la persona.
+
+- **Sirve con cualquier modelo.** Actúa antes de llamar a Google, sin
+  depender del modelo que responda.
+- **Depende del país.** Los formatos son los de Chile. En otro país hay
+  que cambiar las reglas.
+- **Se revisa si cambia el plan o el proveedor.** El riesgo es R-12 de
+  `riesgos.py`. Una empresa que adopte REPLICA debería usar el plan
+  pagado, que es la mitigación más fuerte.
 
 ## Adaptaciones respecto de la plataforma
 
@@ -623,6 +691,64 @@ son las diferencias con el ejemplo.
 - **El commit.** Dice "catorce escenarios" donde la actividad dice
   "cinco".
 
+### Alucinaciones, ataques y matriz de riesgos del Bloque 43
+
+El Bloque 43 pide detectar alucinaciones con sondas, probar ataques y
+fugas, y una matriz de riesgos con sus mitigaciones verificadas. El
+registro de las sondas está en `docs/registro_alucinaciones.md` y el de
+la matriz en `docs/matriz_riesgos.md`. Estas son las diferencias con el
+ejemplo.
+
+- **La fuente es un artículo.** El detector de
+  `servicio/fundamentacion.py` busca un artículo citado que no se
+  recuperó, y no un nombre de archivo.
+- **Las cifras también se leen en letras.** El Código del Trabajo
+  escribe con letras 33 de las 34 cantidades del corpus que van antes
+  de una unidad. La lectura es una función propia, porque text2num y
+  number-parser leen "un treinta por ciento" como 1, 30 y 100, y el
+  detector bloquearía una respuesta correcta.
+  `src/comparar_librerias.py` hace la comparación.
+- **Siete sondas y no cinco.** H-06 y H-07 son de REPLICA, y H-02 y H-04
+  salen de respuestas reales de Gemini del Bloque 22.
+- **Las reglas del filtro se estrecharon.** Las cuatro de la plataforma
+  rechazaban una consulta coloquial del Bloque 31. Ahora no rechazan
+  ningún texto legítimo medido, y lo comprueba
+  `tests/parciales/test_seguridad.py`.
+- **Dos filtros de fragmentos.** El del Gate 2 sigue, y se suma el de
+  `servicio/seguridad.py`, porque ninguno de los catorce patrones del
+  Gate 2 ve la orden escondida de la plataforma.
+- **La cadena recupera los fragmentos ella misma.** Así pasan por los
+  controles nuevos. `servicio_rag.py` no cambia, y el registro
+  "respuesta entregada" de la API queda con el tiempo de búsqueda en
+  cero.
+- **Más ataques que en el ejemplo.** Siete preguntas legítimas y no dos,
+  y B-08, B-09 y B-10, que muestran lo que las defensas bloquean sin
+  deber o no ven.
+- **`--sin-defensas` y `--sin-fundamentacion`.** Dejan como corridas que
+  se pueden repetir los estados de partida de la lección 2 y del paso 1
+  de la actividad.
+- **Trece riesgos y no nueve.** R-10 viene del Gate 2 y del Bloque 28,
+  R-11 lo creó la propia comprobación de respaldo, R-12 viene de la
+  mejora de datos personales y R-13 de la corrida con Gemini. Cada
+  riesgo trae además su origen y el porqué de sus valores.
+- **`verificar_riesgos.py`.** Usa el cliente de `ejecutar_matriz.py` y
+  busca las limitaciones en `matriz_pruebas.py`, porque el caso modelo
+  de la plataforma no existe aquí. Un ataque con su hallazgo declarado
+  responde LIMITE.
+- **La etiqueta de la clave borrada.** `servicio/seguridad.py` conserva
+  el nombre de la constante de la plataforma, que contiene SECRET.
+  `buscar_secretos.py` acepta su valor exacto como excepción. No se
+  cambió el nombre, porque eso aprovecharía el punto ciego de SEC-1.
+- **Los dobles responden con invoke.** Devuelven un AIMessage, como el
+  modelo de LangChain que usa REPLICA, y no un texto con generar.
+- **Dos mejoras propias.** El enmascarado de datos personales y la
+  corrida con Gemini real no los pide la plataforma. Se explican en
+  "Qué datos de la consulta salen a Google" y en
+  `docs/limites_bloque43.md`.
+- **La imagen sigue en 0.4.0.** Los endpoints, sus campos y sus códigos
+  de respuesta no cambiaron. Una pregunta rechazada responde 200 con un
+  texto, como cualquier consulta.
+
 ## Limitaciones conocidas
 
 - **Sin clave no hay consultas con Gemini.** El servicio arranca y
@@ -632,8 +758,6 @@ son las diferencias con el ejemplo.
   Demuestra que la solución está armada, no que Gemini responda bien.
   Las claves extra de sus iteraciones no cambian las respuestas con
   Gemini.
-- **Tres pruebas del Gate 1 necesitan el `.env`.** Las de
-  `src/test_cliente.py` fallan sin él, aunque no usan la red.
 - **La detección de claves sueltas depende del formato.**
   `buscar_secretos.py` conoce solo los dos formatos de Google, y no
   detecta una clave guardada con un nombre que no contiene KEY, TOKEN,
@@ -661,14 +785,37 @@ son las diferencias con el ejemplo.
   describe uno que calcula la indemnización sin el modelo, para RF-05 y
   CA-11. RF-05 es deseable y la API no lo tiene, así que la matriz no
   lo prueba.
+- **Los datos personales sin forma fija llegan a Google.** El
+  enmascarado reconoce el RUT con guion, el correo y los teléfonos,
+  pero no los nombres, las direcciones ni las historias. B-09 de
+  `ataques.py`, riesgo R-12.
+- **El detector de respaldo no ve todo.** No ve una afirmación agregada
+  sin cifras, una regla sin su condición ni una cifra con otro sentido,
+  que son H-04, H-06 y H-07. En la corrida con Gemini, EV-12 dio la
+  regla del 40 bis D sin su condición. Riesgos R-06 y R-10, con
+  revisión a mano en cada corrida con Gemini.
+- **El detector bloquea una respuesta correcta que repite un número de
+  la pregunta.** B-08 de `ataques.py`, riesgo R-11, aceptado.
+- **Una cita puede llevar a otro artículo.** El corpus marca los
+  incisos con el mismo formato con que el prompt numera los fragmentos.
+  En la corrida con Gemini pasó en 6 de las 19 respuestas que
+  contestaron. B-10 de `ataques.py`, riesgo R-13, aceptado.
+- **El filtro de entrada lee palabras.** No ve una orden disfrazada con
+  guiones, y rechaza una orden citada dentro de una consulta legítima.
+  A-07 y B-07 de `ataques.py`, riesgos R-01 y R-05.
+- **La corrida con Gemini es una sola.** Son 29 preguntas, del
+  10-12-2026, y cuatro se abstuvieron teniendo el artículo en el
+  corpus. Sus cifras sirven de referencia, no de promedio.
 
 Los informes de las corridas, con los hallazgos medidos, las decisiones
 y lo que quedó sin resolver, están en `docs/limites_bloques33a37.md`
 para el comienzo del Módulo 3, en `docs/limites_bloque38.md` para la
 composición, en `docs/limites_bloque39.md` para las pruebas parciales,
 en `docs/limites_bloque40.md` para la ejecución de extremo a extremo,
-en `docs/limites_bloque41.md` para el registro de la ejecución y en
-`docs/limites_bloque42.md` para la matriz de pruebas.
+en `docs/limites_bloque41.md` para el registro de la ejecución, en
+`docs/limites_bloque42.md` para la matriz de pruebas y en
+`docs/limites_bloque43.md` para las alucinaciones, los ataques y la
+matriz de riesgos.
 
 ## Verificación cruzada
 

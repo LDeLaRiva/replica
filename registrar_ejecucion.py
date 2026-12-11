@@ -7,12 +7,14 @@ AUTO:INICIO y AUTO:FIN, y conserva lo que haya fuera de ella. Se niega
 a escribir si la solución no responde o si el texto tiene forma de
 secreto.
 
-Se corre desde la raíz, con la solución levantada en modo simulado y el
-.env en su lugar, porque tres pruebas del Gate 1 lo necesitan.
+Se corre desde la raíz, con la solución levantada en modo simulado.
 
     python registrar_ejecucion.py
 
-Los escenarios no consumen API, porque van por el modo simulado.
+Los escenarios no consumen API, porque van por el modo simulado. Desde
+el Bloque 43 las pruebas del Gate 1 no necesitan el .env. Con el .env
+en su lugar, la suite corre también las tres pruebas que llaman a
+Gemini, y esas sí consumen API.
 
 Qué cambia respecto del generador de la lección?
 
