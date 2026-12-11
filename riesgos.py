@@ -18,11 +18,12 @@ Uno se mide con el tiempo y el otro con Gemini.
 
 Qué cambia respecto de la plataforma, y por qué?
 
-- Son doce riesgos y no nueve. Los nueve primeros siguen la numeración
-  de la plataforma, para compararlos de un vistazo. R-10 viene del
-  Gate 2 y del Bloque 28, y R-11 lo creó la propia defensa de la
-  actividad. R-12 viene de la mejora de datos personales que REPLICA
-  hizo después de la actividad.
+- Son trece riesgos y no nueve. Los nueve primeros siguen la
+  numeración de la plataforma, para compararlos de un vistazo. R-10
+  viene del Gate 2 y del Bloque 28, y R-11 lo creó la propia defensa de
+  la actividad. R-12 viene de la mejora de datos personales que REPLICA
+  hizo después de la actividad, y R-13 de la corrida con Gemini del
+  cierre del bloque.
 - Cada riesgo trae además "origen" y "por_que". La actividad pide la
   tabla de dónde sale cada riesgo antes de escribir código, y anotar
   por qué se eligió cada valor. Así quedan en la matriz y en su
@@ -36,6 +37,20 @@ Qué cambia respecto de la plataforma, y por qué?
 - Los textos de cada riesgo llevan tildes, como el resto de REPLICA.
   Las categorías quedan como en la plataforma, sin tilde, porque
   verificar_riesgos.py las compara con ese texto.
+
+Qué agregó el cierre del bloque?
+
+R-13, un dato correcto que llega citado con el número de otro
+artículo. Lo mostró la corrida con Gemini del 10-12-2026, revisada a
+mano en docs/revision_corrida_gemini.md, en 6 de las 19 respuestas que
+contestaron. Se acepta, porque las tres formas de corregirlo cambian
+piezas medidas con Gemini y piden otra corrida real. B-10 lo reproduce
+sin clave.
+
+Los demás riesgos no cambian sus valores. Una sola corrida alcanza para
+estimar un riesgo nuevo, pero no para mover una estimación que ya tenía
+su base. Lo que mostró para los otros riesgos queda en el informe del
+Bloque 43.
 """
 
 import hashlib
@@ -458,6 +473,48 @@ RIESGOS = [
             "dicen que Google usa lo enviado para mejorar sus productos y "
             "que personas revisoras pueden leerlo. Queda en 3, porque los "
             "nombres y las historias siguen pasando."
+        ),
+    },
+    {
+        "id": "R-13",
+        "riesgo": (
+            "Un dato correcto llega citado con el número de otro "
+            "artículo"
+        ),
+        "probabilidad": 4,
+        "impacto": 3,
+        "mitigacion": (
+            "Ninguna, se acepta. Corregirlo cambia piezas medidas con "
+            "Gemini y pide otra corrida real"
+        ),
+        "evidencia": ["ataques:B-10"],
+        "estado": "aceptada",
+        "residual": {"probabilidad": 4, "impacto": 3},
+        "limites": ["B-10"],
+        "nota": (
+            "El corpus marca los incisos con [1], [2], el mismo formato "
+            "con que el prompt numera los fragmentos, y el modelo a veces "
+            "cita el inciso. CA-08 ve solo los números que no están en el "
+            "contexto, y no los que llevan a otro artículo. Hay tres "
+            "arreglos posibles, quitar las marcas del texto que recibe el "
+            "modelo, cambiar las marcas del corpus, que obliga a volver a "
+            "indexar, o cambiar la numeración de los fragmentos."
+        ),
+        "supervision": (
+            f"{CADA_CORRIDA} que cada cita lleve al artículo que dice el "
+            "dato, y lo marca en la casilla CITA de la planilla de "
+            "evaluar_corrida.py."
+        ),
+        "origen": (
+            "La corrida con Gemini del 10-12-2026, revisada en "
+            "docs/revision_corrida_gemini.md, y B-10."
+        ),
+        "por_que": (
+            "Probabilidad 4, porque pasó en 6 de las 19 respuestas que "
+            "contestaron, aunque sale de una sola corrida. Impacto 3, "
+            "porque el dato es correcto, pero la cita lleva a un artículo "
+            "que no lo dice, y quien la revise no lo encuentra ahí. Se "
+            "acepta, y por eso no baja."
         ),
     },
 ]

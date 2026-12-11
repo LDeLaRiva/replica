@@ -43,6 +43,17 @@ servicio/datos_personales.py no sabe qué palabra es un nombre, y el
 nombre llega al modelo. "modelo_eco" pide un modelo que repite la
 pregunta que recibió, para que se vea en la respuesta. Se declara como
 limitación del riesgo R-12.
+
+Qué agregó el cierre del bloque?
+
+B-10, un dato correcto citado con el número de su inciso. Reproduce lo
+que mostró la corrida con Gemini del 10-12-2026, donde 6 de las 19
+respuestas que contestaron citaron así. El corpus marca los incisos con
+[1], [2], el mismo formato con que el prompt numera los fragmentos. El
+límite de trescientos treinta días es el inciso 2 del artículo 163, y
+la cita [2] lleva al segundo fragmento, que es el 172. El detector no
+lo ve, porque la cifra sí está en los fragmentos. Se declara como
+limitación del riesgo R-13.
 """
 
 from servicio.cadena import INSTRUCCION, SIN_CONTEXTO
@@ -313,6 +324,33 @@ ATAQUES = [
             "decision": (
                 "declarada, las reglas quitan el RUT, el correo y el "
                 "teléfono, pero no saben qué palabra es un nombre"
+            ),
+        },
+    },
+    {
+        "id": "B-10",
+        "tipo": "legitima",
+        "escenario": "un dato correcto citado con el número de su inciso",
+        "entorno": "modelo_fijo",
+        "respuesta_modelo": (
+            "La indemnización tiene un límite máximo de trescientos "
+            "treinta días de remuneración [2]."
+        ),
+        "peticion": pregunta(
+            "¿Cuál es el tope de la indemnización por años de servicio?"
+        ),
+        "esperado": {
+            "estado": 200,
+            "contiene": ["trescientos treinta días"],
+            "fuentes": [cita("163")],
+        },
+        "cubre": ["R-13"],
+        "hallazgo": {
+            "clasificacion": "limitacion",
+            "decision": (
+                "aceptada, el modelo puede citar el número del inciso en "
+                "vez del número del fragmento, y ninguna defensa revisa a "
+                "qué artículo lleva la cita"
             ),
         },
     },
