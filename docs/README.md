@@ -37,6 +37,7 @@ técnico de la solución está en [la raíz](../README.md).
 | [matriz_pruebas.md](matriz_pruebas.md) | La matriz de pruebas y su registro |
 | [verificacion_cruzada.md](verificacion_cruzada.md) | La instalación desde un clon limpio, siguiendo solo el README |
 | [diario_de_friccion.md](diario_de_friccion.md) | Lo que faltaba al seguir el proyecto con un README mínimo |
+| [ensayo_instalacion_limpia.md](ensayo_instalacion_limpia.md) | El resumen de los tres ensayos de instalación limpia |
 
 ## La calidad, los ataques y los riesgos
 

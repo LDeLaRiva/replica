@@ -875,6 +875,27 @@ tocar la consulta, los controles ni el modelo. La decisión es D-10.
   y `verificar_stack.py`. MP-15 a MP-18 en la matriz. Y
   `tests/test_interfaz.py`, para la sección nueva de la página.
 
+### El README final del Gate 3
+
+El README técnico del Bloque 44 se reescribió para la entrega. Conserva
+los comandos que ya estaban probados y suma los del cálculo.
+
+- **Va de lo general a lo específico.** Abre con el problema, la
+  propuesta y los objetivos, pensados para los dos lados de la relación
+  laboral, y sigue con el alcance, la puesta en marcha y cómo funciona
+  por dentro.
+- **Cada paso dice qué debe verse.** Donde un comando cambia según el
+  sistema, trae la versión de Windows y la de macOS o Linux.
+- **Los ejemplos son reales.** La respuesta a "¿Cómo se calcula?" es de
+  Gemini, del 12-12-2026, y el cálculo es el caso de CA-11.
+- **La inyección de instrucciones tiene su propia explicación,** con
+  las cuatro capas de defensa, cómo se probaron y sus límites.
+- **El detalle de los ensayos pasó a un documento propio,**
+  `docs/ensayo_instalacion_limpia.md`, y el README deja una tabla corta.
+  El documento declara además que el tiempo de CA-07 no se midió.
+- **`.env.example` aclara qué clave usa el asistente.** El asistente usa
+  `GEMINI_API_KEY`, y `AI_API_KEY` la usa solo el programa del Gate 1.
+
 ## Limitaciones conocidas
 
 - **Sin clave no hay consultas con Gemini.** El servicio arranca y
