@@ -37,21 +37,19 @@ proyecto, la primera versión que funciona de principio a fin. Responde
 sobre once artículos del Código del Trabajo, los que tratan el término
 del contrato, sus causales, el aviso, la indemnización y el finiquito,
 además del permiso por fallecimiento y el fuero que en algunos casos
-otorga. Calcula además la indemnización por años de servicio. Esa
-cuenta la hace el programa, en Python, y no el modelo, y la respuesta
+otorga. También calcula la indemnización por años de servicio. Esa
+cuenta la hace el programa en Python, no el modelo, y la respuesta
 muestra los incisos de la ley que respaldan el monto. Antes de enviar
-la pregunta al modelo le quita los
-datos personales que reconoce, y rechaza las preguntas que intentan
-manipularlo. Corre completo con un solo comando, en dos contenedores,
-con una página web de prueba.
+la pregunta al modelo le quita los datos personales que reconoce, y
+rechaza las preguntas que intentan manipularlo. Corre completo con un
+solo comando, en dos contenedores, con una página web de prueba.
 
 **Lo que queda para las etapas siguientes.** Ampliar las respuestas a
 todo el Código del Trabajo, cruzar los datos de un contrato con la
 norma y sumar otros cálculos con reglas programadas. También permitir
-que se consulte un
-artículo por su número para que el asistente lo explique, y preparar la
-solución para el uso en una empresa. El detalle está en
-[Alcance](#alcance) y en [Próximas etapas](#próximas-etapas).
+que se consulte un artículo por su número para que el asistente lo
+explique, y preparar la solución para el uso en una empresa. El detalle
+está en [Alcance](#alcance) y en [Próximas etapas](#próximas-etapas).
 
 > [!CAUTION]
 > Las respuestas orientan y no reemplazan la opinión de un abogado.
@@ -219,8 +217,8 @@ los comandos que siguen se ejecutan desde esa carpeta.
 ## Instalación para desarrollo (opcional)
 
 Este paso solo hace falta para correr las pruebas y los verificadores,
-o para arrancar la API sin Docker. Quien vaya a usar solo Docker puede
-pasar a [Configuración](#configuración).
+o para arrancar la API sin Docker. Para usar solo Docker, se puede pasar
+directamente a [Configuración](#configuración).
 
 La instalación crea un entorno virtual, una carpeta `.venv` con su
 propio Python y sus librerías, separada del resto del equipo.
@@ -746,8 +744,8 @@ lenguaje puede equivocarse en una operación, su monto no se puede
 contrastar con ningún artículo, y la revisión de respaldo lo
 bloquearía, porque esa cifra no está en la ley. En Python, los mismos
 datos dan siempre el mismo monto, y las pruebas lo comprueban.
-`servicio/calculo.py` aplica las mismas reglas del agente del Módulo 2,
-y una prueba compara los dos cálculos. La respuesta trae además el
+`servicio/calculo.py` aplica las reglas del agente del Módulo 2, y una
+prueba compara los dos cálculos. La respuesta trae además el
 texto de los incisos que respaldan cada regla, tomado del mismo corpus.
 
 | Regla | Inciso que la respalda | Qué hace el cálculo |
@@ -765,7 +763,7 @@ la respuesta.
 **La página normaliza los montos antes de enviarlos.** En Chile los
 montos llevan puntos de miles, como 850.000, y la UF lleva coma decimal,
 como 41.525,97. Un campo numérico del navegador lee esos puntos como
-decimales, y 850.000 llegaría al cálculo como 850. Por eso la página
+decimales, y con él 850.000 llegaría al cálculo como 850. Por eso la página
 lleva lo que se escribe a un solo formato antes de enviarlo a la API.
 Quita el signo $ y los espacios, quita los puntos o comas que separan
 grupos de tres cifras, y en la UF lee la coma como decimal. Si no
@@ -926,8 +924,7 @@ los documentos del proyecto.
 
 ## Estructura del repositorio
 
-Para quien quiera revisar el código, esta es la organización del
-repositorio.
+Para revisar el código, esta es la organización del repositorio.
 
 | Carpeta o archivos | Qué contiene |
 |---|---|
