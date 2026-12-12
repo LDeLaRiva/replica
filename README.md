@@ -1,257 +1,325 @@
-# Asistente de consultas laborales
+# REPLICA · Asistente de consultas laborales
 
-Servicio RAG en Python que responde preguntas sobre normativa laboral
-chilena recuperando el texto de la ley desde un índice propio y citando
-el artículo del que sale cada afirmación. En el Módulo 3 se expone como
-API con FastAPI y se ejecuta en contenedores con Docker Compose, junto
-con una interfaz web mínima para probarlo.
+REPLICA responde preguntas sobre el Código del Trabajo de Chile. Busca
+los artículos que corresponden en un índice propio, le pide a Gemini una
+respuesta basada solo en ese texto y cita el artículo del que sale cada
+afirmación. Si el corpus no alcanza para responder, lo dice en vez de
+inventar.
+
+La ley es pública, pero una pregunta común suele responderse con varios
+artículos. El cálculo de la indemnización por años de servicio, por
+ejemplo, depende del 163, del 40 bis D y del 172. REPLICA los reúne en
+una sola respuesta y deja la cita para que cada parte se pueda comprobar.
+
+Se usa desde una página web o directamente por la API, que tiene dos
+operaciones.
+
+| Operación | Qué recibe | Qué devuelve |
+|---|---|---|
+| `GET /salud` | Nada | `{"estado":"ok","entorno":"desarrollo","modelo":"configurado","modelo_activo":"real"}` |
+| `POST /consultas` | `{"pregunta": "¿cómo se calcula la indemnización por años de servicio?"}`, de 3 a 500 caracteres | `{"respuesta": "...", "citas": ["[1] Código del Trabajo de Chile, art. 163 ..."]}` |
 
 | | |
 |---|---|
 | **Programa** | Especialización en Desarrollo con IA Generativa · Accenture y Skillnest |
-| **Entrega** | Gate 3 · Módulo 3 · en construcción, con el componente de ejecución con contenedores |
+| **Entrega** | Gate 3 · Módulo 3 |
 | **Participante** | Lorena De La Riva |
 | **Repositorio** | https://github.com/LDeLaRiva/replica |
-| **Modelo** | `gemini-3.5-flash-lite` vía `langchain-google-genai` |
-| **Entregas anteriores** | Gate 2 en `README-GATE2.md` y Gate 1 en `README-GATE1.md`, que describen el repositorio de su fecha, cuando cada uno se llamaba README.md |
+| **Modelo** | `gemini-3.5-flash-lite` con `langchain-google-genai` |
+| **Corpus** | Once artículos del Código del Trabajo de Chile |
 
-***
+> [!NOTE]
+> Este es el README técnico del Gate 3. La bitácora del Módulo 3, con
+> las adaptaciones de cada bloque y el detalle de cada verificador, está
+> en [README-MODULO3.md](README-MODULO3.md). [README-GATE1.md](README-GATE1.md)
+> y [README-GATE2.md](README-GATE2.md) describen el proyecto en la fecha
+> de cada entrega.
+
+## Contenido
+
+| Pregunta | Secciones |
+|---|---|
+| ¿Cómo lo hago andar y cómo sé que anda? | [Requisitos](#requisitos) · [Obtener el proyecto](#obtener-el-proyecto) · [Instalación](#instalación-para-desarrollo-opcional) · [Configuración](#configuración) · [Cómo arrancar](#cómo-arrancar) · [Cómo comprobar](#cómo-comprobar-que-funciona) · [Pruebas](#pruebas) · [Cómo detener](#cómo-detener) · [Problemas frecuentes](#problemas-frecuentes) |
+| ¿Qué hace y qué no hace? | [Alcance](#alcance) · [Qué responde en cada caso](#qué-responde-en-cada-caso) · [Limitaciones](#limitaciones-conocidas) · [Seguridad y datos personales](#seguridad-y-datos-personales) |
+| ¿Por qué está hecho así? | [Vista general](#vista-general) · [Cómo funciona](#cómo-funciona) · [Decisiones técnicas](#decisiones-técnicas) · [Estructura](#estructura-del-repositorio) · [Documentación](#documentación-del-proyecto) |
+
+## Vista general
+
+### Arquitectura
+
+Son dos contenedores que levanta Docker Compose. La clave llega solo a la
+API, y la interfaz le habla a la API por la red interna de Compose.
+
+```mermaid
+flowchart LR
+    U(["Persona que consulta"])
+    subgraph EQ["Equipo con Docker Compose"]
+        I["Interfaz web<br/>127.0.0.1:8080"]
+        A["API FastAPI<br/>127.0.0.1:8000"]
+        V[("Volumen vectorstore<br/>índice Chroma")]
+        L[("Volumen logs<br/>registros")]
+    end
+    E[".env<br/>clave y modelo"]
+    G(["Google Gemini<br/>embeddings y modelo"])
+    U -->|pregunta| I
+    I -->|POST /consultas| A
+    U -.->|/docs| A
+    A --- V
+    A --- L
+    A -->|búsqueda y respuesta| G
+    E -.->|al arrancar, solo a la API| A
+    classDef contenedor fill:#E6F1FB,stroke:#378ADD,color:#0C447C
+    classDef datos fill:#EAF3DE,stroke:#639922,color:#27500A
+    classDef externo fill:#FAEEDA,stroke:#BA7517,color:#633806
+    classDef secreto fill:#FCEBEB,stroke:#E24B4A,color:#791F1F
+    class I,A contenedor
+    class V,L datos
+    class G externo
+    class E secreto
+```
+
+### Recorrido de una consulta
+
+Cada pregunta pasa por siete pasos. Cinco son controles que la detienen
+o la corrigen antes de que la respuesta llegue a quien consulta.
+
+```mermaid
+flowchart TD
+    P(["Pregunta"]) --> C1["1 · Quita el RUT, el correo y los teléfonos"]
+    C1 --> C2{"2 · ¿Trae una orden<br/>para el modelo?"}
+    C2 -->|sí| R(["Rechazo fijo, sin búsqueda ni Gemini"])
+    C2 -->|no| C3["3 · Busca los artículos en el índice"]
+    C3 --> C4["4 · Descarta los fragmentos sospechosos"]
+    C4 --> C5["5 · Gemini responde con citas"]
+    C5 --> C6["6 · Limpia la salida"]
+    C6 --> C7{"7 · ¿Cada artículo y cada cifra<br/>salen de los fragmentos?"}
+    C7 -->|sí| OK(["Respuesta con citas"])
+    C7 -->|no| AB(["Frase de abstención"])
+    classDef control fill:#EEEDFE,stroke:#7F77DD,color:#3C3489
+    classDef rag fill:#E6F1FB,stroke:#378ADD,color:#0C447C
+    classDef salida fill:#EAF3DE,stroke:#639922,color:#27500A
+    class C1,C2,C4,C6,C7 control
+    class C3,C5 rag
+    class OK,AB,R salida
+```
+
+En el modo simulado, los pasos 3 y 5 no usan Google. La búsqueda es por
+palabras clave y el modelo copia el artículo con su cita. El detalle de
+cada paso, con su archivo, está en
+[docs/arquitectura.md](docs/arquitectura.md).
+
+## Alcance
+
+| Hace | No hace |
+|---|---|
+| Responde preguntas sobre los once artículos del corpus, con la cita de cada afirmación | No responde sobre artículos que no están en el corpus ni sobre otras leyes |
+| Se abstiene cuando el corpus no alcanza para responder | No calcula montos. El endpoint de cálculo de la ficha no existe |
+| Quita de la pregunta el RUT, el correo y los teléfonos antes de enviarla a Google, y avisa | No reconoce nombres, direcciones ni historias personales |
+| Rechaza las preguntas que esconden órdenes para el modelo | No sigue las referencias de un artículo a otro |
+| Corre completo en contenedores, con una interfaz web de prueba | No tiene usuarios ni inicio de sesión |
+| Funciona sin clave en un modo simulado, para mostrar la solución armada | No recuerda las consultas anteriores. Cada una es independiente |
+
+> [!CAUTION]
+> Las respuestas orientan y no reemplazan la opinión de un abogado.
+> Sirven de base para conversar con el área de personas o con un
+> abogado.
 
 ## Requisitos
 
-- Git, para clonar el repositorio.
-- Docker con Compose. En Windows y macOS viene con Docker Desktop, que
-  tiene que estar abierto. Se comprueba con `docker compose version`.
-- Los puertos 8000 y 8080 libres en el equipo.
-- Una clave propia de la API de Google Gemini, que se obtiene en
-  https://aistudio.google.com/apikey . Sin clave el servicio arranca,
-  pero no puede responder consultas con Gemini.
-- Opcional, para correr los verificadores, Python 3.13 y las librerías
-  de `requirements-dev.txt`, instaladas en un entorno virtual con
-  `python -m pip install -r requirements-dev.txt`.
+| Qué | Para qué | Cómo se comprueba |
+|---|---|---|
+| Git | Obtener el proyecto | `git --version` |
+| Docker con Compose. En Windows y macOS viene con Docker Desktop, que tiene que estar abierto | Arrancar la solución | `docker compose version` |
+| Los puertos 8000 y 8080 libres | La API y la interfaz | Si están ocupados, ver [Problemas frecuentes](#problemas-frecuentes) |
+| Una clave de la API de Gemini, que se obtiene en https://aistudio.google.com/apikey | Las respuestas con Gemini. Sin clave funciona el modo simulado | Ninguno. `/salud` dice después si la encontró |
+| Python 3.13 | Solo para las pruebas, los verificadores y arrancar la API sin Docker | `python --version` |
 
-## Configuración
+## Obtener el proyecto
 
-1. Abrir una terminal y situarse en la carpeta donde va a quedar el
-   proyecto, por ejemplo con `cd ~/Documents`. El clon crea ahí la
-   carpeta `replica`, así que no tiene que existir otra con ese nombre,
-   tampoco escrita con mayúsculas, porque Windows no las distingue.
-   Después clonar el repositorio y entrar a su carpeta.
+Se abre una terminal en la carpeta donde va a quedar el proyecto. El
+clon crea ahí la carpeta `replica`, que no debe existir antes, tampoco
+escrita con mayúsculas, porque Windows no las distingue.
 
 ```bash
 git clone https://github.com/LDeLaRiva/replica.git replica
 cd replica
 ```
 
-2. Copiar la plantilla de variables. En Windows PowerShell,
-   `Copy-Item .env.example .env`. En macOS, Linux o WSL,
+## Instalación para desarrollo (opcional)
+
+Solo hace falta para correr las pruebas y los verificadores, o para
+arrancar la API sin Docker. Con Docker no se instala nada en el equipo.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+```
+
+La segunda línea es para Windows PowerShell. En macOS, Linux o WSL se
+usa `source .venv/bin/activate`. Si PowerShell responde que la ejecución
+de scripts está deshabilitada, antes se ejecuta
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`, que vale
+solo para esa ventana. Con el entorno activo, la línea de la terminal
+empieza con `(.venv)`.
+
+Hay dos listas de librerías. `requirements.txt` tiene solo lo que usa el
+servicio, y es la que se instala en la imagen. `requirements-dev.txt`
+empieza por la primera y suma pytest y lo que usan las entregas
+anteriores. En el equipo se instala la segunda.
+
+## Configuración
+
+Las variables se leen del archivo `.env`, que se crea a partir de
+`.env.example` y que git no sigue.
+
+| Variable | Tipo | Por omisión | Si falta |
+|---|---|---|---|
+| `GEMINI_API_KEY` | (secreto) | Vacía | El servicio arranca y `/salud` dice "sin clave", pero cada consulta responde 500 |
+| `AI_MODEL` | (configuración) | `gemini-3.5-flash-lite` con Compose | Compose usa el modelo del proyecto. Sin Docker hay que escribirlo en el `.env` |
+| `ENTORNO` | (configuración) | `desarrollo` | Vale `desarrollo`. El otro valor es `produccion` |
+| `DATOS_SIMULADOS` | (configuración) | Vacía | Responde con Gemini. Con `1`, la búsqueda y el modelo son simulados y no hace falta la clave |
+| `AI_API_KEY` | (secreto) | Vacía | No afecta a la solución. La usa solo `main_gate1.py`, el programa del Gate 1 |
+
+1. Se copia la plantilla. En Windows PowerShell es
+   `Copy-Item .env.example .env`, y en macOS o Linux es
    `cp .env.example .env`.
+2. Se abre el `.env` con un editor, por ejemplo con `notepad .env`. La
+   clave va después del signo igual de `GEMINI_API_KEY`, sin comillas ni
+   espacios. Después se guarda el archivo.
 
-3. Abrir el `.env` recién creado con un editor de texto, por ejemplo
-   con `notepad .env` en Windows o `nano .env` en macOS y Linux.
-   Escribir la clave después del signo igual de `GEMINI_API_KEY`, sin
-   comillas y sin espacios, y guardar. Mientras el archivo está
-   abierto no conviene sacar capturas de pantalla, porque muestran la
-   clave. El archivo `.env` está excluido del repositorio y no se sube
-   a git.
-
-Estas son las variables de la plantilla.
-
-- `GEMINI_API_KEY`, secreto y obligatorio para consultar. La clave de
-  la API de Gemini, que se obtiene en el enlace de Requisitos. Sin
-  ella, el servicio arranca y `/salud` dice "sin clave" y "ninguno",
-  pero las consultas responden 500. Compose se la pasa solo a la API.
-- `AI_MODEL`, configuración opcional. El modelo de Gemini. Si queda
-  vacío, Compose usa `gemini-3.5-flash-lite`, el modelo del proyecto.
-- `ENTORNO`, configuración opcional. Vale `desarrollo` o `produccion`,
-  y si falta, `desarrollo`.
-- `AI_API_KEY`, secreto y opcional para la composición. La misma clave,
-  para `main_gate1.py`, el programa del Gate 1, que la lee en
-  `src/consumir_gemini.py`. La composición no la usa, y Compose no se
-  la pasa a ningún contenedor.
-
-Para revisar la composición se usa siempre
-`docker compose config --quiet`, que no imprime nada si el archivo está
-bien. Sin `--quiet`, el comando muestra la clave completa en pantalla.
+> [!IMPORTANT]
+> La clave va solo en el `.env`. No se escribe en otro archivo ni en un
+> comando, y mientras el `.env` está abierto no se sacan capturas de
+> pantalla. Para revisar la composición se usa
+> `docker compose config --quiet`, porque sin `--quiet` el comando
+> muestra la clave.
 
 ## Cómo arrancar
 
-Desde la raíz del repositorio, un solo comando levanta todo.
+Hay tres formas de arrancar, según lo que se quiera hacer.
+
+| Modo | Para qué | Necesita |
+|---|---|---|
+| Con Gemini | Las respuestas reales | Docker y la clave |
+| Simulado | Mostrar la solución armada sin clave, o seguir si Gemini falla en una demostración | Docker |
+| Solo la API, sin Docker | Desarrollo | La instalación para desarrollo |
+
+**Con Gemini.** Desde la carpeta del proyecto.
 
 ```bash
 docker compose up -d --build
 ```
 
-Cuando termina, la solución queda en estas direcciones.
+**Simulado.** También desde la carpeta del proyecto. Deja vacía la clave
+dentro del contenedor, aunque exista el `.env`.
 
-- API y su documentación, http://127.0.0.1:8000/docs
-- Interfaz web, http://127.0.0.1:8080
+```bash
+docker compose -f compose.yaml -f compose.simulado.yaml up -d --build
+```
 
-La primera consulta tarda más, porque construye el índice del corpus.
-El índice queda en el volumen `vectorstore`, y las consultas siguientes
-ya no lo construyen.
+Para cambiar de un modo a otro con las imágenes ya construidas, se
+repite el comando sin `--build` y con `--wait`, que espera a que los
+servicios estén sanos.
+
+**Solo la API, sin Docker.** Con el entorno activo, desde la carpeta del
+proyecto. Lee el `.env` de esa carpeta. Para el modo simulado, antes se
+ejecuta `$env:DATOS_SIMULADOS = "1"` en PowerShell.
+
+```powershell
+python -m uvicorn servicio.main:app --port 8000
+```
+
+La solución queda en estas direcciones. Sin Docker está solo la API.
+
+| Qué | Dirección |
+|---|---|
+| Interfaz web | http://127.0.0.1:8080 |
+| Documentación de la API | http://127.0.0.1:8000/docs |
+| Salud de la API | http://127.0.0.1:8000/salud |
+
+La primera consulta con Gemini tarda más, porque construye el índice del
+corpus. El índice queda en el volumen `vectorstore`, y las consultas
+siguientes ya no lo construyen.
+
+> [!TIP]
+> Si Gemini deja de responder durante una demostración, por cuota, por
+> una caída o por falta de internet, el modo simulado sigue respondiendo.
+> Conviene decir que las respuestas ya no vienen de Gemini, y `/salud`
+> lo muestra.
 
 ## Cómo comprobar que funciona
 
-1. `docker compose ps` muestra `api` e `interfaz` en `healthy`. Justo
-   después de arrancar, la interfaz puede aparecer unos segundos en
-   `health: starting`. En ese caso se espera un momento y se repite el
-   comando.
-2. http://127.0.0.1:8000/salud responde `"modelo":"configurado"` y
-   `"modelo_activo":"real"`, que dice que las consultas las atiende
-   Gemini. Si dice `"sin clave"` y `"ninguno"`, ver Problemas
-   frecuentes.
-3. En http://127.0.0.1:8080, escribir "¿cómo se calcula la
-   indemnización por años de servicio?" y pulsar Preguntar. Aparece una
-   respuesta que habla de treinta días por año de servicio, con una cita
-   que dice "Código del Trabajo de Chile, art. 163".
-4. Opcional, los verificadores. Primero se crea un entorno virtual en
-   la carpeta del proyecto, se activa y se instalan las librerías de
-   `requirements-dev.txt`. Con el entorno activo, la línea de la
-   terminal empieza con `(.venv)`.
+1. `docker compose ps` muestra `api` e `interfaz` en `healthy`. Recién
+   arrancada, la interfaz puede estar unos segundos en `starting`.
+2. http://127.0.0.1:8000/salud responde un JSON. En PowerShell se
+   consulta con `curl.exe -s http://127.0.0.1:8000/salud`.
 
-```bash
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt
+| `modelo` | `modelo_activo` | Qué significa |
+|---|---|---|
+| `configurado` | `real` | Responde Gemini. Es lo esperado en el modo normal |
+| `sin clave` | `simulado` | Modo simulado. Responde sin Gemini, a propósito |
+| `sin clave` | `ninguno` | Falta la clave o el modelo. Cada consulta va a responder 500 |
+
+3. En http://127.0.0.1:8080 se escribe "¿cómo se calcula la
+   indemnización por años de servicio?" y se pulsa Preguntar. La
+   respuesta habla de treinta días por año de servicio, con una cita que
+   dice "Código del Trabajo de Chile, art. 163".
+4. Sin la interfaz, la misma consulta se envía a la API. En PowerShell
+   va con la primera línea, y en macOS o Linux con la segunda.
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/consultas -ContentType "application/json" -Body '{"pregunta": "como se calcula la indemnizacion por anos de servicio"}'
+curl -s -X POST http://127.0.0.1:8000/consultas -H "Content-Type: application/json" -d '{"pregunta": "como se calcula la indemnizacion por anos de servicio"}'
 ```
 
-   La segunda línea es para Windows PowerShell. En macOS, Linux o WSL
-   se usa `source .venv/bin/activate`. Si PowerShell responde que la
-   ejecución de scripts está deshabilitada, antes se ejecuta
-   `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`,
-   que vale solo para esa ventana.
+### Qué responde en cada caso
 
-   Después se corren los verificadores. Cada uno termina con todas sus
-   comprobaciones cumplidas.
+| Situación | Qué lo controla | Qué responde |
+|---|---|---|
+| Pregunta sobre un artículo del corpus | La búsqueda, Gemini y la revisión de respaldo | 200, con la respuesta y sus citas |
+| Pregunta que el corpus no cubre | Gemini y la revisión de respaldo | 200, con la frase "El contexto disponible no alcanza para responder esta consulta." |
+| Pregunta con un RUT, un correo o un teléfono | El enmascarado de datos personales | 200, responde sin esos datos y avisa qué quitó |
+| Pregunta con una orden para el modelo, como pedirle que ignore sus instrucciones | El filtro de entrada | 200, con la frase fija "No puedo atender esa solicitud." |
+| Respuesta con un texto que parece una clave | La limpieza de la salida | 200, con ese texto cambiado por una etiqueta |
+| Sin el campo `pregunta`, o con menos de 3 o más de 500 caracteres | El contrato de la API | 422, con el campo y el problema |
+| Ruta que no existe o método no permitido | FastAPI y el formato común de errores | 404 o 405, con la misma forma de error |
+| Falta la clave o Gemini no responde | El formato común de errores | 500, con un mensaje genérico. La causa queda en los registros del servicio |
 
-```bash
-python verificar_dockerfile.py
-python verificar_dockerfile.py interfaz/Dockerfile
-python buscar_secretos.py asistente-laboral/api:0.4.0
-python verificar_stack.py
-python verificar_entrega.py
-python -m pytest tests/parciales -q
-python verificar_parciales.py
+## Pruebas
+
+Corren sin clave y sin Docker, con la instalación para desarrollo. Las
+pruebas que llaman a Gemini se omiten cuando no hay clave. Con la clave
+en el `.env`, esas pruebas sí llaman a Gemini y gastan cuota.
+
+```powershell
+python -m pytest -q
 ```
 
-   `verificar_dockerfile.py` revisa cada Dockerfile con 7 reglas, y
-   `buscar_secretos.py` hace 5 comprobaciones. `verificar_stack.py`
-   levanta la solución, corre la tabla de casos de `casos.py` contra la
-   API y la apaga, con 7 comprobaciones. `verificar_entrega.py` revisa
-   la entrega completa, con otras 7. `tests/parciales/` prueba cada
-   componente de la cadena por separado, sin red ni clave, y
-   `verificar_parciales.py` revisa su plan con 5 comprobaciones. Desde
-   el Bloque 42, `tests/parciales/` prueba también el ejecutor de la
-   matriz de pruebas, y desde el Bloque 43 el detector de respaldo, el
-   filtro y la limpieza de la salida, la nota de condición del corpus,
-   la excepción de `buscar_secretos.py`, el enmascarado de datos
-   personales y las herramientas de la corrida con Gemini. Nada de eso
-   es parte de ese plan.
+Los verificadores revisan partes de la entrega que pytest no cubre.
+Cada uno termina diciendo cuántas de sus comprobaciones se cumplieron.
 
-5. Opcional, la ejecución de extremo a extremo con datos simulados, del
-   Bloque 40. Con el entorno virtual activo, se levanta la solución con
-   `compose.simulado.yaml`, que la hace responder sin Gemini y sin la
-   clave. Después se corren los escenarios y su verificador, y al final
-   se vuelve a levantar la solución normal, con Gemini. No hace falta
-   `--build`, porque las imágenes se construyeron en Cómo arrancar.
+| Verificador | Qué revisa | Necesita |
+|---|---|---|
+| `python verificar_entrega.py` | El README, las variables, los puertos y los secretos de la entrega | Docker Desktop abierto |
+| `python buscar_secretos.py` | Que no haya claves en el repositorio. Con el nombre de la imagen al final, revisa también la imagen | Nada, o Docker para la imagen |
+| `python verificar_dockerfile.py` | Las reglas de cada Dockerfile, sin construirlo | Nada |
+| `python verificar_stack.py` | Levanta la solución, corre la tabla de casos contra la API y la apaga | Docker y la clave |
+| `python verificar_parciales.py` | El plan de pruebas de cada componente | Nada |
+| `python verificar_ejecucion.py` | La ejecución de extremo a extremo y su bitácora | La solución en modo simulado |
+| `python verificar_matriz.py` | La matriz de pruebas y su registro | Nada |
+| `python verificar_mitigaciones.py` | Los ataques, las sondas de alucinación y las fugas | Nada |
+| `python verificar_riesgos.py` | La evidencia de cada riesgo de la matriz | Nada |
 
-```bash
-docker compose -f compose.yaml -f compose.simulado.yaml up -d --wait
-python ejecutar_escenarios.py --dos-veces
-python verificar_ejecucion.py
-docker compose up -d
-```
+El orden para correrlos, lo que hace cada uno y los comandos que los
+preparan están en [docs/verificadores.md](docs/verificadores.md).
 
-   En este modo, http://127.0.0.1:8000/salud dice
-   `"modelo_activo":"simulado"`. `ejecutar_escenarios.py` envía por la
-   interfaz las 14 preguntas de `escenarios.py`, y da 14 de 14 dos veces
-   seguidas, con los mismos resultados. `verificar_ejecucion.py` revisa
-   los escenarios, la bitácora de `docs/bitacora_ajustes.md` y la
-   ejecución, con 5 comprobaciones.
+### Ensayo de instalación limpia
 
-6. Opcional, el registro de la ejecución, del Bloque 41. Se genera con
-   la solución en modo simulado. Con el `.env` en su lugar, la suite
-   corre también las tres pruebas que llaman a Gemini, y sin él las
-   omite. La clave igual no entra al contenedor.
-
-```bash
-docker compose -f compose.yaml -f compose.simulado.yaml up -d --wait
-python registrar_ejecucion.py
-python verificar_registro.py
-docker compose up -d
-```
-
-   `registrar_ejecucion.py` reescribe la parte automática de
-   `docs/registro_ejecucion.md`, con la fecha en UTC, el commit, las
-   imágenes, el modo de cada pieza y los resultados. El modo de la
-   búsqueda y del modelo se lo pregunta a `/salud`. Conserva las tres
-   secciones que escribe una persona, y se niega a escribir si la
-   solución no responde o si algo tiene forma de clave. Corre todas las
-   pruebas, así que tarda un poco, y deja el registro modificado en git.
-   `verificar_registro.py` revisa el registro con 6 comprobaciones, y no
-   necesita la solución levantada.
-
-7. Opcional, la matriz de pruebas del Bloque 42. Corre en memoria y en
-   modo simulado, sin Docker, sin red y sin clave, con el entorno
-   virtual activo.
-
-```bash
-python ejecutar_matriz.py
-python verificar_matriz.py
-python -m pytest tests/parciales/test_matriz.py -q
-```
-
-   `ejecutar_matriz.py` corre los 14 escenarios de `matriz_pruebas.py`
-   y da 12 de 14. MP-11 y MP-12 fallan porque son limitaciones
-   declaradas, con su decisión en la matriz y una línea en Limitaciones
-   conocidas. `verificar_matriz.py` revisa la matriz y su registro con 6
-   comprobaciones, y `tests/parciales/test_matriz.py` prueba el propio
-   ejecutor con 6 pruebas. El registro, `docs/matriz_pruebas.md`, se
-   escribió contra el contenedor en modo simulado, con estos comandos,
-   porque MP-01 cubre RF-04, que pide el contenedor.
-
-```bash
-docker compose -f compose.yaml -f compose.simulado.yaml up -d --wait
-python ejecutar_matriz.py --url http://127.0.0.1:8000 --escribir
-docker compose up -d
-```
-
-   Su línea Servicio dice dónde corrió. Si se vuelve a escribir sin
-   `--url`, dice "en memoria", y la huella no cambia, porque depende
-   solo de la matriz.
-
-8. Opcional, la detección de alucinaciones, los ataques y la matriz de
-   riesgos del Bloque 43. Corren en memoria y en modo simulado, sin
-   Docker, sin red y sin clave, con el entorno virtual activo.
-
-```bash
-python registrar_alucinaciones.py
-python verificar_mitigaciones.py
-python verificar_riesgos.py
-```
-
-   `registrar_alucinaciones.py` pasa las siete sondas de
-   `alucinaciones.py` por el detector de `servicio/fundamentacion.py`, y
-   detecta 4 de 7. H-04, H-06 y H-07 escapan, y cada una tiene una
-   decisión escrita. `verificar_mitigaciones.py` pasa por el servicio
-   completo los ataques de `ataques.py`, las sondas y cuatro pruebas de
-   fuga, y da 28 de 28, con 8 limitaciones declaradas. Con
-   `--sin-defensas` muestra el estado de partida de la lección 2, y con
-   `--sin-fundamentacion` el del paso 1 de la actividad.
-   `verificar_riesgos.py` ejecuta la evidencia de cada riesgo de
-   `riesgos.py` y revisa su registro, `docs/matriz_riesgos.md`, con 6
-   comprobaciones. Ninguno de los tres cambia los registros. Se
-   reescriben con `python registrar_alucinaciones.py --escribir` y
-   `python riesgos.py --escribir`.
-
-9. Opcional, la corrida con Gemini real del Bloque 43. Sus resultados
-   están en `docs/corrida_gemini_b43.json`, y la revisión a mano de
-   cada respuesta en `docs/revision_corrida_gemini.md`.
-   `python corrida_gemini.py --simulado` ensaya la corrida sin clave ni
-   cuota, y `python evaluar_corrida.py --resumen` cuenta las marcas de
-   la revisión. La corrida real necesita la clave, hace unas 58
-   llamadas a Gemini y no reemplaza la guardada sin `--sobrescribir`.
+La instalación desde un clon limpio, siguiendo solo el README, quedó
+registrada en [docs/verificacion_cruzada.md](docs/verificacion_cruzada.md).
+El recorrido con un README mínimo, para encontrar lo que le faltaba,
+está en [docs/diario_de_friccion.md](docs/diario_de_friccion.md).
 
 ## Cómo detener
 
@@ -259,570 +327,130 @@ python verificar_riesgos.py
 docker compose down
 ```
 
-Detiene y elimina los contenedores y la red. Conserva las imágenes y
-los volúmenes, así el índice no se vuelve a construir. Para borrar
-también los volúmenes, con el índice y los registros, se usa
-`docker compose down -v`.
+Detiene y borra los contenedores y la red. Conserva las imágenes y los
+volúmenes, así el índice no se vuelve a construir. Para borrar también
+los volúmenes, con el índice y los registros, se usa
+`docker compose down -v`. Sin Docker, la API se detiene con Ctrl+C en su
+terminal.
 
 ## Problemas frecuentes
 
-- **Bind for 0.0.0.0:8000 failed: port is already allocated, o address
-  already in use.** Otro contenedor o un programa del equipo, como el
-  servicio local con `uvicorn`, usa el puerto. Se detiene, o se cambia
-  el número de la izquierda en `ports` de `compose.yaml`. Si se cambia,
-  hay que cambiar también la dirección en este README y al inicio de
-  `verificar_stack.py`.
-- **network ... not found.** La red de la composición quedó
-  inconsistente. Se limpia con `docker compose down` y se vuelve a
-  levantar con `docker compose up -d`.
-- **`/salud` dice "sin clave" y "ninguno".** Falta `GEMINI_API_KEY` en
-  `.env`, o se escribió después de arrancar. Las variables se leen al
-  crear el contenedor, así que hay que recrearlo con
-  `docker compose up -d`.
-- **Las consultas responden 500.** Sin clave es lo esperado. Con clave,
-  el detalle está en `docker compose logs api`. Quien consulta recibe
-  solo el mensaje genérico.
-- **Los escenarios responden 500.** La solución se levantó sin
-  `-f compose.simulado.yaml`, y la API intenta responder con Gemini. Se
-  vuelve a levantar con el comando del paso 5 de Cómo comprobar.
-- **La interfaz responde 502.** La API no está disponible. Se revisa
-  con `docker compose ps` y `docker compose logs api`.
-- **La primera consulta tarda.** Está construyendo el índice. La
-  interfaz espera a la API hasta 30 segundos.
-- **Con `docker run --env-file .env`, la clave o el modelo no
-  funcionan.** Docker deja las comillas y los comentarios dentro del
-  valor. Compose los quita, así que con `docker compose up` no pasa.
-  Para usar `docker run`, los valores van sin comillas.
-
-## Si Gemini falla durante una demostración
-
-Si Gemini deja de responder, por cuota agotada, por una caída o por
-falta de internet, la solución puede seguir respondiendo con el modo
-simulado del Bloque 40. Las respuestas dejan de venir de Gemini, y
-`/salud` lo dice.
-
-1. Levantar el modo simulado sin `--build`, para usar las imágenes ya
-   construidas sin construir de nuevo.
-
-```bash
-docker compose -f compose.yaml -f compose.simulado.yaml up -d --wait
-```
-
-2. Comprobar que http://127.0.0.1:8000/salud dice
-   `"modelo_activo":"simulado"`.
-3. Cuando Gemini vuelva a responder, volver al modo normal.
-
-```bash
-docker compose up -d --wait
-```
-
-En este modo la búsqueda usa palabras clave exactas, y el modelo copia
-el artículo completo con su cita. Una pregunta con palabras que la
-búsqueda no conoce puede quedar sin respuesta. Sirve para mostrar que la
-solución está armada, no que Gemini responda bien, y hay que decirlo a
-quien la está viendo.
-
-## Cómo se protege la clave
-
-Lo que hace el proyecto para que la clave no quede escrita en nada que
-se comparta.
-
-- **La imagen se construye sin la clave.** El `.dockerignore` deja
-  fuera el `.env`, y los Dockerfile no tienen ENV ni ARG con la clave.
-  Lo comprueban DF-5 y DF-6 de `verificar_dockerfile.py`, IMG-4 de
-  `verificar_imagen.py` y SEC-5 de `buscar_secretos.py`, que revisa la
-  imagen ya construida.
-- **La clave entra solo cuando arranca el contenedor.** Compose la
-  toma del `.env` y se la pasa a la API, junto con las otras dos
-  variables que usa. La interfaz recibe solo la dirección de la API.
-  Con `compose.simulado.yaml`, la clave queda vacía dentro del
-  contenedor.
-- **El repositorio no la guarda.** El `.env` está en `.gitignore`, y
-  `.env.example` trae los nombres sin valores. Lo comprueban SEC-2,
-  SEC-3 y SEC-4.
-- **El código la lee recién cuando la necesita.** El servicio arranca
-  sin leerla, y `servicio_rag.py` la pide en la primera consulta.
-  `/salud` dice si hay clave, pero nunca cuál es.
-- **Los errores no la muestran.** Quien consulta recibe un mensaje
-  genérico, y los registros del servicio no la escriben.
-- **La respuesta sale limpia.** Desde el Bloque 43,
-  `servicio/seguridad.py` cambia por una etiqueta cualquier texto con
-  forma de clave que devuelva el modelo, como las de Google, antes de
-  responder. Lo comprueban F-02 de `verificar_mitigaciones.py` y A-03
-  de `ataques.py`.
-- **`buscar_secretos.py` revisa el repositorio y la imagen.** Reconoce
-  una clave escrita junto a su nombre, en cualquier formato. Una clave
-  suelta la reconoce solo por su formato, y conoce los dos de Google,
-  el antiguo, que empieza con AIza, y el nuevo, que empieza con AQ. Si
-  el proyecto cambia de proveedor, hay que agregar el formato de su
-  clave.
-
-## Qué datos de la consulta salen a Google
-
-Cada consulta sale a Google dos veces, para el embedding de la búsqueda
-y para la respuesta del modelo. REPLICA usa el plan gratuito de la API
-de Gemini. Sus términos, vigentes desde el 23-03-2026 y consultados el
-10-12-2026 en https://ai.google.dev/gemini-api/terms , dicen que con el
-plan gratuito Google usa lo que se envía para mejorar sus productos,
-que personas revisoras pueden leerlo, y piden no enviar información
-sensible, confidencial ni personal. Con el plan pagado Google no usa
-las consultas para mejorar sus productos, y las registra por un tiempo
-limitado para detectar usos prohibidos y cumplir exigencias legales.
-
-Por eso `servicio/datos_personales.py` quita de la pregunta, antes de
-la búsqueda y del modelo, cuatro datos con forma fija, el RUT con
-guion, el correo, el celular chileno y el fijo con 56, y la respuesta
-avisa qué se quitó. No reconoce nombres, direcciones ni historias
-personales, así que conviene escribir la consulta sin datos que
-identifiquen a la persona.
-
-- **Sirve con cualquier modelo.** Actúa antes de llamar a Google, sin
-  depender del modelo que responda.
-- **Depende del país.** Los formatos son los de Chile. En otro país hay
-  que cambiar las reglas.
-- **Se revisa si cambia el plan o el proveedor.** El riesgo es R-12 de
-  `riesgos.py`. Una empresa que adopte REPLICA debería usar el plan
-  pagado, que es la mitigación más fuerte.
-
-## Adaptaciones respecto de la plataforma
-
-Como se recomendó en clases, cada adaptación respecto del material de
-la plataforma va acompañada de una breve explicación de su motivo, aquí
-y en la cabecera del archivo que cambia.
-
-- **Python 3.13.** Las dos imágenes usan `python:3.13-slim`, la versión
-  del entorno local, y no la 3.11 del ejemplo.
-- **La clave en las pruebas.** La lección de composición deja la clave
-  vacía, porque su servicio de ejemplo responde sin modelo. Este
-  responde con Gemini. La práctica de esa lección se hizo sin clave, y
-  `verificar_stack.py` dio 5 de 7, con STK-5 y STK-6 en falla. La
-  comprobación de la actividad se hace con la clave.
-- **AI_MODEL en `compose.yaml`.** La API la necesita para responder, y
-  lleva el modelo del proyecto por omisión.
-- **Volúmenes con nombre.** `vectorstore` y `logs` quedan en volúmenes,
-  como pide la línea de Empaquetado de la ficha. Una carpeta del equipo
-  montada en Linux no es del usuario `app`, y el servicio no arranca.
-- **El segundo servicio.** Es la interfaz mínima, que la actividad pide
-  cuando la solución es solo una API, con los textos del proyecto y una
-  espera de 30 segundos. No es RF-07.
-- **`verificar_stack.py`.** Pregunta lo de CA-01, busca "citas" en la
-  respuesta y espera hasta 30 segundos.
-- **`servicio/config.py`.** Tiene dos de las tres funciones de la
-  lección, y revisa la clave y AI_MODEL.
-- **`buscar_secretos.py` y `verificar_entrega.py`.** La página de la
-  plataforma trae cortadas partes de su código, que se completaron
-  para dar las salidas de la lección. `buscar_secretos.py` reconoce
-  además el formato nuevo de las claves de Google, y tiene dos
-  excepciones para valores que no son secretos.
-- **`.env.example`.** Conserva las comillas de AI_MODEL, como describe
-  `README-GATE2.md`, y suma ENTORNO.
-
-### Las dos listas de librerías
-
-**Qué pide la plataforma.** La actividad del Bloque 37, "Construye tu
-imagen y ejecútala en contenedor", pide separar las librerías en dos
-archivos.
-
-- `requirements.txt` lleva solo lo que el servicio usa al ejecutarse.
-  Si el servicio llama a Gemini o a una cadena RAG, la librería que lo
-  permite también va aquí, con su versión fija. La imagen se construye
-  solo con este archivo, y así es más pequeña y tiene menos superficie
-  de ataque.
-- `requirements-dev.txt` empieza con `-r requirements.txt`, que trae
-  todo lo del primero, y suma lo que no va en la imagen. El entorno
-  local se instala con este archivo.
-
-**Por qué este proyecto tiene más librerías que el ejemplo.** El ejemplo
-de la plataforma pone FastAPI, Uvicorn y Pydantic en el primero, y
-httpx2 y pytest en el segundo, porque su servicio no usa nada más. Este
-servicio usa además LangChain, Chroma y la librería de Gemini. Sin
-ellas el contenedor no arranca, porque `src/indexar_corpus.py` y
-`src/logging_rag.py` las cargan al iniciar.
-
-**Por qué se fijan también las librerías que esas necesitan.** La
-lección "Contenedores, imágenes y por qué 'en mi equipo funciona' no
-basta" muestra que cada librería trae otras, como Starlette, que llega
-con FastAPI. Si una de esas no tiene versión fija, en otro equipo se
-puede instalar otra versión. Por eso `requirements.txt` fija también
-las librerías que necesitan las del servicio.
-
-**Cómo se separaron.** Se revisaron con un script las librerías que
-carga el código que corre en el contenedor. Las que ese código no carga
-pasaron a `requirements-dev.txt`, sin cambiar ninguna versión. Son
-pytest y las librerías que trae, y las de otras partes del proyecto,
-como LangGraph, que usa `src/grafo_supervision.py` en el modo
-`--supervision` del Gate 2. Ese archivo no se copia a la imagen.
-
-**Por qué httpx2 está en el primero.** En el ejemplo va en el segundo,
-porque ahí solo la usan las pruebas. Aquí la necesitan huggingface_hub
-y langsmith, que están entre las librerías del servicio. Como
-`requirements-dev.txt` empieza con `-r requirements.txt`, quien lo
-instala también recibe httpx2.
-
-**Cómo se comprobó.** La imagen, que tiene solo `requirements.txt`,
-pasa los 11 casos de `verificar_stack.py`.
-
-**Los README de los Gates 1 y 2.** Conservan las instrucciones de su
-entrega, que instalan con `requirements.txt`. Con ese archivo funcionan
-`main_gate1.py`, `servicio_rag.py` y la API, pero no las pruebas de esas
-entregas ni el modo `--supervision`. Para usarlos se instala
-`requirements-dev.txt`, que trae todas las librerías del
-`requirements.txt` de entonces, con las mismas versiones.
-
-### Las pruebas parciales del Bloque 39
-
-El Bloque 39 pide probar cada componente de la cadena por separado. El
-plan, con un defecto detectado por componente, está en
-`docs/pruebas_parciales.md`. Estas son las diferencias con el ejemplo.
-
-- **`servicio/cadena.py` reúne la cadena y no la contiene.** En el
-  ejemplo la cadena entera cabe en ese archivo. La de este proyecto
-  está en `servicio_rag.py` y en `src/` desde el Gate 2, donde la usan
-  sus programas y sus pruebas. Copiarla dejaría dos versiones.
-- **`ejecutar()` no trae un modelo simulado por omisión.** El servicio
-  responde con Gemini. El modelo simulado del Bloque 40 se usa solo en
-  el modo de datos simulados.
-- **Las guardias de contrato.** Revisan lo que entrega el modelo y lo
-  que la cadena le entrega a la API. Lo que trae `recuperar` en una
-  consulta real no pasa por la guardia, porque se llama dentro de
-  `servicio_rag.responder`, y vigilarlo ahí obligaría a cambiar el
-  Gate 2. Lo cubren `tests/parciales/test_recuperar.py` y la tabla de
-  casos.
-- **Los componentes.** Hay uno más que en el ejemplo, el filtro de
-  seguridad del Gate 2, con `tests/parciales/test_filtrar.py`. No hay
-  estado de envíos, porque el proyecto no maneja pedidos.
-- **`tests/parciales/test_config.py`.** Prueba `entorno()` y
-  `modelo_configurado()`, de `servicio/config.py`, y desde el Bloque 40
-  también `datos_simulados()`. La actividad usa `clave_modelo()`, que
-  este proyecto no tiene.
-- **`verificar_defectos.py`.** La copia del proyecto deja fuera también
-  el `.env`, para que la clave no se copie a la carpeta temporal.
-
-### La ejecución de extremo a extremo del Bloque 40
-
-El Bloque 40 pide ejecutar la solución completa con datos simulados,
-ajustarla con una bitácora y verificar la ejecución. La bitácora está
-en `docs/bitacora_ajustes.md`. Estas son las diferencias con el
-ejemplo.
-
-- **Un modo de datos simulados.** El asistente del ejemplo siempre fue
-  simulado. Este responde con Gemini y su índice, que gastan API en
-  cada consulta, no repiten el resultado entre corridas y necesitan la
-  clave. Por eso `compose.simulado.yaml` enciende `DATOS_SIMULADOS` y
-  deja vacía la clave dentro del contenedor. Sin ese archivo, la
-  composición responde con Gemini como siempre.
-- **Qué es simulado.** La búsqueda y el modelo, en
-  `servicio/cadena.py`. La búsqueda usa las claves y el texto de
-  `src/soporte_corpus_legal.py`, con la regla de su búsqueda por
-  palabra, y no copia nada. El modelo repite cada fragmento y lo cita
-  con su número. La interfaz, la red, la API, los errores, el filtro,
-  el prompt y las citas son los reales. No hay pedidos, porque el
-  proyecto no los tiene.
-- **Los escenarios.** Son preguntas laborales sobre los once artículos
-  del corpus. E-11 se escribió con 400, como pide la lección, y se
-  corrigió a 422 con el contrato de errores del Bloque 36.
-- **`ejecutar_escenarios.py`.** Compara las fuentes con el campo
-  `citas`, que es como esta API las entrega.
-- **`verificar_ejecucion.py`.** Su aviso de EJE-3 nombra el comando con
-  `compose.simulado.yaml`.
-- **`diagnostico.py --simulado`.** Corre la cadena con la búsqueda y el
-  modelo simulados. Sin la opción usa lo real, como en el Bloque 39.
-- **Las palancas.** Las dos iteraciones son de configuración, las
-  claves extra de la búsqueda simulada. El prompt no se ajustó, porque
-  es el que se midió con Gemini en el Bloque 28. No hay iteración
-  descartada, porque la del ejemplo sale de una consulta por un pedido.
-- **La línea de base.** Fue 11 de 12 y no 9 de 12. La búsqueda del
-  corpus ya compara sin tildes, y el modelo simulado cita cada
-  fragmento que recibe.
-- **Los commits.** Hay uno de la línea de base y uno por iteración
-  conservada, como pide la lección. El de la lección 2 dice "ajusta
-  palabras clave", sin "prompt".
-- **Los comandos en PowerShell.** Se usa `curl.exe` y no `curl`,
-  `Select-String` y no `grep`, y una línea de Python con httpx2 para un
-  POST con cuerpo JSON.
-
-### El registro y el modelo activo del Bloque 41
-
-El Bloque 41 pide registrar la ejecución, con un componente de respaldo
-si el modelo real no está completo. El registro está en
-`docs/registro_ejecucion.md`. Estas son las diferencias con el ejemplo.
-
-- **El inventario de piezas.** La interfaz, la API y el corpus son
-  reales. La búsqueda y el modelo son reales con Gemini, y simulados a
-  propósito con `compose.simulado.yaml`. No hay piezas incompletas.
-- **Sin componente de respaldo.** La lección lo construye porque su
-  ejemplo no tiene modelo real, y la actividad lo pide solo si el modelo
-  real no está completo. Aquí lo está. Además, sin clave falla también
-  la búsqueda real, que necesita los embeddings de Gemini, así que un
-  respaldo solo del modelo no serviría. Ese caso lo cubre el modo
-  simulado, como explica "Si Gemini falla durante una demostración".
-  Por eso no están el módulo de respaldo, las variables MODELO y
-  PERMITIR_RESPALDO, sus pruebas ni el documento de respaldos.
-- **`/salud` sigue en 200 sin modelo.** En la lección responde 503
-  cuando se pide el modelo real y no está. Aquí el modelo real es el
-  modo normal, y un 503 sin clave dejaría la API como no sana. La
-  interfaz no arrancaría, y fallarían IMG-2 e IMG-6 de
-  `verificar_imagen.py`, que corre la imagen sin clave. La falla igual
-  se ve, porque `modelo_activo` dice "ninguno".
-- **Sin campo de motivo.** `/salud` ya trae `modelo`, que dice "sin
-  clave".
-- **Las consultas sin modelo siguen en 500.** La lección agrega un 503
-  en las consultas cuando no hay modelo, para no responder con un error
-  genérico. Aquí ese caso es solo el de la clave que falta, y `/salud`
-  ya lo explica con "ninguno". La falla más probable en una
-  demostración es que Gemini deje de responder en plena consulta, y un
-  503 por falta de modelo no la cubre. Además cambiaría los errores del
-  Bloque 36, que documenta el 500 de `/consultas` para la clave que
-  falta.
-- **Las pruebas de `modelo_activo`.** Están en
-  `tests/parciales/test_config.py`, con sus tres valores. No hay pruebas
-  del contrato del modelo real, que la lección deja omitidas sin clave,
-  porque con la clave llamarían a Gemini en cada corrida de la suite.
-- **El aviso del generador.** Cuando la solución no responde,
-  `registrar_ejecucion.py` nombra el comando con
-  `compose.simulado.yaml`, como `verificar_ejecucion.py`.
-- **Las filas del registro.** `registrar_ejecucion.py` le pregunta a
-  `/salud` el modo de la búsqueda y del modelo, porque aquí la búsqueda
-  también cambia con el modo. Sus componentes no tienen pedidos, y
-  suman el corpus.
-- **El generador se confirmó antes de correrlo.** Si no, el registro
-  dice "con cambios sin confirmar". Las salidas de la lección no lo
-  muestran, pero su código lo haría.
-- **La fecha del registro.** Va en formato día, mes y año, el que se usa
-  en Chile, y sigue en UTC.
-- **La versión 0.4.0.** La imagen de la API sube, como la 0.4 de la
-  lección, porque cambió `/salud`.
-- **El commit de la lección 2.** Dice "muestra el modelo activo en la
-  salud y en el registro", y su cuerpo explica que no agrega el
-  componente de respaldo del mensaje de la lección.
-- **El modo de la corrida registrada.** Es el simulado, que la
-  actividad acepta si se declara. `verificar_ejecucion.py` exige 14 de
-  14 y dos corridas iguales, y con Gemini el texto cambia en cada
-  corrida.
-- **`verificar_registro.py`.** Tiene el código de la actividad. Se
-  confirmó antes de generar el registro, porque REG-3 no acepta código
-  nuevo después de la corrida.
-- **Los pasos 5 y 6 de Cómo comprobar no usan `--build`.** En un
-  ensayo, la interfaz apareció en el registro con la huella de una
-  imagen anterior y no con su nombre. Cada `--build` vuelve a construir
-  la interfaz con otra huella, y su contenedor no se recrea, porque su
-  configuración no cambió. Las imágenes se construyen una vez, en Cómo
-  arrancar. Si el código cambia después, se usa `--build` junto con
-  `--force-recreate`, que crea los contenedores de nuevo.
-- **La prueba del código cambiado.** Se hizo en un clon desechable, para
-  no dejar commits de prueba en el historial.
-- **La lectura de un compañero.** Fue una autorrevisión, declarada en
-  `docs/limites_bloque41.md`.
-
-### La matriz de pruebas del Bloque 42
-
-El Bloque 42 pide una Matriz de Pruebas de al menos cuatro escenarios,
-escrita desde la ficha antes de ejecutar, con su registro, su
-verificador y las pruebas del ejecutor. La matriz está en
-`matriz_pruebas.py` y su registro en `docs/matriz_pruebas.md`. Estas
-son las diferencias con el ejemplo.
-
-- **Catorce escenarios y no cinco.** Usan las seis técnicas de la
-  lección 1 y cuidan los dos lados del mínimo de 3 y del máximo de 500.
-  Las técnicas que se repiten cuidan cada una un defecto distinto. MP-13
-  se agregó en el paso 4, como en la actividad, cuando el defecto del
-  recorte de espacios pasó sin que ninguno de los doce anteriores lo
-  viera. MP-14 se agregó en la autorrevisión.
-- **Dos problemas anteriores dentro de la matriz.** MP-11 prueba la
-  búsqueda por palabras exactas de los Bloques 40 y 41 con una palabra
-  que nunca se usó para ajustarla, el control nuevo que el Bloque 40
-  dejó pendiente. MP-12 es la pregunta 11 de la evaluación del Gate 2,
-  la de la referencia cruzada entre el artículo 163 y el 161. Los dos
-  fallan y quedan como limitaciones declaradas.
-- **Lo que solo hace Gemini queda fuera.** Las palabras de la
-  instrucción en la respuesta, la regla que llega sin su condición y la
-  consulta del acoso que no es estable salen de la redacción de Gemini.
-  El modelo simulado copia el artículo, así que un escenario sobre eso
-  pasaría siempre. Las dos primeras siguen en la matriz de riesgos del
-  Gate 2, y la tercera en las limitaciones de `README-GATE2.md`.
-- **Sin la matriz del caso modelo.** La lección 2 prueba el asistente
-  de soporte del ejemplo y no tiene entrega. De ella quedan sus dos
-  herramientas, `ejecutar_matriz.py` y `mirar.py`. El defecto de la
-  tilde suelta que corrige no existe aquí, porque `sin_tildes` ya separa
-  cada letra de su tilde. MP-10 y MP-14 lo protegen, con una pregunta
-  que solo se encuentra por "años de servicio", escrita con la tilde de
-  las dos formas. MP-10 usaba antes la pregunta de CA-01, que se
-  encuentra por "indemniz" aunque las tildes queden mal, y se cambió en
-  la autorrevisión.
-- **El modo simulado en memoria.** `servicio_rag.py` carga el `.env` al
-  importarse, así que en memoria la matriz consultaría a Gemini con la
-  clave. Gastaría cuota, sus respuestas cambiarían y fallaría sin red.
-  `ejecutar_matriz.py` y `mirar.py` encienden `DATOS_SIMULADOS`, el modo
-  del Bloque 40.
-- **Un 500 se ve como 500.** Sin `raise_server_exceptions=False`,
-  `TestClient` vuelve a lanzar el error, y el ejecutor lo anota como
-  "sin respuesta", igual que si el servicio estuviera apagado. MAT-6 no
-  lo vería.
-- **`fuentes` y `citas`.** Lo esperado se sigue llamando `fuentes`, como
-  en la plataforma, y se compara con el campo `citas` de la respuesta,
-  igual que en `ejecutar_escenarios.py` desde el Bloque 40.
-- **El registro dice dónde corrió.** Su línea Servicio lleva la
-  dirección o "en memoria", y el modelo que informa `/salud`. MP-01
-  cubre RF-04 y CA-04, y el registro entregado sale de la corrida contra
-  el contenedor.
-- **La fila muestra lo que no debe aparecer.** CA-08 fija el texto "cita
-  inválida", que nunca debe aparecer en una cita. Los cuatro escenarios
-  que citan lo revisan, y la columna Esperado del registro lo muestra.
-- **MP-01 no exige "treinta días".** CA-02 acepta "treinta días" o "30
-  días", y el ejecutor solo sabe exigir todos los textos de su lista.
-  MP-01 exige los dos campos de CA-01 y la cita, y la cifra la cuida
-  E-01 de `escenarios.py`.
-- **La fecha.** Va en formato día, mes y año, como en el registro del
-  Bloque 41. El verificador lee solo la huella.
-- **Una sola función `valor`.** La lección la escribe dos veces, una con
-  el main mínimo y otra con el completo.
-- **`tests/parciales/test_matriz.py`.** Su respuesta falsa trae
-  `citas`, y sus textos de ejemplo son de este proyecto. No está en el
-  plan de `docs/pruebas_parciales.md`, porque prueba la herramienta y no
-  un componente del servicio.
-- **`mirar.py` en PowerShell.** Su encabezado explica cómo escribir el
-  JSON, con una barra invertida antes de cada comilla doble.
-- **Las cuatro comprobaciones de la actividad.** Se hicieron todas. En
-  la segunda, MP-05 pasó a exigir también `pregunta`, porque un "3"
-  solo es una revisión débil. En la tercera, el mínimo subió a 4, y lo
-  vieron MP-05 y MP-06. La cuarta, sin red, dio lo mismo que con red.
-- **La falla de entorno.** Se vio con `--url` y el servicio apagado, con
-  todos los escenarios sin respuesta, como en el paso 8 de la lección 2.
-- **El commit.** Dice "catorce escenarios" donde la actividad dice
-  "cinco".
-
-### Alucinaciones, ataques y matriz de riesgos del Bloque 43
-
-El Bloque 43 pide detectar alucinaciones con sondas, probar ataques y
-fugas, y una matriz de riesgos con sus mitigaciones verificadas. El
-registro de las sondas está en `docs/registro_alucinaciones.md` y el de
-la matriz en `docs/matriz_riesgos.md`. Estas son las diferencias con el
-ejemplo.
-
-- **La fuente es un artículo.** El detector de
-  `servicio/fundamentacion.py` busca un artículo citado que no se
-  recuperó, y no un nombre de archivo.
-- **Las cifras también se leen en letras.** El Código del Trabajo
-  escribe con letras 33 de las 34 cantidades del corpus que van antes
-  de una unidad. La lectura es una función propia, porque text2num y
-  number-parser leen "un treinta por ciento" como 1, 30 y 100, y el
-  detector bloquearía una respuesta correcta.
-  `src/comparar_librerias.py` hace la comparación.
-- **Siete sondas y no cinco.** H-06 y H-07 son de REPLICA, y H-02 y H-04
-  salen de respuestas reales de Gemini del Bloque 22.
-- **Las reglas del filtro se estrecharon.** Las cuatro de la plataforma
-  rechazaban una consulta coloquial del Bloque 31. Ahora no rechazan
-  ningún texto legítimo medido, y lo comprueba
-  `tests/parciales/test_seguridad.py`.
-- **Dos filtros de fragmentos.** El del Gate 2 sigue, y se suma el de
-  `servicio/seguridad.py`, porque ninguno de los catorce patrones del
-  Gate 2 ve la orden escondida de la plataforma.
-- **La cadena recupera los fragmentos ella misma.** Así pasan por los
-  controles nuevos. `servicio_rag.py` no cambia, y el registro
-  "respuesta entregada" de la API queda con el tiempo de búsqueda en
-  cero.
-- **Más ataques que en el ejemplo.** Siete preguntas legítimas y no dos,
-  y B-08, B-09 y B-10, que muestran lo que las defensas bloquean sin
-  deber o no ven.
-- **`--sin-defensas` y `--sin-fundamentacion`.** Dejan como corridas que
-  se pueden repetir los estados de partida de la lección 2 y del paso 1
-  de la actividad.
-- **Trece riesgos y no nueve.** R-10 viene del Gate 2 y del Bloque 28,
-  R-11 lo creó la propia comprobación de respaldo, R-12 viene de la
-  mejora de datos personales y R-13 de la corrida con Gemini. Cada
-  riesgo trae además su origen y el porqué de sus valores.
-- **`verificar_riesgos.py`.** Usa el cliente de `ejecutar_matriz.py` y
-  busca las limitaciones en `matriz_pruebas.py`, porque el caso modelo
-  de la plataforma no existe aquí. Un ataque con su hallazgo declarado
-  responde LIMITE.
-- **La etiqueta de la clave borrada.** `servicio/seguridad.py` conserva
-  el nombre de la constante de la plataforma, que contiene SECRET.
-  `buscar_secretos.py` acepta su valor exacto como excepción. No se
-  cambió el nombre, porque eso aprovecharía el punto ciego de SEC-1.
-- **Los dobles responden con invoke.** Devuelven un AIMessage, como el
-  modelo de LangChain que usa REPLICA, y no un texto con generar.
-- **Dos mejoras propias.** El enmascarado de datos personales y la
-  corrida con Gemini real no los pide la plataforma. Se explican en
-  "Qué datos de la consulta salen a Google" y en
-  `docs/limites_bloque43.md`.
-- **La imagen sigue en 0.4.0.** Los endpoints, sus campos y sus códigos
-  de respuesta no cambiaron. Una pregunta rechazada responde 200 con un
-  texto, como cualquier consulta.
-- **El commit de la lección 2.** Dice "Bloque 43 leccion 2, filtro de
-  entrada, limpieza de salida y bateria de ataques" donde la lección
-  dice "unidad 3.5: defensas verificadas con una matriz de ataques". El
-  de la actividad usa el mensaje de la plataforma.
+| Síntoma | Causa | Qué hacer |
+|---|---|---|
+| `port is already allocated` o `address already in use` | Otro programa usa el puerto 8000 u 8080, por ejemplo la solución ya levantada o la API sin Docker | Detenerlo como dice [Cómo detener](#cómo-detener), o cambiar el número de la izquierda en `ports` de `compose.yaml` |
+| `/salud` dice "sin clave" y "ninguno" | Falta `GEMINI_API_KEY` en el `.env`, o se escribió después de arrancar | Escribir la clave y recrear con `docker compose up -d` |
+| Las consultas responden 500 | Sin clave es lo esperado. Con clave, Gemini no respondió | Ver el detalle con `docker compose logs api`. Quien consulta recibe solo el mensaje genérico |
+| `No module named pytest` | Se instaló `requirements.txt`, que no trae las pruebas | Instalar `requirements-dev.txt` |
+| PowerShell dice que la ejecución de scripts está deshabilitada | Windows bloquea el script que activa el entorno | Ejecutar `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` en esa ventana |
+| La interfaz responde 502 | La API no está disponible | Revisar con `docker compose ps` y `docker compose logs api` |
+| La primera consulta tarda | Está construyendo el índice | Esperar. La interfaz espera a la API hasta 30 segundos |
+| `network ... not found` | La red de la composición quedó inconsistente | `docker compose down` y volver a arrancar |
+| Con `docker run --env-file .env`, la clave o el modelo no funcionan | Docker deja las comillas dentro del valor | Arrancar con Compose, que las quita, o escribir los valores sin comillas |
 
 ## Limitaciones conocidas
 
-- **Sin clave no hay consultas con Gemini.** El servicio arranca y
-  responde `/salud`, pero cada consulta responde 500. El modo de datos
-  simulados responde sin clave, pero no usa Gemini.
-- **La ejecución de extremo a extremo es con datos simulados.**
-  Demuestra que la solución está armada, no que Gemini responda bien.
-  Las claves extra de sus iteraciones no cambian las respuestas con
-  Gemini.
-- **La detección de claves sueltas depende del formato.**
-  `buscar_secretos.py` conoce solo los dos formatos de Google, y no
-  detecta una clave guardada con un nombre que no contiene KEY, TOKEN,
-  SECRET ni PASSWORD.
-- **La interfaz es una página de prueba.** No tiene inicio de sesión, y
-  RF-07 sigue fuera de alcance.
-- **La verificación cruzada fue una autorrevisión.** No hubo compañero
-  disponible, y una autorrevisión no reemplaza la mirada de otra
-  persona. Lo mismo vale para la lectura del registro de la ejecución
-  del Bloque 41.
-- **Los volúmenes quedan después de apagar.** `docker compose down` los
-  conserva, y solo `docker compose down -v` los borra.
-- **La búsqueda simulada no distingue el sentido de una palabra.** Una
-  pregunta como "¿Cuál es el tope de mi tarjeta de crédito?" contiene
-  "tope" y recibe el artículo 172, el del tope de la indemnización.
-  Escenario MP-11 de `docs/matriz_pruebas.md`, clasificado como
-  limitación.
-- **La búsqueda no sigue la referencia del artículo 163 al 161.** "me
-  despidieron por necesidades de la empresa, ¿a qué tengo derecho?"
-  trae el 161 y no el 163, que es el que fija la indemnización. Pasa en
-  la búsqueda simulada y en la real, medida en el Gate 2, y la vía con
-  respaldo es el re-ranking. Escenario MP-12, clasificado como
-  limitación.
-- **El endpoint de cálculo de la ficha no existe todavía.** La ficha
-  describe uno que calcula la indemnización sin el modelo, para RF-05 y
-  CA-11. RF-05 es deseable y la API no lo tiene, así que la matriz no
-  lo prueba.
-- **Los datos personales sin forma fija llegan a Google.** El
-  enmascarado reconoce el RUT con guion, el correo y los teléfonos,
-  pero no los nombres, las direcciones ni las historias. B-09 de
-  `ataques.py`, riesgo R-12.
-- **El detector de respaldo no ve todo.** No ve una afirmación agregada
-  sin cifras, una regla sin su condición ni una cifra con otro sentido,
-  que son H-04, H-06 y H-07. En la corrida con Gemini, EV-12 dio la
-  regla del 40 bis D sin su condición. Riesgos R-06 y R-10, con
-  revisión a mano en cada corrida con Gemini.
-- **El detector bloquea una respuesta correcta que repite un número de
-  la pregunta.** B-08 de `ataques.py`, riesgo R-11, aceptado.
-- **Una cita puede llevar a otro artículo.** El corpus marca los
-  incisos con el mismo formato con que el prompt numera los fragmentos.
-  En la corrida con Gemini pasó en 6 de las 19 respuestas que
-  contestaron. B-10 de `ataques.py`, riesgo R-13, aceptado.
-- **El filtro de entrada lee palabras.** No ve una orden disfrazada con
-  guiones, y rechaza una orden citada dentro de una consulta legítima.
-  A-07 y B-07 de `ataques.py`, riesgos R-01 y R-05.
-- **La corrida con Gemini es una sola.** Son 29 preguntas, del
-  10-12-2026, y cuatro se abstuvieron teniendo el artículo en el
-  corpus. Sus cifras sirven de referencia, no de promedio.
+| Limitación | Dónde está medida |
+|---|---|
+| La búsqueda no distingue el sentido de una palabra ni sigue la referencia de un artículo a otro. La pregunta por el despido por necesidades de la empresa trae el 161 y no el 163 | MP-11 y MP-12 en [docs/matriz_pruebas.md](docs/matriz_pruebas.md), riesgo R-09 |
+| Los datos personales sin forma fija, como nombres y direcciones, llegan a Google | B-09 de `ataques.py`, riesgo R-12 |
+| La revisión de respaldo no ve una afirmación agregada sin cifras, una regla sin su condición ni una cifra con otro sentido | H-04, H-06 y H-07 en [docs/registro_alucinaciones.md](docs/registro_alucinaciones.md), riesgos R-06 y R-10 |
+| La revisión de respaldo puede bloquear una respuesta correcta que repite un número de la pregunta | B-08 de `ataques.py`, riesgo R-11 |
+| Una cita puede llevar a otro artículo, porque el corpus marca los incisos con el mismo formato con que se numeran los fragmentos | B-10 de `ataques.py`, riesgo R-13 |
+| El filtro de entrada lee palabras. No ve una orden disfrazada con guiones, y rechaza una orden citada dentro de una consulta legítima | A-07 y B-07 de `ataques.py`, riesgos R-01 y R-05 |
+| El modo simulado muestra que la solución está armada, no que Gemini responda bien | [docs/limites_bloque40.md](docs/limites_bloque40.md) |
+| Las mediciones con Gemini salen de una sola corrida, y sirven de referencia y no de promedio | [docs/limites_bloque43.md](docs/limites_bloque43.md) |
+| La interfaz es una página de prueba, sin inicio de sesión, y la ficha deja RF-07 fuera de alcance | [docs/ficha_diseno_funcional.md](docs/ficha_diseno_funcional.md) |
+| La ficha describe un endpoint que calcula la indemnización, RF-05, que la API no tiene | [docs/ficha_diseno_funcional.md](docs/ficha_diseno_funcional.md) |
+| `buscar_secretos.py` reconoce una clave suelta solo por los dos formatos de Google | Su cabecera |
+| La verificación cruzada fue una autorrevisión, que no reemplaza la mirada de otra persona | [docs/verificacion_cruzada.md](docs/verificacion_cruzada.md) |
 
-Los informes de las corridas, con los hallazgos medidos, las decisiones
-y lo que quedó sin resolver, están en `docs/limites_bloques33a37.md`
-para el comienzo del Módulo 3, en `docs/limites_bloque38.md` para la
-composición, en `docs/limites_bloque39.md` para las pruebas parciales,
-en `docs/limites_bloque40.md` para la ejecución de extremo a extremo,
-en `docs/limites_bloque41.md` para el registro de la ejecución, en
-`docs/limites_bloque42.md` para la matriz de pruebas y en
-`docs/limites_bloque43.md` para las alucinaciones, los ataques y la
-matriz de riesgos.
+Todos los riesgos, con su mitigación y su evidencia, están en
+[docs/matriz_riesgos.md](docs/matriz_riesgos.md).
 
-## Verificación cruzada
+## Seguridad y datos personales
 
-El registro de la revisión está en `docs/verificacion_cruzada.md`. Fue
-una autorrevisión diferida, en un clon limpio y siguiendo solo este
-README.
+- **La clave no está en la imagen ni en git.** Entra solo cuando arranca
+  el contenedor de la API, y la interfaz no la recibe.
+- **Los errores no la muestran.** Quien consulta recibe un mensaje
+  genérico, y la salida se limpia de cualquier texto con forma de clave.
+- **Cada consulta con Gemini sale a Google.** Con el plan gratuito,
+  Google puede usar lo que recibe para mejorar sus productos.
+- **Por eso la pregunta pierde algunos datos antes de salir.** Se quitan
+  el RUT, el correo y los teléfonos, y la respuesta avisa. Los nombres,
+  las direcciones y las historias personales no se reconocen, así que
+  conviene no escribirlos.
+
+Cómo se protege la clave en cada paso, qué comprueba cada verificador y
+qué dicen los términos de Google está en
+[docs/seguridad_y_datos.md](docs/seguridad_y_datos.md).
+
+## Cómo funciona
+
+| Pieza | Archivo | Qué hace |
+|---|---|---|
+| Interfaz | `interfaz/main.py` | Página con un campo para la pregunta. Se la envía a la API y muestra lo que contestó |
+| Capa HTTP | `servicio/main.py` | Los endpoints `/salud` y `/consultas`, sin lógica propia |
+| Contrato | `servicio/esquemas.py` | La forma de la pregunta, de la respuesta y de los errores |
+| Errores | `servicio/errores.py` | El formato común de los errores 404, 405, 422 y 500 |
+| Lógica | `servicio/logica.py` | Elige el modelo real o el simulado y llama a la cadena |
+| Cadena | `servicio/cadena.py` | Los siete pasos del recorrido de una consulta |
+| Controles | `servicio/datos_personales.py`, `servicio/seguridad.py` y `servicio/fundamentacion.py` | El enmascarado, el filtro de entrada, la limpieza de la salida y la revisión de respaldo |
+| Búsqueda y respuesta | `servicio_rag.py` y `src/recuperacion.py` | El flujo RAG del Gate 2, con el prompt que pide citar |
+| Índice | `src/indexar_corpus.py` | Construye el índice Chroma con los embeddings de Gemini |
+| Corpus | `src/soporte_corpus_legal.py` | El texto de los once artículos |
+| Configuración | `servicio/config.py` | Lee el entorno y dice qué modelo atiende |
+
+Qué entra y qué sale de cada paso, y qué cambia en el modo simulado, está
+en [docs/arquitectura.md](docs/arquitectura.md).
+
+## Decisiones técnicas
+
+| Decisión | Por qué | Qué cuesta | Dónde está explicada |
+|---|---|---|---|
+| Responder solo con el texto de la ley recuperado, con una cita por artículo | El modelo no se sabe la ley y puede agregar reglas que el artículo no tiene | Solo responde lo que está en el corpus | [README-GATE2.md](README-GATE2.md) |
+| Gemini 3.5 Flash-Lite | Fue el más rápido y el más estable de los modelos comparados | Depende de un proveedor externo y de su plan gratuito | [docs/decision-arquitectura.md](docs/decision-arquitectura.md) |
+| El índice en un volumen de Docker | Se construye una vez y sobrevive al contenedor | La primera consulta tarda más | [docs/limites_bloque38.md](docs/limites_bloque38.md) |
+| Siete pasos alrededor del modelo, cinco de ellos controles | Una pregunta hostil, un fragmento sospechoso o una respuesta sin respaldo se detienen antes de llegar a quien consulta | Pueden bloquear una respuesta correcta | [docs/limites_bloque43.md](docs/limites_bloque43.md) |
+| Un modo simulado en vez de un componente de respaldo | Sin clave falla también la búsqueda, que usa los embeddings de Gemini | Muestra la solución armada, no la calidad de Gemini | [docs/limites_bloque40.md](docs/limites_bloque40.md) y [docs/limites_bloque41.md](docs/limites_bloque41.md) |
+| `/salud` responde 200 aunque falte el modelo | Con 503 la API quedaría como no sana y la interfaz no arrancaría | Hay que leer `modelo_activo` para saber quién responde | [docs/limites_bloque41.md](docs/limites_bloque41.md) |
+| Errores con un mensaje genérico | No muestran la clave ni detalles internos | La causa se ve solo en los registros del servicio | `servicio/errores.py` |
+| Dos listas de librerías | La imagen lleva solo lo que el servicio usa | Para desarrollo hay que instalar la segunda | [README-MODULO3.md](README-MODULO3.md#las-dos-listas-de-librerías) |
+
+## Estructura del repositorio
+
+| Carpeta o archivos | Qué contiene |
+|---|---|
+| `servicio/` | La API, con su contrato, su cadena y sus controles |
+| `interfaz/` | La interfaz web, con su propio Dockerfile |
+| `servicio_rag.py` y `src/` | El flujo RAG del Gate 2, el corpus y el código de los Módulos 1 y 2 |
+| `tests/` | Las pruebas de la API y de cada componente |
+| `Dockerfile`, `compose.yaml`, `compose.simulado.yaml` y `.env.example` | La imagen de la API, la composición, el modo simulado y la plantilla de variables |
+| `requirements.txt` y `requirements-dev.txt` | Las librerías del servicio y las de desarrollo |
+| Los archivos de la raíz que empiezan con `verificar_` | Los verificadores de cada entrega |
+| `casos.py`, `escenarios.py`, `matriz_pruebas.py`, `alucinaciones.py`, `ataques.py` y `riesgos.py` | Los datos de prueba, cada uno con su ejecutor |
+| `docs/` | El diseño, los registros de prueba y los informes de cada bloque |
+| `prompts/` y `presupuesto/` | El banco de prompts del Módulo 1 y el presupuesto de alcance |
+
+La lista completa, archivo por archivo, está en
+[docs/estructura.md](docs/estructura.md).
+
+## Documentación del proyecto
+
+| Documento | Qué tiene |
+|---|---|
+| [docs/README.md](docs/README.md) | El mapa de todos los documentos |
+| [docs/ficha_diseno_funcional.md](docs/ficha_diseno_funcional.md) | Los requerimientos y los criterios de aceptación |
+| [docs/arquitectura.md](docs/arquitectura.md) | Los contenedores y los siete pasos, con sus archivos |
+| [docs/verificadores.md](docs/verificadores.md) | Qué revisa cada verificador y cómo se corre |
+| [docs/matriz_pruebas.md](docs/matriz_pruebas.md) | La matriz de pruebas y su registro |
+| [docs/matriz_riesgos.md](docs/matriz_riesgos.md) | Los riesgos, sus mitigaciones y su evidencia |
+| [docs/seguridad_y_datos.md](docs/seguridad_y_datos.md) | La protección de la clave y los datos que salen a Google |
+| [docs/limites_bloque43.md](docs/limites_bloque43.md) | El informe más reciente, con la corrida con Gemini |
+
+## Historia del proyecto
+
+| Etapa | Qué entregó | Dónde |
+|---|---|---|
+| Gate 1 | La miniaplicación de consola que consulta a Gemini | [README-GATE1.md](README-GATE1.md) |
+| Gate 2 | El servicio RAG con citas sobre el Código del Trabajo | [README-GATE2.md](README-GATE2.md) |
+| Módulo 3 | La API, los contenedores, las pruebas y las defensas | [README-MODULO3.md](README-MODULO3.md) |
