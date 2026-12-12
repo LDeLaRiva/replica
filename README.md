@@ -266,10 +266,12 @@ siguientes ya no lo construyen.
    respuesta habla de treinta días por año de servicio, con una cita que
    dice "Código del Trabajo de Chile, art. 163".
 4. Sin la interfaz, la misma consulta se envía a la API. En PowerShell
-   va con la primera línea, y en macOS o Linux con la segunda.
+   va con la primera línea, y en macOS o Linux con la segunda. En
+   Windows PowerShell 5.1 los acentos de la respuesta se ven con letras
+   raras, como explica [Problemas frecuentes](#problemas-frecuentes).
 
 ```powershell
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/consultas -ContentType "application/json" -Body '{"pregunta": "como se calcula la indemnizacion por anos de servicio"}'
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/consultas -ContentType "application/json" -Body '{"pregunta": "como se calcula la indemnizacion por anos de servicio"}' | Format-List
 curl -s -X POST http://127.0.0.1:8000/consultas -H "Content-Type: application/json" -d '{"pregunta": "como se calcula la indemnizacion por anos de servicio"}'
 ```
 
@@ -346,6 +348,7 @@ terminal.
 | Las consultas responden 500 | Sin clave es lo esperado. Con clave, Gemini no respondió | Ver el detalle con `docker compose logs api`. Quien consulta recibe solo el mensaje genérico |
 | `No module named pytest` | Se instaló `requirements.txt`, que no trae las pruebas | Instalar `requirements-dev.txt` |
 | PowerShell dice que la ejecución de scripts está deshabilitada | Windows bloquea el script que activa el entorno | Ejecutar `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` en esa ventana |
+| En PowerShell, los acentos de la respuesta salen con letras raras, como `aÃ±o` | Windows PowerShell 5.1 no lee la respuesta como UTF-8. La API responde bien | Ver la respuesta en la interfaz o en `/docs`, o consultar desde PowerShell 7.4 o posterior |
 | La interfaz responde 502 | La API no está disponible | Revisar con `docker compose ps` y `docker compose logs api` |
 | La primera consulta tarda | Está construyendo el índice | Esperar. La interfaz espera a la API hasta 30 segundos |
 | `network ... not found` | La red de la composición quedó inconsistente | `docker compose down` y volver a arrancar |
