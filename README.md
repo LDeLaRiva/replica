@@ -310,6 +310,8 @@ Cada uno termina diciendo cuántas de sus comprobaciones se cumplieron.
 | `python verificar_matriz.py` | La matriz de pruebas y su registro | Nada |
 | `python verificar_mitigaciones.py` | Los ataques, las sondas de alucinación y las fugas | Nada |
 | `python verificar_riesgos.py` | La evidencia de cada riesgo de la matriz | Nada |
+| `python verificar_readme.py` | Que este README no mienta. Revisa las secciones, las variables, los comandos, las rutas, los puertos, los secretos, la versión de Python y las pruebas | Nada |
+| `python probar_en_frio.py` | Sigue este README en un clon limpio. Instala, corre las pruebas, arranca la API en modo simulado y le hace una consulta | Todo guardado en git y el puerto 8000 libre. Tarda varios minutos |
 
 El orden para correrlos, lo que hace cada uno y los comandos que los
 preparan están en [docs/verificadores.md](docs/verificadores.md).
@@ -320,6 +322,8 @@ La instalación desde un clon limpio, siguiendo solo el README, quedó
 registrada en [docs/verificacion_cruzada.md](docs/verificacion_cruzada.md).
 El recorrido con un README mínimo, para encontrar lo que le faltaba,
 está en [docs/diario_de_friccion.md](docs/diario_de_friccion.md).
+`python probar_en_frio.py` repite ese recorrido sin ayuda, con los
+comandos de este README.
 
 ## Cómo detener
 

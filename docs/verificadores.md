@@ -35,7 +35,9 @@ lista [docs/README.md](README.md).
 | `python registrar_alucinaciones.py` | 43 | Las sondas de `alucinaciones.py` contra la revisión de respaldo | Nada |
 | `python verificar_mitigaciones.py` | 43 | Los ataques, las sondas y las fugas, con el servicio completo en memoria | Nada. Enciende el modo simulado |
 | `python verificar_riesgos.py` | 43 | La evidencia de cada riesgo de `riesgos.py` y su registro | Nada. Enciende el modo simulado |
+| `python verificar_readme.py` | 44 | Que el README no mienta, en ocho reglas que lo cruzan con el resto del proyecto | Nada. Su última regla corre pytest, así que conviene el `.env` apartado |
 | `python contar_friccion.py --readme README.md` | 44 | Que el README tenga cada sección que pide el diario de fricción | Nada |
+| `python probar_en_frio.py` | 44 | Sigue el README en un clon limpio, con su instalación, sus pruebas, su arranque y una consulta | Todo guardado en git y el puerto 8000 libre. Tarda varios minutos |
 
 Los verificadores del Módulo 2, `verificar_entorno.py`, `test_gate2.py`,
 `ensayo_gate2.py` y `rubrica_gate2.py`, se explican en
@@ -59,6 +61,20 @@ python verificar_parciales.py
 
 El nombre de la imagen está en `compose.yaml`. Si cambia su versión, hay
 que cambiarlo también en el tercer comando.
+
+## El README técnico
+
+Se corren con el `.env` apartado, después de guardar en git el README y
+los scripts, porque la prueba en frío clona lo que está en un commit.
+Antes se baja la solución con `docker compose down`, para dejar libre
+el puerto 8000. La prueba en frío arranca la API del clon en modo
+simulado, porque el clon no trae la clave.
+
+```bash
+python verificar_readme.py
+python contar_friccion.py --readme README.md
+python probar_en_frio.py
+```
 
 ## La ejecución de extremo a extremo
 

@@ -791,6 +791,15 @@ ejemplo.
 - **Dos diagramas en el README.** Uno muestra los contenedores y otro
   el recorrido de una consulta. Van en Mermaid, que GitHub dibuja, y no
   en imagen, para que se puedan corregir como texto.
+- **`verificar_readme.py` y sus pruebas.** Tienen el código de la
+  actividad, sin cambios. El README se escribió para cumplir sus reglas
+  tal como están.
+- **`probar_en_frio.py`.** Tiene tres cambios, que explica su cabecera.
+  La API del clon arranca en modo simulado, porque el clon no trae la
+  clave. La consulta es la de CA-01 y se busca el artículo 163 en
+  `citas`, porque el proyecto no tiene `manual.pdf` ni `fuentes`. Y
+  espera `/salud` hasta 60 segundos, porque el servicio carga LangChain
+  y Chroma al arrancar.
 
 ## Limitaciones conocidas
 

@@ -83,6 +83,7 @@ mapa en [docs/README.md](README.md).
 | Archivo | Qué es |
 |---|---|
 | `buscar_secretos.py` | Búsqueda de secretos en el repositorio y en la imagen (Bloque 38). |
+| `probar_en_frio.py` | Sigue el README al pie de la letra sobre un clon limpio. |
 | `verificar_defectos.py` | Introduce un defecto en una copia y comprueba si una prueba lo ve. |
 | `verificar_dockerfile.py` | Verificación del Dockerfile sin construirlo (Bloque 37). |
 | `verificar_ejecucion.py` | Verifica la ejecucion de extremo a extremo y su bitacora. |
@@ -93,6 +94,7 @@ mapa en [docs/README.md](README.md).
 | `verificar_matriz.py` | Verifica la Matriz de Pruebas y su registro de ejecución (Bloque 42). |
 | `verificar_mitigaciones.py` | Verifica las mitigaciones de inyección y de fuga de datos. |
 | `verificar_parciales.py` | Comprueba el plan de pruebas parciales y sus archivos. |
+| `verificar_readme.py` | Verifica que el README sea completo y que no mienta. |
 | `verificar_registro.py` | Verifica el registro de la ejecución completa (Bloque 41). |
 | `verificar_riesgos.py` | Verifica la matriz de riesgos y ejecuta la evidencia de cada una. |
 | `verificar_servicio.py` | Verificación del servicio contra los criterios de la ficha (Bloque 35). |
@@ -126,6 +128,7 @@ mapa en [docs/README.md](README.md).
 | `tests/parciales/test_matriz.py` | Pruebas del ejecutor de la Matriz de Pruebas (Bloque 42). |
 | `tests/parciales/test_modelo.py` | Pruebas parciales de lo que sale del modelo (Bloques 39 y 40). |
 | `tests/parciales/test_prompt.py` | Pruebas parciales de construir el prompt (Bloque 39). |
+| `tests/parciales/test_readme.py` | Pruebas de las funciones de verificar_readme.py (Bloque 44). |
 | `tests/parciales/test_recuperar.py` | Pruebas parciales de recuperar (Bloques 39 y 40). |
 | `tests/parciales/test_seguridad.py` | Pruebas parciales de las defensas (Bloque 43, lección 2). |
 | `tests/test_api.py` | La suite de pytest que corre la tabla de casos desde dentro (Bloque 36). |
