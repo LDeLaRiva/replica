@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 11-12-2026 04:26:15 |
-| Commit del código | 61761fe (sin cambios) |
+| Fecha (UTC) | 12-12-2026 02:18:15 |
+| Commit del código | 6b25b21 (sin cambios) |
 | Python | 3.13.16 |
 | Imágenes | asistente-laboral/api:0.4.0 (healthy), asistente-laboral/interfaz:0.1.0 (healthy) |
 
@@ -23,7 +23,7 @@
 ## Resultados
 
 - Escenarios: 14 de 14 cumplidos (por la interfaz).
-- Pruebas automáticas: 280 pasan, 0 fallan.
+- Pruebas automáticas: 287 pasan, 0 fallan.
 - Ajustes: 2 iteraciones, 2 conservadas (ver docs/bitacora_ajustes.md).
 
 | Escenario | Categoría | Resultado |
