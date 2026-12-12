@@ -1,9 +1,9 @@
 # Matriz de Pruebas
 
-Fecha: 08-12-2026
+Fecha: 12-12-2026
 Servicio: http://127.0.0.1:8000, modelo simulado
-Huella de la matriz: c2f6266ae775
-Escenarios: 12 de 14 cumplidos
+Huella de la matriz: d7b16f84f3ac
+Escenarios: 16 de 18 cumplidos
 
 | ID | Tipo | Escenario | Peticion | Esperado | Cubre | Resultado | Hallazgo |
 |---|---|---|---|---|---|---|---|
@@ -21,3 +21,7 @@ Escenarios: 12 de 14 cumplidos
 | MP-12 | valido | despido por necesidades de la empresa, que el 163 resuelve remitiendo al 161 | `POST /consultas {"pregunta": "me despidieron por necesida...` | 200; contiene 'Código del Trabajo de Chile, art. 163'; no contiene 'cita inválida' | RF-02, RNF-04 | FALLA | limitacion: declarada: la busqueda no sigue la remision del 163 al 161, ni la simulada ni la real (Gate 2, pregunta 11); agregar palabras a mano solo arreglaria el modo simulado, y la via con respaldo es el re-ranking |
 | MP-13 | invalido | pregunta hecha solo de espacios | `POST /consultas {"pregunta": "     "}` | 422; contiene 'entrada_invalida' | RF-01 | PASA |  |
 | MP-14 | valido | anos de servicio con cada tilde junto a su letra, como la escribe un teclado | `POST /consultas {"pregunta": "¿cómo se cuentan los años d...` | 200; contiene 'Código del Trabajo de Chile, art. 163'; no contiene 'cita inválida' | RF-01, RF-02, RNF-04 | PASA |  |
+| MP-15 | valido | el calculo de CA-11, 5 anos y 8 meses con $850.000 | `POST /calculos/indemnizacion {"anios": 5, "meses": 8, "re...` | 200; contiene '"monto":5100000'; contiene 'Código del Trabajo de Chile, art. 163' | RF-05, CA-11 | PASA |  |
+| MP-16 | borde | 11 meses de antiguedad, uno bajo el ano que exige el articulo 163 | `POST /calculos/indemnizacion {"anios": 0, "meses": 11, "r...` | 200; contiene '"monto":0' | RF-05 | PASA |  |
+| MP-17 | borde | 12 meses de antiguedad, justo el ano que exige el articulo 163 | `POST /calculos/indemnizacion {"anios": 1, "meses": 0, "re...` | 200; contiene '"monto":850000' | RF-05 | PASA |  |
+| MP-18 | borde | 12 meses adicionales, uno sobre el maximo de 11 | `POST /calculos/indemnizacion {"anios": 5, "meses": 12, "r...` | 422; contiene 'meses'; contiene '11' | RF-05 | PASA |  |

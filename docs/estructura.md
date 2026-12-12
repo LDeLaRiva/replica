@@ -34,15 +34,16 @@ mapa en [docs/README.md](README.md).
 | Archivo | Qué es |
 |---|---|
 | `servicio/__init__.py` | Marca servicio/ como paquete de Python. |
+| `servicio/calculo.py` | El cálculo de la indemnización por años de servicio (Gate 3). |
 | `servicio/cadena.py` | La cadena del asistente, por componentes (Bloques 39 y 40). |
 | `servicio/config.py` | La configuración que el servicio lee del entorno (Bloques 38, 40 y 41). |
 | `servicio/contratos.py` | Los contratos entre componentes, escritos como código (Bloque 39). |
 | `servicio/datos_personales.py` | Quita de la pregunta el RUT, el correo y el teléfono. |
 | `servicio/errores.py` | El formato común de los errores del servicio (Bloques 36 y 39). |
-| `servicio/esquemas.py` | Los modelos de lo que entra y lo que sale del servicio (Bloques 35 y 36). |
+| `servicio/esquemas.py` | Los modelos de lo que entra y sale del servicio (Bloques 35 y 36, y Gate 3). |
 | `servicio/fundamentacion.py` | Comprueba que una respuesta se apoya en los fragmentos recuperados. |
-| `servicio/logica.py` | La funcionalidad del servicio (Bloques 35, 39 y 40). |
-| `servicio/main.py` | La capa HTTP del servicio (Bloques 35, 36, 38 y 41). |
+| `servicio/logica.py` | La funcionalidad del servicio (Bloques 35, 39 y 40, y Gate 3). |
+| `servicio/main.py` | La capa HTTP del servicio (Bloques 35, 36, 38 y 41, y Gate 3). |
 | `servicio/seguridad.py` | Defensas del asistente, el filtro de entrada y la limpieza de salida. |
 
 ## La interfaz, en interfaz/
@@ -51,7 +52,7 @@ mapa en [docs/README.md](README.md).
 |---|---|
 | `interfaz/.dockerignore` | Lo que no entra a la imagen de la interfaz. |
 | `interfaz/Dockerfile` | La imagen de la interfaz. |
-| `interfaz/main.py` | La interfaz mínima del asistente laboral (Bloque 38). |
+| `interfaz/main.py` | La interfaz mínima del asistente laboral (Bloque 38 y Gate 3). |
 | `interfaz/requirements.txt` | Las librerías de la interfaz. |
 
 ## Los datos de prueba y sus ejecutores
@@ -117,6 +118,7 @@ mapa en [docs/README.md](README.md).
 |---|---|
 | `tests/.gitkeep` | Mantiene la carpeta en git. |
 | `tests/parciales/test_buscar_secretos.py` | Pruebas de la excepción de SEC-1 para la etiqueta de la plataforma. |
+| `tests/parciales/test_calculo.py` | Las pruebas del cálculo de la indemnización (Gate 3). |
 | `tests/parciales/test_cadena.py` | Pruebas de par y de cadena (Bloques 39 y 40). |
 | `tests/parciales/test_condiciones.py` | Pruebas de la nota de condición del corpus (Bloque 43, actividad). |
 | `tests/parciales/test_config.py` | Pruebas parciales de la configuración (Bloques 39, 40 y 41). |
@@ -134,6 +136,7 @@ mapa en [docs/README.md](README.md).
 | `tests/parciales/test_recuperar.py` | Pruebas parciales de recuperar (Bloques 39 y 40). |
 | `tests/parciales/test_seguridad.py` | Pruebas parciales de las defensas (Bloque 43, lección 2). |
 | `tests/test_api.py` | La suite de pytest que corre la tabla de casos desde dentro (Bloque 36). |
+| `tests/test_interfaz.py` | Las pruebas de la sección de cálculo de la interfaz (Gate 3). |
 
 ## El código de los Módulos 1 y 2, en src/
 

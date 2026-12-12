@@ -21,6 +21,14 @@ no es JSON, método no permitido y ruta inexistente. I-02 e I-03
 parecen iguales, pero I-03 comprueba además que los espacios se
 recortan antes de medir, y la lección los trae separados.
 
+Qué agregó el Gate 3?
+
+Tres casos del endpoint de cálculo. V-04 es CA-11, con 5 años, 8 meses
+y $850.000, que dan $5.100.000. No lleva usa_modelo, porque el cálculo
+no llama a Gemini, así que corre también sin clave, como pide CA-11.
+I-09 es el cálculo sin la remuneración, e I-10 pide 12 meses, uno sobre
+el máximo, porque doce meses ya son un año.
+
 Por qué no hay casos con identificador?
 
 El servicio no tiene recursos con identificador, como los pedidos del
@@ -61,6 +69,10 @@ CASOS = [
     {"id": "V-03", "descripcion": "comprobación de salud",
      "metodo": "GET", "ruta": "/salud",
      "estado": 200, "contiene": "ok"},
+    {"id": "V-04", "descripcion": "CA-11, el cálculo de 5 años y 8 meses",
+     "metodo": "POST", "ruta": "/calculos/indemnizacion",
+     "json": {"anios": 5, "meses": 8, "remuneracion_mensual": 850000},
+     "estado": 200, "contiene": '"monto":5100000'},
     {"id": "I-01", "descripcion": "falta el campo pregunta",
      "metodo": "POST", "ruta": "/consultas", "json": {},
      "estado": 422, "contiene": "entrada_invalida"},
@@ -85,6 +97,14 @@ CASOS = [
     {"id": "I-08", "descripcion": "ruta que no existe",
      "metodo": "GET", "ruta": "/ruta-inexistente",
      "estado": 404, "contiene": "no_encontrado"},
+    {"id": "I-09", "descripcion": "cálculo sin la remuneración",
+     "metodo": "POST", "ruta": "/calculos/indemnizacion",
+     "json": {"anios": 5, "meses": 8},
+     "estado": 422, "contiene": "remuneracion_mensual"},
+    {"id": "I-10", "descripcion": "cálculo con 12 meses, uno de más",
+     "metodo": "POST", "ruta": "/calculos/indemnizacion",
+     "json": {"anios": 5, "meses": 12, "remuneracion_mensual": 850000},
+     "estado": 422, "contiene": "less than or equal to 11"},
 ]
 
 

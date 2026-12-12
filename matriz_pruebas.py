@@ -9,12 +9,12 @@ ejecutar_matriz.py, desde la raíz.
 
 Qué cambia respecto de la matriz de la actividad?
 
-Son catorce escenarios y no cinco. Usan las seis técnicas de la
-lección 1 y cuidan los dos lados de cada número del contrato, el mínimo
-de 3 y el máximo de 500. Las técnicas que se repiten cuidan cada una un
-defecto distinto. MP-13 se agregó en el paso 4, como en la actividad,
-cuando ninguno de los doce anteriores vio el defecto del recorte de
-espacios.
+Son dieciocho escenarios y no cinco, catorce del Bloque 42 y cuatro
+del Gate 3. Usan las seis técnicas de la lección 1 y cuidan los dos
+lados de cada número del contrato, el mínimo de 3 y el máximo de 500.
+Las técnicas que se repiten cuidan cada una un defecto distinto. MP-13
+se agregó en el paso 4, como en la actividad, cuando ninguno de los doce
+anteriores vio el defecto del recorte de espacios.
 
 MP-10 y MP-14 hacen la misma pregunta con la tilde escrita de las dos
 formas, separada de su letra, como la copia un Mac, y junto a ella,
@@ -39,6 +39,16 @@ entre el artículo 163 y el 161.
 ejecutar_matriz.py. Las respuestas que citan llevan además
 "no_contiene", porque CA-08 fija el texto "cita inválida" que nunca
 debe aparecer en una cita.
+
+Qué agregó el Gate 3?
+
+Cuatro escenarios del cálculo de la indemnización, que antes la matriz
+no podía probar porque la API no tenía el endpoint. MP-15 es CA-11, con
+5 años, 8 meses y $850.000. MP-16 y MP-17 cuidan los dos lados del año
+de antigüedad que exige el artículo 163. Con 11 meses no corresponde
+indemnización, y con 12 corresponde un año. MP-18 cuida el máximo del
+contrato, 11 meses, con un mes de más. El cálculo no pasa por el modelo,
+así que da lo mismo en el modo simulado y con Gemini.
 
 Por qué MP-01 no exige "treinta días"?
 
@@ -294,5 +304,66 @@ MATRIZ = [
             "no_contiene": ["cita inválida"],
         },
         "cubre": ["RF-01", "RF-02", "RNF-04"],
+    },
+    {
+        "id": "MP-15",
+        "tipo": "valido",
+        "escenario": "el calculo de CA-11, 5 anos y 8 meses con $850.000",
+        "peticion": {
+            "metodo": "POST",
+            "ruta": "/calculos/indemnizacion",
+            "json": {
+                "anios": 5, "meses": 8, "remuneracion_mensual": 850000
+            },
+        },
+        "esperado": {
+            "estado": 200,
+            "contiene": ['"monto":5100000', CITA_163],
+        },
+        "cubre": ["RF-05", "CA-11"],
+    },
+    {
+        "id": "MP-16",
+        "tipo": "borde",
+        "escenario": "11 meses de antiguedad, uno bajo el ano que exige "
+                     "el articulo 163",
+        "peticion": {
+            "metodo": "POST",
+            "ruta": "/calculos/indemnizacion",
+            "json": {
+                "anios": 0, "meses": 11, "remuneracion_mensual": 850000
+            },
+        },
+        "esperado": {"estado": 200, "contiene": ['"monto":0']},
+        "cubre": ["RF-05"],
+    },
+    {
+        "id": "MP-17",
+        "tipo": "borde",
+        "escenario": "12 meses de antiguedad, justo el ano que exige el "
+                     "articulo 163",
+        "peticion": {
+            "metodo": "POST",
+            "ruta": "/calculos/indemnizacion",
+            "json": {
+                "anios": 1, "meses": 0, "remuneracion_mensual": 850000
+            },
+        },
+        "esperado": {"estado": 200, "contiene": ['"monto":850000']},
+        "cubre": ["RF-05"],
+    },
+    {
+        "id": "MP-18",
+        "tipo": "borde",
+        "escenario": "12 meses adicionales, uno sobre el maximo de 11",
+        "peticion": {
+            "metodo": "POST",
+            "ruta": "/calculos/indemnizacion",
+            "json": {
+                "anios": 5, "meses": 12, "remuneracion_mensual": 850000
+            },
+        },
+        "esperado": {"estado": 422, "contiene": ["meses", "11"]},
+        "cubre": ["RF-05"],
     },
 ]

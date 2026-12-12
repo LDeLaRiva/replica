@@ -2,7 +2,8 @@
 
 Este documento detalla las dos vistas de la
 [Vista general](../README.md#vista-general) del README. La primera
-muestra qué corre y dónde. La segunda, por dónde pasa una consulta.
+muestra qué corre y dónde. La segunda, por dónde pasa una consulta. Al
+final está el cálculo de la indemnización, que no pasa por la cadena.
 
 ## Los contenedores
 
@@ -18,9 +19,9 @@ imágenes, sus versiones, los puertos y los volúmenes están en
 
 - **La interfaz espera a la API.** Arranca recién cuando la API está
   sana, y cada uno revisa su propio `/salud` cada cinco segundos.
-- **La interfaz no recibe la clave.** Envía la pregunta a la API por la
-  red interna de Compose, y muestra lo que la API contestó, incluidos
-  sus errores.
+- **La interfaz no recibe la clave.** Envía la pregunta o los datos del
+  cálculo a la API por la red interna de Compose, y muestra lo que la
+  API contestó, incluidos sus errores.
 - **La imagen de la API lleva solo lo que el servicio usa.** Copia
   `servicio/`, `servicio_rag.py` y cuatro módulos de `src/`, que son
   `indexar_corpus.py`, `logging_rag.py`, `recuperacion.py` y
@@ -67,13 +68,40 @@ como el número entre corchetes y su artículo.
 Las pruebas de cada paso por separado están en `tests/parciales/`, y el
 plan que las ordena en [pruebas_parciales.md](pruebas_parciales.md).
 
+## El cálculo de la indemnización
+
+`/calculos/indemnizacion` no pasa por la cadena ni por el modelo.
+`servicio/main.py` recibe la antigüedad y la remuneración y llama a
+`servicio/logica.py`, que llama a `servicio/calculo.py`. Por eso
+responde igual con Gemini, en el modo simulado y sin clave. La decisión
+está en [decisiones.md](decisiones.md), como D-10.
+
+| Regla | Inciso que la respalda | Qué hace el cálculo |
+|---|---|---|
+| Un año de antigüedad o más | Artículo 163, inciso 1 | Con menos de doce meses, el monto es cero |
+| Treinta días por año y fracción superior a seis meses | Artículo 163, inciso 2 | Los meses suman un año solo si son siete o más |
+| Tope de trescientos treinta días | Artículo 163, inciso 2 | Cuenta como máximo once años |
+| Qué es la última remuneración | Artículo 172, inciso 1 | Usa la remuneración que se indica |
+| Tope de 90 UF | Artículo 172, inciso 3 | Con el valor de la UF, dice cuánto es el tope en pesos y lo aplica si la remuneración lo supera. Sin el valor, lo avisa |
+
+El texto de cada inciso sale de `src/soporte_corpus_legal.py`, el mismo
+corpus que usa la cadena. La jornada parcial del artículo 40 bis D y el
+promedio de una remuneración variable quedan como avisos en la
+respuesta.
+
+En la página, la remuneración y la UF aceptan los montos escritos como
+se escriben en Chile, como 850.000 o 41.525,97. `interfaz/main.py` los
+pasa al formato que lee Python antes de enviarlos, y si no reconoce el
+formato, deja que la API los rechace. Una nota bajo los campos explica
+el tope de 90 UF.
+
 ## Qué sale del equipo
 
 En el modo con Gemini, cada consulta sale a Google dos veces, para el
 embedding de la búsqueda y para la respuesta del modelo. Antes de salir
 ya pasó por el paso 1. Qué dicen los términos de Google sobre esos datos
 está en [seguridad_y_datos.md](seguridad_y_datos.md). En el modo
-simulado no sale nada.
+simulado no sale nada, y el cálculo nunca envía datos fuera del equipo.
 
 ## Los diagramas anteriores
 

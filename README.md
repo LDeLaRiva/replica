@@ -11,13 +11,14 @@ artículos. El cálculo de la indemnización por años de servicio, por
 ejemplo, depende del 163, del 40 bis D y del 172. REPLICA los reúne en
 una sola respuesta y deja la cita para que cada parte se pueda comprobar.
 
-Se usa desde una página web o directamente por la API, que tiene dos
+Se usa desde una página web o directamente por la API, que tiene tres
 operaciones.
 
 | Operación | Qué recibe | Qué devuelve |
 |---|---|---|
 | `GET /salud` | Nada | `{"estado":"ok","entorno":"desarrollo","modelo":"configurado","modelo_activo":"real"}` |
 | `POST /consultas` | `{"pregunta": "¿cómo se calcula la indemnización por años de servicio?"}`, de 3 a 500 caracteres | `{"respuesta": "...", "citas": ["[1] Código del Trabajo de Chile, art. 163 ..."]}` |
+| `POST /calculos/indemnizacion` | `{"anios": 5, "meses": 8, "remuneracion_mensual": 850000}`, y si se quiere `valor_uf` | `{"monto": 5100000, "anios_computados": 6, "detalle": "...", "respaldo": [...], "avisos": [...]}`, sin pasar por el modelo |
 
 | | |
 |---|---|
@@ -62,7 +63,7 @@ flowchart LR
     E[".env<br/>clave y modelo"]
     G(["Google Gemini<br/>embeddings y modelo"])
     U -->|pregunta| I
-    I -->|POST /consultas| A
+    I -->|consultas y cálculos| A
     U -.->|/docs| A
     A --- V
     A --- L
@@ -113,11 +114,12 @@ cada paso, con su archivo, está en
 | Hace | No hace |
 |---|---|
 | Responde preguntas sobre los once artículos del corpus, con la cita de cada afirmación | No responde sobre artículos que no están en el corpus ni sobre otras leyes |
-| Se abstiene cuando el corpus no alcanza para responder | No calcula montos. El endpoint de cálculo de la ficha no existe |
+| Se abstiene cuando el corpus no alcanza para responder | No calcula la jornada parcial del artículo 40 bis D. El cálculo lo avisa |
 | Quita de la pregunta el RUT, el correo y los teléfonos antes de enviarla a Google, y avisa | No reconoce nombres, direcciones ni historias personales |
 | Rechaza las preguntas que esconden órdenes para el modelo | No sigue las referencias de un artículo a otro |
 | Corre completo en contenedores, con una interfaz web de prueba | No tiene usuarios ni inicio de sesión |
 | Funciona sin clave en un modo simulado, para mostrar la solución armada | No recuerda las consultas anteriores. Cada una es independiente |
+| Calcula la indemnización por años de servicio en Python, con los incisos que la respaldan | No aplica el tope de 90 UF si no se indica el valor de la UF |
 
 > [!CAUTION]
 > Las respuestas orientan y no reemplazan la opinión de un abogado.
@@ -381,7 +383,6 @@ del código.
 | El modo simulado muestra que la solución está armada, no que Gemini responda bien | [docs/limites_bloque40.md](docs/limites_bloque40.md) |
 | Las mediciones con Gemini salen de una sola corrida, y sirven de referencia y no de promedio | [docs/limites_bloque43.md](docs/limites_bloque43.md) |
 | La interfaz es una página de prueba, sin inicio de sesión, y la ficha deja RF-07 fuera de alcance | [docs/ficha_diseno_funcional.md](docs/ficha_diseno_funcional.md) |
-| La ficha describe un endpoint que calcula la indemnización, RF-05, que la API no tiene | [docs/ficha_diseno_funcional.md](docs/ficha_diseno_funcional.md) |
 | `buscar_secretos.py` reconoce una clave suelta solo por los dos formatos de Google | Su cabecera |
 | La verificación cruzada fue una autorrevisión, y no hubo prueba de transferencia con otra persona | [docs/verificacion_cruzada.md](docs/verificacion_cruzada.md) |
 
@@ -409,17 +410,18 @@ qué dicen los términos de Google está en
 
 | Pieza | Archivo | Qué hace |
 |---|---|---|
-| Interfaz | `interfaz/main.py` | Página con un campo para la pregunta. Se la envía a la API y muestra lo que contestó |
+| Interfaz | `interfaz/main.py` | Página con la consulta y el cálculo. Los envía a la API y muestra lo que contestó |
 | Capa HTTP | `servicio/main.py` | Los endpoints `/salud` y `/consultas`, sin lógica propia |
 | Contrato | `servicio/esquemas.py` | La forma de la pregunta, de la respuesta y de los errores |
 | Errores | `servicio/errores.py` | El formato común de los errores 404, 405, 422 y 500 |
-| Lógica | `servicio/logica.py` | Elige el modelo real o el simulado y llama a la cadena |
+| Lógica | `servicio/logica.py` | Elige el modelo real o el simulado y llama a la cadena, o al cálculo |
 | Cadena | `servicio/cadena.py` | Los siete pasos del recorrido de una consulta |
 | Controles | `servicio/datos_personales.py`, `servicio/seguridad.py` y `servicio/fundamentacion.py` | El enmascarado, el filtro de entrada, la limpieza de la salida y la revisión de respaldo |
 | Búsqueda y respuesta | `servicio_rag.py` y `src/recuperacion.py` | El flujo RAG del Gate 2, con el prompt que pide citar |
 | Índice | `src/indexar_corpus.py` | Construye el índice Chroma con los embeddings de Gemini |
 | Corpus | `src/soporte_corpus_legal.py` | El texto de los once artículos |
 | Configuración | `servicio/config.py` | Lee el entorno y dice qué modelo atiende |
+| Cálculo | `servicio/calculo.py` | Calcula la indemnización del artículo 163 en Python, con los incisos que la respaldan |
 
 Qué entra y qué sale de cada paso, y qué cambia en el modo simulado, está
 en [docs/arquitectura.md](docs/arquitectura.md).
@@ -441,6 +443,7 @@ con el contexto y las alternativas que se descartaron, está en
 | D-07 | Errores con una sola forma y un mensaje genérico | No muestran la clave ni detalles internos | La causa de un 500 se ve solo en los registros del servicio |
 | D-08 | `/salud` responde 200 aunque falte el modelo | Con 503 la API quedaría como no sana y la interfaz no arrancaría | Hay que leer `modelo_activo` para saber quién responde |
 | D-09 | Dos listas de librerías | La imagen lleva solo lo que el servicio usa | Para desarrollo hay que instalar la segunda |
+| D-10 | El cálculo de la indemnización en Python, con su propio endpoint | Un monto del modelo no se puede contrastar, y la revisión de respaldo lo bloquearía | Las reglas están en dos archivos, y una prueba los compara |
 
 ## Estructura del repositorio
 

@@ -211,8 +211,8 @@ python verificar_matriz.py
 python -m pytest tests/parciales/test_matriz.py -q
 ```
 
-   `ejecutar_matriz.py` corre los 14 escenarios de `matriz_pruebas.py`
-   y da 12 de 14. MP-11 y MP-12 fallan porque son limitaciones
+   `ejecutar_matriz.py` corre los 18 escenarios de `matriz_pruebas.py`
+   y da 16 de 18. MP-11 y MP-12 fallan porque son limitaciones
    declaradas, con su decisión en la matriz y una línea en Limitaciones
    conocidas. `verificar_matriz.py` revisa la matriz y su registro con 6
    comprobaciones, y `tests/parciales/test_matriz.py` prueba el propio
@@ -840,6 +840,41 @@ ejemplo.
   simulado o la autorrevisión.
 - **El commit de la actividad** usa el mensaje de la plataforma.
 
+### El cálculo de la indemnización del Gate 3
+
+La ficha puso el cálculo dentro del MVP, como RF-05, con el hito H5 y el
+criterio CA-11, y la API no lo tenía. Se construyó en el Gate 3, sin
+tocar la consulta, los controles ni el modelo. La decisión es D-10.
+
+- **Las reglas son las del agente del Módulo 2.** Están en
+  `servicio/calculo.py` y no se importan del agente, que necesita
+  librerías que la imagen no trae. `tests/parciales/test_calculo.py`
+  compara los dos cálculos en 576 combinaciones de antigüedad y
+  remuneración, y dan el mismo monto.
+- **El respaldo sale del corpus.** La respuesta trae los incisos de los
+  artículos 163 y 172 que respaldan la cuenta, con su texto tomado de
+  `src/soporte_corpus_legal.py` y sin las notas del proyecto.
+- **El tope de 90 UF es opcional.** Necesita el valor de la UF, que
+  cambia cada día. Con el valor, el detalle dice cuánto es el tope en
+  pesos y si la remuneración lo supera. Sin él, la respuesta lo avisa.
+  La jornada parcial y la remuneración variable quedan también como
+  avisos.
+- **La interfaz tiene una segunda sección.** Calcula con los mismos datos
+  y trae el enlace "¿Cómo se calcula?", que le envía al asistente la
+  pregunta de CA-01 como cualquier otra consulta. Las respuestas largas
+  ahora se ajustan al ancho de la pantalla.
+- **La página lee los montos como se escriben en Chile.** Un campo
+  numérico del navegador leía 850.000 como 850, y el cálculo daba
+  $5.100 en vez de $5.100.000. La remuneración y la UF son ahora campos
+  de texto, y la interfaz pasa 850.000 o 41.525,97 al formato que lee
+  Python. Si no reconoce el formato, no adivina, y la API rechaza el
+  dato. Una nota bajo los campos explica el tope de 90 UF.
+- **Las pruebas en todos los niveles.** La fila del cálculo en
+  `docs/pruebas_parciales.md`, con su defecto detectado. V-04, I-09 e
+  I-10 en `casos.py`, que corren pytest, `verificar_imagen.py` sin clave
+  y `verificar_stack.py`. MP-15 a MP-18 en la matriz. Y
+  `tests/test_interfaz.py`, para la sección nueva de la página.
+
 ## Limitaciones conocidas
 
 - **Sin clave no hay consultas con Gemini.** El servicio arranca y
@@ -872,10 +907,10 @@ ejemplo.
   la búsqueda simulada y en la real, medida en el Gate 2, y la vía con
   respaldo es el re-ranking. Escenario MP-12, clasificado como
   limitación.
-- **El endpoint de cálculo de la ficha no existe todavía.** La ficha
-  describe uno que calcula la indemnización sin el modelo, para RF-05 y
-  CA-11. RF-05 es deseable y la API no lo tiene, así que la matriz no
-  lo prueba.
+- **El cálculo de la indemnización no cubre todo.** No calcula la
+  jornada parcial del artículo 40 bis D ni el promedio de una
+  remuneración variable, y aplica el tope de 90 UF solo si se indica el
+  valor de la UF. La respuesta avisa cada caso. Lo explica D-10.
 - **Los datos personales sin forma fija llegan a Google.** El
   enmascarado reconoce el RUT con guion, el correo y los teléfonos,
   pero no los nombres, las direcciones ni las historias. B-09 de

@@ -1,4 +1,4 @@
-"""La capa HTTP del servicio (Bloques 35, 36, 38 y 41).
+"""La capa HTTP del servicio (Bloques 35, 36, 38 y 41, y Gate 3).
 
 Es la tercera de las tres capas. Crea la aplicación FastAPI y expone
 un endpoint por cada funcionalidad imprescindible de la ficha, más el
@@ -48,6 +48,14 @@ contenedor, que no se expone por HTTP. El cálculo de la indemnización
 es RF-05, que la ficha deja como deseable, y llega con su propio
 endpoint en el H5.
 
+Qué agregó el Gate 3?
+
+/calculos/indemnizacion, el endpoint del RF-05 que la ficha planificó
+para el H5. Recibe la antigüedad y la remuneración y devuelve el monto
+con su respaldo. Documenta solo el 422, porque no llama al modelo y no
+tiene un 500 propio. La versión sigue en 0.4.0, porque es la etiqueta
+de la imagen que usan los verificadores y los informes de los bloques.
+
 Por qué /consultas documenta el 422 y el 500 y no el 404?
 
 La lección pide documentar en cada endpoint solo los errores que le
@@ -64,7 +72,13 @@ from fastapi import FastAPI
 
 from servicio import config, logica
 from servicio.errores import registrar
-from servicio.esquemas import Consulta, ErrorRespuesta, Respuesta
+from servicio.esquemas import (
+    Calculo,
+    Consulta,
+    ErrorRespuesta,
+    Respuesta,
+    ResultadoCalculo,
+)
 
 app = FastAPI(
     title="Asistente de consultas laborales",
@@ -72,7 +86,8 @@ app = FastAPI(
     description=(
         "Responde preguntas sobre una muestra de once artículos del "
         "Código del Trabajo de Chile, citando el artículo del que sale "
-        "cada afirmación."
+        "cada afirmación, y calcula la indemnización por años de "
+        "servicio sin pasar por el modelo."
     ),
 )
 
@@ -111,3 +126,22 @@ def consultar(consulta: Consulta):
     """Devuelve la respuesta y el artículo de cada cita."""
     texto, citas = logica.responder(consulta.pregunta)
     return Respuesta(respuesta=texto, citas=citas)
+
+
+@app.post(
+    "/calculos/indemnizacion",
+    response_model=ResultadoCalculo,
+    tags=["calculos"],
+    summary="Calcular la indemnización por años de servicio",
+    responses={422: ERRORES[422]},
+)
+def calcular(datos: Calculo):
+    """Devuelve el monto, cómo se calculó y los incisos que lo respaldan."""
+    return ResultadoCalculo(
+        **logica.calcular(
+            datos.anios,
+            datos.meses,
+            datos.remuneracion_mensual,
+            datos.valor_uf,
+        )
+    )

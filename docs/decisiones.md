@@ -176,3 +176,32 @@ reemplazada y la nueva recibe otro número.
 - **Costo:** Quien instala solo `requirements.txt` no puede correr las
   pruebas, como mostró el diario de fricción. El README dice cuál
   instalar.
+
+## D-10 El cálculo de la indemnización en Python, con su propio endpoint
+
+- **Estado:** vigente
+- **Contexto:** La ficha puso el cálculo de la indemnización dentro del
+  MVP, como RF-05, con el hito H5 y el criterio CA-11. El agente del
+  Módulo 2 ya lo hacía, pero corría en la terminal, con LangChain, y
+  Gemini decidía cuándo calcular. Un monto que produce el modelo no se
+  puede contrastar con nada, y la revisión de respaldo bloquearía una
+  respuesta con el monto, porque esa cifra no está en ningún artículo.
+- **Decisión:** `servicio/calculo.py` aplica en Python las reglas del
+  artículo 163, las mismas del agente, y el tope de 90 UF del artículo
+  172 cuando se indica el valor de la UF. `/calculos/indemnizacion` lo
+  expone sin pasar por la cadena ni por el modelo. La respuesta trae el
+  monto, cómo se llegó a él, los incisos del corpus que lo respaldan y
+  los avisos de lo que no cubre. La interfaz suma una sección para
+  calcular y un enlace que le envía al asistente la pregunta de cómo se
+  calcula.
+- **Alternativas descartadas:** Importar la herramienta del agente, que
+  necesita librerías que la imagen no trae y devuelve un texto en vez
+  del número. Que Gemini decida cuándo calcular dentro de `/consultas`,
+  que haría variar la respuesta y chocaría con la revisión de respaldo.
+  Buscar el valor de la UF en internet, que suma una dependencia externa
+  y una falla posible.
+- **Costo:** Las reglas quedan en dos archivos, el agente y el cálculo,
+  y una prueba compara los dos. El cálculo no cubre la jornada parcial
+  del artículo 40 bis D ni saca el promedio de una remuneración
+  variable, y solo los avisa. Sin el valor de la UF, el tope de 90 UF
+  no se aplica.

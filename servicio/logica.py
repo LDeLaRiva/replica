@@ -1,4 +1,4 @@
-"""La funcionalidad del servicio (Bloques 35, 39 y 40).
+"""La funcionalidad del servicio (Bloques 35, 39 y 40, y Gate 3).
 
 Es la segunda de las tres capas. Recibe una pregunta y devuelve la
 respuesta con sus citas, sin nada de HTTP. Para eso llama al flujo del
@@ -60,10 +60,16 @@ Si config.datos_simulados() dice que sí, responder usa la búsqueda y el
 modelo simulados de servicio/cadena.py. No crea el modelo de Gemini ni
 toca el índice, así que no necesita la clave. Sin esa variable,
 responde con Gemini como antes.
+
+Qué agregó el Gate 3?
+
+calcular, la funcionalidad del endpoint de cálculo. Llama a
+servicio/calculo.py y no pasa por la cadena ni por el modelo, así que
+responde igual con Gemini, en el modo simulado y sin clave.
 """
 
 import servicio_rag
-from servicio import cadena, config
+from servicio import cadena, calculo, config
 
 # El modelo se crea en la primera consulta y queda guardado aquí para
 # las siguientes. Al importar este archivo vale None.
@@ -94,3 +100,10 @@ def responder(pregunta):
             documentos=cadena.recuperar_simulado(pregunta),
         )
     return cadena.ejecutar(pregunta, _obtener_modelo())
+
+
+def calcular(anios, meses, remuneracion_mensual, valor_uf=None):
+    """Devuelve el monto, su detalle, su respaldo y sus avisos."""
+    return calculo.calcular_indemnizacion(
+        anios, meses, remuneracion_mensual, valor_uf
+    )
