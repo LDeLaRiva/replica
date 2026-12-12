@@ -19,6 +19,8 @@ técnico de la solución está en [la raíz](../README.md).
 |---|---|
 | [ficha_diseno_funcional.md](ficha_diseno_funcional.md) | El problema, los requerimientos y los criterios de aceptación |
 | [revision_alcance.md](revision_alcance.md) | La revisión del alcance de la ficha |
+| [decisiones.md](decisiones.md) | Las decisiones de arquitectura, cada una con su contexto, sus alternativas y su costo |
+| [limitaciones.md](limitaciones.md) | Lo que el asistente no hace, con su origen, su riesgo, su efecto y lo que se decidió |
 | [decision-arquitectura.md](decision-arquitectura.md) | La elección del modelo, con la comparación de candidatos |
 | [decision_personalizacion.md](decision_personalizacion.md) | La decisión de personalización del Bloque 30 |
 | [limites_autonomia_agente.md](limites_autonomia_agente.md) | Los límites de autonomía del agente del Módulo 2 |
@@ -77,6 +79,7 @@ texto.
 | [limites_bloque41.md](limites_bloque41.md) | 41, el registro de la ejecución |
 | [limites_bloque42.md](limites_bloque42.md) | 42, la matriz de pruebas |
 | [limites_bloque43.md](limites_bloque43.md) | 43, las alucinaciones, los ataques y la matriz de riesgos |
+| [limites_bloque44.md](limites_bloque44.md) | 44, el diario de fricción y el README técnico |
 
 ## Entregas e imágenes
 

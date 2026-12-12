@@ -51,6 +51,13 @@ Los demás riesgos no cambian sus valores. Una sola corrida alcanza para
 estimar un riesgo nuevo, pero no para mover una estimación que ya tenía
 su base. Lo que mostró para los otros riesgos queda en el informe del
 Bloque 43.
+
+Qué cambió en el Bloque 45?
+
+La mitigación de R-09 dice ahora que la limitación se declara también
+en docs/limitaciones.md, como en la actividad del Bloque 45. Sus valores
+no cambian. Las demás limitaciones de ese documento ya estaban en la
+lista de su riesgo.
 """
 
 import hashlib
@@ -327,8 +334,8 @@ RIESGOS = [
         "probabilidad": 4,
         "impacto": 4,
         "mitigacion": (
-            "Ninguna por ahora, se declara en el README. La vía con "
-            "respaldo es el re-ranking"
+            "Ninguna por ahora, se declara en el README y en "
+            "docs/limitaciones.md. La vía con respaldo es el re-ranking"
         ),
         "evidencia": ["matriz:MP-11", "matriz:MP-12"],
         "estado": "aceptada",

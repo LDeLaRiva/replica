@@ -801,6 +801,45 @@ ejemplo.
   espera `/salud` hasta 60 segundos, porque el servicio carga LangChain
   y Chroma al arrancar.
 
+### Decisiones y limitaciones del Bloque 45
+
+El Bloque 45 tiene dos lecciones, la referencia de la API generada y la
+prueba de transferencia con un compañero, y una actividad, que registra
+las decisiones y las limitaciones. Estas son las diferencias con el
+ejemplo.
+
+- **Sin las dos lecciones.** El profesor dijo en clase que son
+  contenido de clase sin entrega. La prueba de transferencia necesita
+  una persona que no conozca el proyecto, y no hubo una disponible, como
+  en el Bloque 38. La referencia generada no se hizo, para dar tiempo al
+  video. El README muestra las operaciones, lo que recibe cada una y qué
+  responde en cada caso, y `/docs` trae el contrato completo.
+- **`verificar_decisiones.py` tiene seis reglas y no siete.** Falta la
+  que revisa lo hallado en la prueba de transferencia, que sin la prueba
+  pasaría sin revisar nada. Tampoco importa `transferencia.py`, y lee
+  solo `matriz_pruebas.py`, porque `matriz_modelo.py` no existe aquí. Lo
+  explica su cabecera.
+- **Nueve decisiones y nueve limitaciones.** Las decisiones son las de
+  la tabla del README del Bloque 44, más los dos contenedores. Las
+  limitaciones reúnen los diez hallazgos que el código declara. H-04 y
+  H-07 comparten una fila, porque tienen la misma causa y el mismo
+  riesgo. MP-11 y MP-12 quedan
+  separadas, en LIM-01 y LIM-02, aunque las cubra el mismo riesgo,
+  porque la primera es solo del modo simulado y la segunda de los dos
+  modos.
+- **Sin limitación nueva.** En la actividad, la limitación nueva sale de
+  la prueba de transferencia. Aquí no hubo prueba, y cada limitación ya
+  estaba en la lista de su riesgo. R-09 cambia solo su mitigación, que
+  ahora nombra `docs/limitaciones.md`, como en el ejemplo.
+- **Las pruebas que fijan una limitación.** MP-11 y MP-12 no tenían una
+  prueba de pytest que las fijara. Ahora las tienen al final de
+  `tests/parciales/test_recuperar.py`.
+- **Dos tablas en Limitaciones conocidas.** La primera lista las
+  limitaciones con su identificador. La segunda, los límites del alcance
+  y del proceso que no salen de una prueba del código, como el modo
+  simulado o la autorrevisión.
+- **El commit de la actividad** usa el mensaje de la plataforma.
+
 ## Limitaciones conocidas
 
 - **Sin clave no hay consultas con Gemini.** El servicio arranca y

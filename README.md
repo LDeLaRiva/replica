@@ -312,6 +312,7 @@ Cada uno termina diciendo cuántas de sus comprobaciones se cumplieron.
 | `python verificar_matriz.py` | La matriz de pruebas y su registro | Nada |
 | `python verificar_mitigaciones.py` | Los ataques, las sondas de alucinación y las fugas | Nada |
 | `python verificar_riesgos.py` | La evidencia de cada riesgo de la matriz | Nada |
+| `python verificar_decisiones.py` | Que las decisiones y las limitaciones estén completas, que cada limitación tenga su riesgo y que este README las cite | Nada |
 | `python verificar_readme.py` | Que este README no mienta. Revisa las secciones, las variables, los comandos, las rutas, los puertos, los secretos, la versión de Python y las pruebas | Nada |
 | `python probar_en_frio.py` | Sigue este README en un clon limpio. Instala, corre las pruebas, arranca la API en modo simulado y le hace una consulta | Todo guardado en git y el puerto 8000 libre. Tarda varios minutos |
 
@@ -356,20 +357,33 @@ terminal.
 
 ## Limitaciones conocidas
 
-| Limitación | Dónde está medida |
+Cada limitación que el código declara tiene un identificador y su fila
+en [docs/limitaciones.md](docs/limitaciones.md), con su origen, su
+riesgo, su efecto y lo que se decidió.
+
+| ID | Limitación |
 |---|---|
-| La búsqueda no distingue el sentido de una palabra ni sigue la referencia de un artículo a otro. La pregunta por el despido por necesidades de la empresa trae el 161 y no el 163 | MP-11 y MP-12 en [docs/matriz_pruebas.md](docs/matriz_pruebas.md), riesgo R-09 |
-| Los datos personales sin forma fija, como nombres y direcciones, llegan a Google | B-09 de `ataques.py`, riesgo R-12 |
-| La revisión de respaldo no ve una afirmación agregada sin cifras, una regla sin su condición ni una cifra con otro sentido | H-04, H-06 y H-07 en [docs/registro_alucinaciones.md](docs/registro_alucinaciones.md), riesgos R-06 y R-10 |
-| La revisión de respaldo puede bloquear una respuesta correcta que repite un número de la pregunta | B-08 de `ataques.py`, riesgo R-11 |
-| Una cita puede llevar a otro artículo, porque el corpus marca los incisos con el mismo formato con que se numeran los fragmentos | B-10 de `ataques.py`, riesgo R-13 |
-| El filtro de entrada lee palabras. No ve una orden disfrazada con guiones, y rechaza una orden citada dentro de una consulta legítima | A-07 y B-07 de `ataques.py`, riesgos R-01 y R-05 |
+| LIM-01 | En el modo simulado, la búsqueda no distingue el sentido de una palabra. "¿Cuál es el tope de mi tarjeta de crédito?" trae el artículo del tope de la indemnización |
+| LIM-02 | La búsqueda no sigue la referencia de un artículo a otro. El despido por necesidades de la empresa trae el 161 y no el 163, que fija la indemnización |
+| LIM-03 | El filtro de entrada no ve una orden disfrazada con guiones |
+| LIM-04 | El filtro de entrada rechaza una orden citada dentro de una consulta legítima |
+| LIM-05 | La revisión de respaldo no ve una afirmación agregada sin cifras ni una cifra con otro sentido |
+| LIM-06 | La revisión de respaldo no ve una regla que llega sin su condición |
+| LIM-07 | La revisión de respaldo bloquea una respuesta correcta que repite un número de la pregunta |
+| LIM-08 | Los nombres, las direcciones y las historias personales llegan a Google |
+| LIM-09 | Un dato correcto puede llegar citado con el número de otro artículo |
+
+Hay además límites del alcance y del proceso, que no salen de una prueba
+del código.
+
+| Límite | Dónde está explicado |
+|---|---|
 | El modo simulado muestra que la solución está armada, no que Gemini responda bien | [docs/limites_bloque40.md](docs/limites_bloque40.md) |
 | Las mediciones con Gemini salen de una sola corrida, y sirven de referencia y no de promedio | [docs/limites_bloque43.md](docs/limites_bloque43.md) |
 | La interfaz es una página de prueba, sin inicio de sesión, y la ficha deja RF-07 fuera de alcance | [docs/ficha_diseno_funcional.md](docs/ficha_diseno_funcional.md) |
 | La ficha describe un endpoint que calcula la indemnización, RF-05, que la API no tiene | [docs/ficha_diseno_funcional.md](docs/ficha_diseno_funcional.md) |
 | `buscar_secretos.py` reconoce una clave suelta solo por los dos formatos de Google | Su cabecera |
-| La verificación cruzada fue una autorrevisión, que no reemplaza la mirada de otra persona | [docs/verificacion_cruzada.md](docs/verificacion_cruzada.md) |
+| La verificación cruzada fue una autorrevisión, y no hubo prueba de transferencia con otra persona | [docs/verificacion_cruzada.md](docs/verificacion_cruzada.md) |
 
 Todos los riesgos, con su mitigación y su evidencia, están en
 [docs/matriz_riesgos.md](docs/matriz_riesgos.md).
@@ -412,16 +426,21 @@ en [docs/arquitectura.md](docs/arquitectura.md).
 
 ## Decisiones técnicas
 
-| Decisión | Por qué | Qué cuesta | Dónde está explicada |
+Cada decisión tiene un identificador que no se reutiliza. El detalle,
+con el contexto y las alternativas que se descartaron, está en
+[docs/decisiones.md](docs/decisiones.md).
+
+| ID | Decisión | Por qué | Qué cuesta |
 |---|---|---|---|
-| Responder solo con el texto de la ley recuperado, con una cita por artículo | El modelo no se sabe la ley y puede agregar reglas que el artículo no tiene | Solo responde lo que está en el corpus | [README-GATE2.md](README-GATE2.md) |
-| Gemini 3.5 Flash-Lite | Fue el más rápido y el más estable de los modelos comparados | Depende de un proveedor externo y de su plan gratuito | [docs/decision-arquitectura.md](docs/decision-arquitectura.md) |
-| El índice en un volumen de Docker | Se construye una vez y sobrevive al contenedor | La primera consulta tarda más | [docs/limites_bloque38.md](docs/limites_bloque38.md) |
-| Siete pasos alrededor del modelo, cinco de ellos controles | Una pregunta hostil, un fragmento sospechoso o una respuesta sin respaldo se detienen antes de llegar a quien consulta | Pueden bloquear una respuesta correcta | [docs/limites_bloque43.md](docs/limites_bloque43.md) |
-| Un modo simulado en vez de un componente de respaldo | Sin clave falla también la búsqueda, que usa los embeddings de Gemini | Muestra la solución armada, no la calidad de Gemini | [docs/limites_bloque40.md](docs/limites_bloque40.md) y [docs/limites_bloque41.md](docs/limites_bloque41.md) |
-| `/salud` responde 200 aunque falte el modelo | Con 503 la API quedaría como no sana y la interfaz no arrancaría | Hay que leer `modelo_activo` para saber quién responde | [docs/limites_bloque41.md](docs/limites_bloque41.md) |
-| Errores con un mensaje genérico | No muestran la clave ni detalles internos | La causa se ve solo en los registros del servicio | `servicio/errores.py` |
-| Dos listas de librerías | La imagen lleva solo lo que el servicio usa | Para desarrollo hay que instalar la segunda | [README-MODULO3.md](README-MODULO3.md#las-dos-listas-de-librerías) |
+| D-01 | Responder solo con el texto de la ley recuperado, con una cita por artículo | El modelo no se sabe la ley y puede agregar reglas que el artículo no tiene | Solo responde lo que está en el corpus |
+| D-02 | Gemini 3.5 Flash-Lite | Fue el más rápido y el más estable de los modelos comparados | Depende de un proveedor externo y de su plan gratuito |
+| D-03 | Búsqueda por significado, con el índice en un volumen de Docker | Una pregunta rara vez usa las palabras del artículo, y el índice se construye una sola vez | Necesita la clave, y la primera consulta tarda más |
+| D-04 | Siete pasos alrededor del modelo, cinco de ellos controles | Una pregunta hostil, un fragmento sospechoso o una respuesta sin respaldo se detienen antes de llegar a quien consulta | Pueden bloquear una respuesta correcta |
+| D-05 | Un modo simulado en vez de un componente de respaldo | Sin clave falla también la búsqueda, que usa los embeddings de Gemini | Muestra la solución armada, no la calidad de Gemini |
+| D-06 | Dos contenedores, y la clave solo en la API | La interfaz de prueba no debe tener acceso al modelo ni a la clave | Dos imágenes, y un arranque que espera a la API |
+| D-07 | Errores con una sola forma y un mensaje genérico | No muestran la clave ni detalles internos | La causa de un 500 se ve solo en los registros del servicio |
+| D-08 | `/salud` responde 200 aunque falte el modelo | Con 503 la API quedaría como no sana y la interfaz no arrancaría | Hay que leer `modelo_activo` para saber quién responde |
+| D-09 | Dos listas de librerías | La imagen lleva solo lo que el servicio usa | Para desarrollo hay que instalar la segunda |
 
 ## Estructura del repositorio
 
@@ -452,7 +471,8 @@ La lista completa, archivo por archivo, está en
 | [docs/matriz_pruebas.md](docs/matriz_pruebas.md) | La matriz de pruebas y su registro |
 | [docs/matriz_riesgos.md](docs/matriz_riesgos.md) | Los riesgos, sus mitigaciones y su evidencia |
 | [docs/seguridad_y_datos.md](docs/seguridad_y_datos.md) | La protección de la clave y los datos que salen a Google |
-| [docs/limites_bloque43.md](docs/limites_bloque43.md) | El informe más reciente, con la corrida con Gemini |
+| [docs/decisiones.md](docs/decisiones.md) | Cada decisión, con su contexto, sus alternativas y su costo |
+| [docs/limitaciones.md](docs/limitaciones.md) | Cada limitación, con su origen, su riesgo, su efecto y lo que se decidió |
 
 ## Historia del proyecto
 

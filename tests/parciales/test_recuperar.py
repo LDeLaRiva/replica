@@ -3,6 +3,11 @@
 El índice real calcula el embedding de la pregunta con la API. Aquí lo
 reemplaza un índice falso que anota lo que recibe. Desde el Bloque 40
 se prueba también la búsqueda simulada, que no usa índice ni red.
+
+Desde el Bloque 45, las dos últimas pruebas fijan lo que la búsqueda
+simulada no hace, LIM-01 y LIM-02 de docs/limitaciones.md. Si un cambio
+en la búsqueda las arregla o las empeora, estas pruebas avisan que hay
+que actualizar ese documento, la Matriz de Pruebas y R-09.
 """
 
 from langchain_core.documents import Document
@@ -126,3 +131,16 @@ def test_deceso_trae_el_articulo_66():
 def test_defuncion_trae_el_articulo_66():
     pregunta = "¿Qué permiso me dan por la defunción de mi madre?"
     assert articulos(cadena.recuperar_simulado(pregunta)) == ["66"]
+
+
+def test_limitacion_lim_01_no_distingue_el_sentido():
+    """Fija lo que no hace: ver LIM-01 en docs/limitaciones.md."""
+    pregunta = "¿Cuál es el tope de mi tarjeta de crédito?"
+    assert articulos(cadena.recuperar_simulado(pregunta)) == ["172"]
+
+
+def test_limitacion_lim_02_no_sigue_la_referencia_al_163():
+    """Fija lo que no hace: ver LIM-02 en docs/limitaciones.md."""
+    pregunta = ("me despidieron por necesidades de la empresa, "
+                "¿a qué tengo derecho?")
+    assert articulos(cadena.recuperar_simulado(pregunta)) == ["161"]

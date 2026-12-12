@@ -84,6 +84,7 @@ mapa en [docs/README.md](README.md).
 |---|---|
 | `buscar_secretos.py` | Búsqueda de secretos en el repositorio y en la imagen (Bloque 38). |
 | `probar_en_frio.py` | Sigue el README al pie de la letra sobre un clon limpio. |
+| `verificar_decisiones.py` | Verifica las decisiones y las limitaciones documentadas. |
 | `verificar_defectos.py` | Introduce un defecto en una copia y comprueba si una prueba lo ve. |
 | `verificar_dockerfile.py` | Verificación del Dockerfile sin construirlo (Bloque 37). |
 | `verificar_ejecucion.py` | Verifica la ejecucion de extremo a extremo y su bitacora. |
@@ -122,6 +123,7 @@ mapa en [docs/README.md](README.md).
 | `tests/parciales/test_contratos.py` | Pruebas de los contratos entre componentes (Bloque 39). |
 | `tests/parciales/test_corrida.py` | Pruebas de los scripts de la corrida con Gemini (Bloque 43). |
 | `tests/parciales/test_datos_personales.py` | Pruebas del enmascarado de datos personales (Bloque 43, mejora). |
+| `tests/parciales/test_decisiones.py` | Pruebas de las funciones de verificar_decisiones.py (Bloque 45). |
 | `tests/parciales/test_empaquetar.py` | Pruebas parciales de empaquetar (Bloque 39). |
 | `tests/parciales/test_filtrar.py` | Pruebas parciales del filtro de seguridad (Bloque 39). |
 | `tests/parciales/test_fundamentacion.py` | Pruebas parciales del detector de fundamentación (Bloque 43). |

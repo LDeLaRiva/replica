@@ -38,6 +38,7 @@ lista [docs/README.md](README.md).
 | `python verificar_readme.py` | 44 | Que el README no mienta, en ocho reglas que lo cruzan con el resto del proyecto | Nada. Su última regla corre pytest, así que conviene el `.env` apartado |
 | `python contar_friccion.py --readme README.md` | 44 | Que el README tenga cada sección que pide el diario de fricción | Nada |
 | `python probar_en_frio.py` | 44 | Sigue el README en un clon limpio, con su instalación, sus pruebas, su arranque y una consulta | Todo guardado en git y el puerto 8000 libre. Tarda varios minutos |
+| `python verificar_decisiones.py` | 45 | Las decisiones y las limitaciones, cruzadas con el código, con `riesgos.py` y con el README | Nada |
 
 Los verificadores del Módulo 2, `verificar_entorno.py`, `test_gate2.py`,
 `ensayo_gate2.py` y `rubrica_gate2.py`, se explican en
