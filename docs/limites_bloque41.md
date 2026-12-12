@@ -15,23 +15,23 @@ del registro están en UTC, tres horas adelante de Chile en diciembre.
   incluye tres pruebas del Gate 1 que lo necesitan.
 - `python verificar_ejecucion.py` dio 5 de 5 antes de registrar.
 - La primera corrida de `registrar_ejecucion.py` se hizo antes de
-  confirmarlo. El registro dijo `6d4cedf (con cambios sin confirmar)`,
+  confirmarlo. El registro dijo "(con cambios sin confirmar)",
   con Python 3.13.16, las imágenes `asistente-laboral/api:0.3.0` y
   `asistente-laboral/interfaz:0.1.0`, 14 de 14 escenarios, 114 pruebas
   que pasan, 0 que fallan y 2 iteraciones con 2 conservadas.
-- Con el generador confirmado en `266dbcb`, la corrida siguiente dijo
-  `266dbcb (sin cambios)`.
+- Con el generador confirmado, la corrida siguiente dijo
+  "(sin cambios)".
 - Prueba 1. Al regenerar, la fecha pasó a 08-12-2026 01:54:11 UTC, y
   las tres secciones manuales quedaron intactas, sin ningún
   `[COMPLETAR]`.
 - Prueba 2. Con un comentario sin guardar en `servicio/logica.py`, el
-  registro dijo `266dbcb (con cambios sin confirmar)`. Se revirtió con
+  registro dijo "(con cambios sin confirmar)". Se revirtió con
   `git restore`.
 - Prueba 3. Con la interfaz detenida, el generador se negó con "La
   solución no responde" y el comando para levantarla.
 - Prueba 4. `Select-String` no encontró la palabra KEY en el registro.
-- La última corrida volvió a `266dbcb (sin cambios)`, y el registro se
-  confirmó en `2e712dc`.
+- La última corrida volvió a "(sin cambios)", y el registro se guardó
+  en su propio commit.
 
 **Hallazgos.**
 
@@ -82,14 +82,14 @@ del registro están en UTC, tres horas adelante de Chile en diciembre.
   modelo.
 - La suite completa dio 117 passed en 12,17 segundos, las 114 de antes
   más las tres nuevas.
-- El commit `54c07a3` lleva el mensaje acordado y un cuerpo que dice que
+- El commit de la lección lleva el mensaje acordado y un cuerpo que dice que
   no agrega el componente de respaldo del mensaje de la lección.
 
 **Hallazgos.**
 
-- En el registro de prueba, la interfaz apareció con la huella
-  `sha256:524870d8...` y no con su nombre. Es la misma huella que mostró
-  la construcción de la lección 1. El `--build` del ensayo sin clave
+- En el registro de prueba, la interfaz apareció con la huella de una
+  imagen y no con su nombre. Era la imagen que dejó la construcción de
+  la lección 1. El `--build` del ensayo sin clave
   volvió a construir la interfaz con otra huella y le pasó el nombre a
   la imagen nueva, y el contenedor no se recreó, porque su
   configuración no cambió. `docker compose ps` lo confirmó, con el
@@ -124,24 +124,23 @@ del registro están en UTC, tres horas adelante de Chile en diciembre.
 **Corridas.**
 
 - `python verificar_registro.py`, sobre el registro de la lección 1,
-  dio 5 de 6. REG-3 falló con "el código cambió después de 266dbcb", y
-  nombró `Dockerfile`, `README.md` y `buscar_secretos.py`.
-- El verificador y el README se confirmaron en `e872783`, antes de
-  registrar.
+  dio 5 de 6. REG-3 falló porque el código cambió después del commit
+  registrado, y nombró `Dockerfile`, `README.md` y `buscar_secretos.py`.
+- El verificador y el README se guardaron en git antes de registrar.
 - La composición se levantó en modo simulado con `--force-recreate`, y
   `verificar_ejecucion.py` dio 5 de 5.
 - El primer registro definitivo dijo 08-12-2026 03:26:49 UTC,
-  `e872783 (sin cambios)`, las imágenes `api:0.4.0` e `interfaz:0.1.0`
+  "(sin cambios)", las imágenes `api:0.4.0` e `interfaz:0.1.0`
   por su nombre, la búsqueda y el modelo en `simulado`, 14 de 14
   escenarios, 117 pruebas que pasan, 0 que fallan y 2 iteraciones con 2
   conservadas.
 - Prueba 1. `verificar_registro.py` dio 6 de 6, con código de salida 0.
-  Siguió en 6 de 6 después de confirmar el registro en `a56b5fe`.
+  Siguió en 6 de 6 después de guardar el registro en su commit.
 - Prueba 2. Con `[COMPLETAR]` al final del registro, REG-2 falló con
   "'Siguiente paso' sigue sin completar". Se corrigió con `git restore`.
 - Prueba 3. En un clon desechable, con un comentario confirmado en
-  `servicio/logica.py`, REG-3 falló con "el código cambió después de
-  e872783" y nombró ese archivo. El clon se borró, y `Test-Path` lo
+  `servicio/logica.py`, REG-3 falló porque el código cambió después del
+  commit registrado, y nombró ese archivo. El clon se borró, y `Test-Path` lo
   confirmó.
 - Prueba 4. Con E-03 cambiado a "falla" a mano, REG-4 falló con "la
   tabla suma 13 de 14, la cifra dice 14 de 14". Se revirtió con
@@ -151,13 +150,13 @@ del registro están en UTC, tres horas adelante de Chile en diciembre.
   explicaciones. `verificar_ejecucion.py` dio 5 de 5, y el primer
   intento de regenerar el registro se hizo con el README preparado y
   todavía sin confirmar. El registro dijo
-  `ae2ead1 (con cambios sin confirmar)`, y REG-3 falló con "se ejecutó
+  "(con cambios sin confirmar)", y REG-3 falló con "se ejecutó
   con cambios sin confirmar", con código de salida 1. Es el cuarto caso
   del Paso 6 de la actividad.
-- Con el README confirmado en `fdff8c0`, el registro definitivo dice
-  `fdff8c0 (sin cambios)`, con las mismas cifras.
-  `verificar_registro.py` dio 6 de 6, con código de salida 0, antes y
-  después de confirmar el registro en `e6bf6fe`.
+- Con el README confirmado, el registro definitivo dice
+  "(sin cambios)", con las mismas cifras. `verificar_registro.py` dio 6
+  de 6, con código de salida 0, antes y después de guardar el registro
+  en su commit.
 
 **Hallazgos.**
 
@@ -207,7 +206,7 @@ la actividad, y las pruebas de las dos lecciones.
   modelo siguen en 500, sin el 503 que agrega la lección 2. El generador
   nombra el comando con `compose.simulado.yaml`. No hay pruebas del
   contrato del modelo real. Estaban en las cabeceras o en este informe,
-  pero no en las adaptaciones del README. Se agregaron en `fdff8c0`, y
+  pero no en las adaptaciones del README. Se agregaron después, y
   como el README está fuera de `docs/`, el registro se regeneró.
 - **Los casos que solo se mostraron.** El Paso 6 de la actividad muestra
   cinco casos y no los pide como prueba. Tres coinciden con las pruebas

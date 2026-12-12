@@ -77,6 +77,19 @@ python contar_friccion.py --readme README.md
 python probar_en_frio.py
 ```
 
+## Las decisiones y las limitaciones
+
+Se corren con el `.env` apartado, porque `verificar_readme.py` corre
+todas las pruebas. Si cambió `riesgos.py`, antes se regenera su registro
+con `python riesgos.py --escribir`, porque RIE-6 compara la huella del
+registro con la matriz.
+
+```bash
+python verificar_decisiones.py
+python verificar_riesgos.py
+python verificar_readme.py
+```
+
 ## La ejecución de extremo a extremo
 
 Se levanta la solución en modo simulado, se corren los escenarios y su

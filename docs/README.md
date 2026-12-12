@@ -80,6 +80,7 @@ texto.
 | [limites_bloque42.md](limites_bloque42.md) | 42, la matriz de pruebas |
 | [limites_bloque43.md](limites_bloque43.md) | 43, las alucinaciones, los ataques y la matriz de riesgos |
 | [limites_bloque44.md](limites_bloque44.md) | 44, el diario de fricción y el README técnico |
+| [limites_bloque45.md](limites_bloque45.md) | 45, las decisiones de arquitectura y las limitaciones |
 
 ## Entregas e imágenes
 

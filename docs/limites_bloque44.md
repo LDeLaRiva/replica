@@ -85,13 +85,9 @@ fricción once de la lección. El diario está en
   registró un cambio de nombre. Guardó `README.md` modificado y
   `README-MODULO3.md` como archivo nuevo. La historia del README
   anterior sigue bajo `README.md`.
-- La huella anunciada para `.env.example` antes del cambio era la del
-  archivo con finales de línea CRLF, y el del equipo tenía LF. La que
-  salió, C1F94758, es la del mismo contenido en LF, así que el contenido
-  no difería.
 - El comando de PowerShell de "Cómo comprobar" respondió bien, pero
   mostró la respuesta como una tabla cortada, sin las citas, y con los
-  acentos mal. El commit `3cce6d1` agregó `| Format-List`, que muestra
+  acentos mal. Se agregó `| Format-List`, que muestra
   los dos campos completos, y una fila en Problemas frecuentes. Los
   acentos no se corrigen desde el README. Windows PowerShell 5.1 lee la
   respuesta con otra codificación porque la API no la declara, y
@@ -100,21 +96,14 @@ fricción once de la lección. El diario está en
 
 ## 3. La actividad
 
-**Los commits.**
-
-| Commit | Qué guarda |
-|---|---|
-| `6513bba` | El diario y `contar_friccion.py`, con el mensaje de la lección 2 |
-| `b4905b0` | El README nuevo, `README-MODULO3.md`, los documentos de apoyo y `.env.example` |
-| `6b25b21` | `verificar_readme.py`, `probar_en_frio.py` y sus pruebas, con el mensaje de la actividad |
-| `f23784c` | El registro de la ejecución regenerado |
-| `3cce6d1` | El ejemplo de PowerShell corregido y el aviso de los acentos |
-| `f3f0309` | El registro regenerado otra vez, por REG-3 |
+**Los commits.** El diario y la actividad se guardaron con los mensajes
+de la plataforma. El registro de la ejecución se regeneró después de
+cada cambio fuera de `docs/`, como pide REG-3.
 
 **Las tres salidas de la entrega.** El verificador y la prueba en frío
-corrieron sobre el commit `3cce6d1`, con el `.env` apartado. El
-contador corrió sobre el README de `6b25b21`, y `3cce6d1` no cambió
-ningún título.
+corrieron sobre el README final del bloque, con el `.env` apartado. El
+contador corrió sobre la versión anterior, y el ajuste del ejemplo de
+PowerShell no cambió ningún título.
 
 ```
 > python verificar_readme.py
@@ -167,8 +156,9 @@ PASA  FRIO-5 consulta -> citas: ['[1] Código del Trabajo de Chile,
 
 - `python -m pytest tests/parciales/test_readme.py -q` dio 7 passed.
 - `python verificar_entrega.py` dio 7 de 7, con 56 archivos citados.
-- `python verificar_registro.py` dio 6 de 6, con `3cce6d1` como el
-  código vigente, 14 de 14 escenarios y 287 pruebas.
+- `python verificar_registro.py` dio 6 de 6. REG-3 confirmó que el
+  código no cambió después de la corrida, con 14 de 14 escenarios y 287
+  pruebas.
 - Con la solución en modo simulado, `docker compose ps` mostró los dos
   contenedores en healthy, y `/salud` respondió "sin clave" y
   "simulado", como dice "Cómo comprobar".

@@ -85,13 +85,14 @@ cada corrida, anotadas en el momento.
 
 **Corridas.**
 
-- El commit de la línea de base, `b15bc24`, lleva la bitácora vacía.
-  El commit de la lección 1, `e566bcc`, ya guardaba el estado de 11 de
-  12, y sin la bitácora el commit habría quedado vacío.
+- El commit de la línea de base lleva la bitácora vacía. El commit de
+  la lección 1 ya guardaba el estado de 11 de 12, y sin la bitácora el
+  commit habría quedado vacío.
 - Iteración 1. `test_deceso_trae_el_articulo_66` falló con `[]`, y
   quedaron 1 failed y 10 passed. Con "deces" en `CLAVES_EXTRA` para el
   artículo 66 dio 11 passed. Con la composición reconstruida dio 12 de
-  12, y ningún escenario que pasaba dejó de pasar. Commit `829d591`.
+  12, y ningún escenario que pasaba dejó de pasar. Quedó en su propio
+  commit.
 - Los controles E-13 y E-14 se escribieron después de la iteración 1,
   con otras palabras. Dieron 13 de 14. E-13 pasó, porque "fallec" ya
   era clave, y E-14 falló, porque "defunción" no encontró el 66. Su
@@ -101,7 +102,8 @@ cada corrida, anotadas en el momento.
 - Iteración 2. `test_defuncion_trae_el_articulo_66` falló con `[]`.
   Con "defunc" dio 12 passed, y las parciales completas 60 passed. Con
   la composición reconstruida, `--dos-veces` dio 14 de 14 y "mismos
-  resultados". Commit `f99e852`, con la fila 2 y los dos controles.
+  resultados". Quedó en su propio commit, con la fila 2 y los dos
+  controles.
 
 **Hallazgos.**
 

@@ -79,12 +79,11 @@ cuenta la sección 4.
 - Con el defecto activo se agregó MP-13, que dio 10 de 13 con MP-13 en
   FALLA. Después de `git restore servicio/esquemas.py`, 11 de 13.
 - Paso 5 y 6. El registro en memoria y `python verificar_matriz.py`
-  dieron 6 de 6, con la huella `4093b26e9e6e`. La copia de la matriz
-  dio la misma huella.
+  dieron 6 de 6. La copia de la matriz dio la misma huella.
 - Paso 7. `python -m pytest tests/parciales/test_matriz.py -q`, 6
   passed.
 - Comprobación 2. Con MP-05 cambiado y el registro viejo, MAT-4 falló
-  con "huella 4093b26e9e6e, la matriz es 7eed5119c578". Con el registro
+  porque la huella del registro ya no era la de la matriz. Con el registro
   escrito de nuevo, 6 de 6.
 - Comprobación 3. Con `min_length=4`, 9 de 13. MP-05 avisó con "falta
   '3'", y MP-06 recibió un 422 donde debía pasar. Se revirtió.
@@ -95,14 +94,13 @@ cuenta la sección 4.
   respuesta` con `ConnectError`, estado 0 y unos 2 segundos cada uno.
 - El contenedor simulado levantó sano, y `/salud` dijo `"sin clave"` y
   `"simulado"`. La corrida con `--url` y `--escribir` dio 11 de 13, y el
-  registro dice `Servicio: http://127.0.0.1:8000, modelo simulado`, con
-  la huella `7eed5119c578`.
+  registro dice `Servicio: http://127.0.0.1:8000, modelo simulado`.
 - Después, `python verificar_matriz.py` dio 6 de 6, y
   `python -m pytest tests/parciales -q` dio 69 passed.
 - Después de la autorrevisión, con catorce escenarios, la corrida contra
   el contenedor dio 12 de 14, con MP-10 y MP-14 en PASA, y
-  `python verificar_matriz.py` dio 6 de 6 con la huella `c2f6266ae775`,
-  la misma de la copia. Los logs mostraron la pregunta de MP-10 con 40
+  `python verificar_matriz.py` dio 6 de 6, con la misma huella de la
+  copia. Los logs mostraron la pregunta de MP-10 con 40
   caracteres y la de MP-14 con 38, porque en MP-10 cada tilde ocupa un
   carácter aparte.
 - El consejo de PowerShell de `mirar.py` se probó con
@@ -206,13 +204,13 @@ vueltas antes del commit.
 
 **Corridas.**
 
-- Con los dos commits del bloque, `d1b7421` con los seis archivos de la
-  actividad y `088eb85` con el README y este informe,
+- Con los dos commits del bloque, uno con los seis archivos de la
+  actividad y otro con el README y este informe,
   `python registrar_ejecucion.py` regeneró el registro del Bloque 41.
-  Dice `088eb85 (sin cambios)`, 14 de 14 escenarios y 123 pruebas que
-  pasan, 0 que fallan. Son 6 más que en el Bloque 41, las de
+  Dice "(sin cambios)", 14 de 14 escenarios y 123 pruebas que pasan, 0
+  que fallan. Son 6 más que en el Bloque 41, las de
   `tests/parciales/test_matriz.py`. `python verificar_registro.py` dio
-  6 de 6, y el registro se confirmó en `2ff6d49`.
+  6 de 6, y el registro se guardó en su propio commit.
 - `python verificar_entrega.py` dio 7 de 7, y ENT-4 encontró los 51
   archivos que nombra el README, los 44 del Bloque 41 y los 7 nuevos.
 - `python buscar_secretos.py asistente-laboral/api:0.4.0` dio 5 de 5.

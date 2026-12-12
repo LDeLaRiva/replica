@@ -49,8 +49,7 @@ tres comandos que pide la entrega están en la sección 3.
   simulado o la autorrevisión. Quedó en dos tablas, y solo la primera
   lleva identificadores.
 - R-09 cambió solo su mitigación, que ahora nombra
-  `docs/limitaciones.md`. El registro de la matriz se regeneró, con la
-  huella f015505b201d.
+  `docs/limitaciones.md`. El registro de la matriz se regeneró.
 - `verificar_riesgos.py` imprime las líneas de registro del servicio
   antes de su resultado, porque corre la cadena en memoria. No cambian
   el resultado.
@@ -61,15 +60,12 @@ tres comandos que pide la entrega están en la sección 3.
 
 ## 3. La actividad
 
-**Los commits.**
+**Los commits.** La actividad se guardó con el mensaje de la
+plataforma. El registro de la ejecución se regeneró después, como pide
+REG-3.
 
-| Commit | Qué guarda |
-|---|---|
-| `305322c` | Las decisiones, las limitaciones, el verificador, sus pruebas, R-09, la matriz de riesgos regenerada y el README, con el mensaje de la actividad |
-| `e54cb0d` | El registro de la ejecución regenerado, por REG-3 |
-
-**Las tres salidas de la entrega.** Corrieron sobre los archivos que
-guarda `305322c`, justo antes del commit, con el `.env` apartado.
+**Las tres salidas de la entrega.** Corrieron sobre los archivos de la
+actividad, justo antes de guardarlos en git, con el `.env` apartado.
 
 ```
 > python verificar_decisiones.py
@@ -120,8 +116,9 @@ PASA  README-8 pruebas -> el comando de pruebas del README termina
 **Las demás comprobaciones.**
 
 - `python verificar_entrega.py` dio 7 de 7, con 55 archivos citados.
-- `python verificar_registro.py` dio 6 de 6, con `305322c` como el
-  código vigente, 14 de 14 escenarios y 296 pruebas.
+- `python verificar_registro.py` dio 6 de 6. REG-3 confirmó que el
+  código no cambió después de la corrida, con 14 de 14 escenarios y 296
+  pruebas.
 
 Las adaptaciones respecto de la plataforma están en `README-MODULO3.md`
 y en la cabecera de cada script.

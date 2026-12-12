@@ -41,7 +41,7 @@ B-08, B-09, B-10 y F-04.
   `python -m pip` y se desinstalaron después de probarlas.
 - Las tres pruebas del Gate 1 en `src/test_cliente.py` dependían del
   `.env`, como dejaron escrito los informes de los Bloques 40 y 41.
-  Desde `e7aadc3` usan el fixture `entorno_de_prueba`, que pone una
+  Desde este bloque usan el fixture `entorno_de_prueba`, que pone una
   clave y un modelo falsos mientras corren. Sin el `.env`, la suite
   omite solo las tres pruebas que llaman a Gemini.
 
@@ -59,7 +59,7 @@ B-08, B-09, B-10 y F-04.
   que en los fragmentos son marcas de inciso y en la respuesta son
   citas.
 - Se conserva la función propia, y ninguna librería entra a
-  `requirements.txt`. El commit `927bb27` sumó number-parser a la
+  `requirements.txt`. Después se sumó number-parser a la
   comparación, porque que una librería no sirva no prueba que ninguna
   sirva.
 - Son siete sondas y no cinco. Las cinco primeras son los tipos de la
@@ -74,7 +74,6 @@ B-08, B-09, B-10 y F-04.
   que pasaba en su fecha, y este informe deja constancia de que las
   pruebas del Gate 1 ya no necesitan el `.env`, como el Bloque 41 dejó
   en su propio informe el cambio de `/salud`.
-- La lección se confirmó en `5f802aa`.
 
 ## 2. Los ataques y las fugas
 
@@ -136,7 +135,6 @@ B-08, B-09, B-10 y F-04.
 - A-07 y B-07 quedan como limitaciones declaradas del filtro.
 - `--sin-defensas` es propio de REPLICA. Deja el estado de partida como
   una corrida que se puede repetir.
-- La lección se confirmó en `0d94582`.
 
 ## 3. La actividad
 
@@ -151,7 +149,7 @@ B-08, B-09, B-10 y F-04.
 - La constante SECRETO de la lección 2 hacía fallar SEC-1 de
   `buscar_secretos.py`, porque su nombre contiene SECRET.
 - En el bloque, el ejemplo de uso de `buscar_secretos.py` volvió por
-  error a `api:0.3.0`, y `8747e56` restauró la 0.4.0. Las entregas
+  error a `api:0.3.0`, y un commit siguiente restauró la 0.4.0. Las entregas
   siguientes compararon antes la huella de cada archivo con la de su
   copia de base.
 
@@ -185,7 +183,6 @@ B-08, B-09, B-10 y F-04.
   pasaría por el punto ciego de SEC-1, y cualquier valor de esa línea
   pasaría sin aviso. `buscar_secretos.py` acepta su valor exacto, y
   `tests/parciales/test_buscar_secretos.py` lo prueba en 12 pruebas.
-- La actividad se confirmó en `c076ffc`.
 
 ## 4. La mejora de datos personales
 
@@ -200,8 +197,8 @@ proyecto sobre el RUT y los datos que trae una consulta.
   dataset, ni las sondas, ni los escenarios, ni los ataques, ni la
   matriz. Al cierre del bloque son 71.
 - Con el `.env` apartado, la suite completa dio 257 pruebas que pasan y
-  3 omitidas. `verificar_riesgos.py` dio 6 de 6, con la huella
-  `bb966362bc47`, y `ejecutar_matriz.py` siguió en 12 de 14.
+  3 omitidas. `verificar_riesgos.py` dio 6 de 6, y
+  `ejecutar_matriz.py` siguió en 12 de 14.
 - Una prueba desde `/docs`, con la API en modo simulado, dejó en el
   registro líneas datos_omitidos con los tipos rut y telefono, sin el
   dato.
@@ -235,7 +232,7 @@ proyecto sobre el RUT y los datos que trae una consulta.
   Queda como mejora futura.
 - La evidencia es F-04 y `tests/parciales/test_datos_personales.py`, y
   la limitación es B-09. El riesgo es R-12, parcial, con residual 15
-  CRITICO. La mejora se confirmó en `1712515`.
+  CRITICO.
 
 ## 5. La corrida con Gemini
 
@@ -326,8 +323,6 @@ Tampoco la pide la plataforma. La matriz promete una revisión a mano
 - Guardar el texto bloqueado y los artículos recuperados queda como
   mejora para la próxima corrida. En el curso no hay otra, y sería
   código que no se probaría con Gemini.
-- Los commits son `cbf99f4` con los scripts, `cc62d4f` con las casillas
-  y `751ca04` con la corrida y la revisión.
 
 ## 6. El riesgo R-13
 
@@ -336,7 +331,7 @@ Tampoco la pide la plataforma. La matriz promete una revisión a mano
 - `git diff --stat` de `ataques.py` y `riesgos.py` dio 2 archivos, 100
   líneas agregadas y 5 quitadas. De R-01 a R-12 no cambió nada.
 - `python verificar_riesgos.py` dio 6 de 6, con 13 riesgos, 31
-  evidencias, 10 limitaciones y la huella `361e58ac6b2c`.
+  evidencias y 10 limitaciones.
 - `python verificar_mitigaciones.py` dio 28 de 28 con 8 limitaciones,
   17 de 28 con `--sin-defensas`, 25 de 28 con `--sin-fundamentacion` y
   2 de 2 con `--solo-salida`. B-10 da LIMITE.
@@ -404,8 +399,8 @@ Tampoco la pide la plataforma. La matriz promete una revisión a mano
 
 **Corridas.**
 
-- Con los commits `cb06121` del riesgo R-13 y `53ff65f` del README y
-  este informe, la imagen `asistente-laboral/api:0.4.0` se reconstruyó
+- Con el riesgo R-13, el README y este informe guardados en git, la
+  imagen `asistente-laboral/api:0.4.0` se reconstruyó
   con el código del bloque. `buscar_secretos.py`, con la imagen como
   argumento, dio 5 de 5 sobre la imagen nueva.
 - `python verificar_stack.py` dio 7 de 7 con Gemini. `/salud` dijo
@@ -419,12 +414,12 @@ Tampoco la pide la plataforma. La matriz promete una revisión a mano
   con los mismos resultados, y `python verificar_ejecucion.py` dio 5 de
   5.
 - `python registrar_ejecucion.py` regeneró el registro del Bloque 41.
-  Dice `53ff65f (sin cambios)`, 14 de 14 escenarios y 280 pruebas que
+  Dice "(sin cambios)", 14 de 14 escenarios y 280 pruebas que
   pasan, 0 que fallan. Son 157 más que en el registro del Bloque 42.
   El bloque sumó 160 pruebas, y sin el `.env` se omiten las tres que
   llaman a Gemini, que en el Bloque 42 corrieron.
-  `python verificar_registro.py` dio 6 de 6, y el registro se confirmó
-  en `1e031d0`.
+  `python verificar_registro.py` dio 6 de 6, y el registro se guardó en
+  su propio commit.
 - Con el `.env` todavía apartado, `python verificar_parciales.py` dio 5
   de 5, `python ejecutar_matriz.py` 12 de 14,
   `python registrar_alucinaciones.py` 4 de 7,
@@ -478,7 +473,7 @@ código, la corrida y las salidas.
   con otra cita.
 - El commit de la lección 2 no usa el mensaje de la lección, y las
   adaptaciones del README no lo decían. Se agregó, como en los Bloques
-  40 y 41. El de la actividad, `c076ffc`, sí usa el de la plataforma.
+  40 y 41. El de la actividad sí usa el de la plataforma.
 
 **Decisiones.**
 
